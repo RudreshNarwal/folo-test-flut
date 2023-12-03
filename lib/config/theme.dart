@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folomoney/config/colors.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'color_schemes.g.dart';
@@ -8,21 +9,36 @@ final ThemeData kLightTheme = _buildLightTheme();
 final ThemeData kDarkTheme = _buildDarkTheme();
 
 ThemeData _buildLightTheme() {
-  final base = ThemeData.light().copyWith(useMaterial3: false, colorScheme: lightColorScheme, textTheme: GoogleFonts.interTextTheme());
+  final base = ThemeData.light().copyWith(useMaterial3: true, colorScheme: lightColorScheme, textTheme: GoogleFonts.interTextTheme());
   return base.copyWith(
+      scaffoldBackgroundColor: Colors.white,
       appBarTheme: base.appBarTheme.copyWith(color: Colors.transparent, elevation: 0),
       tabBarTheme: base.tabBarTheme.copyWith(
         labelPadding: const EdgeInsets.symmetric(vertical: kPadding * 2),
       ),
       inputDecorationTheme: base.inputDecorationTheme.copyWith(border: const OutlineInputBorder()),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(130, 46.0),)
+              .copyWith(backgroundColor: MaterialStateProperty.resolveWith<Color?>((states) {
+        if (states.contains(MaterialState.disabled)) {
+          return Color(0xFF444444);
+        }
+      }))),
       filledButtonTheme: FilledButtonThemeData(
-          style: ButtonStyle(
-              padding: MaterialStateProperty.all<EdgeInsets>(const EdgeInsets.symmetric(vertical: kButtonVerticalPadding, horizontal: 16.0)),
-              shape: MaterialStateProperty.all<OutlinedBorder>(const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(kButtonRadius)))))),
+          style: FilledButton.styleFrom(
+              backgroundColor: kPrimaryLight,
+              foregroundColor: Colors.white,
+              minimumSize: const Size(110, 46.0))
+              .copyWith(backgroundColor: MaterialStateProperty.resolveWith<Color?>((states) {
+            if (states.contains(MaterialState.disabled)) {
+              return Color(0xFF444444);
+            }
+          }))),
       floatingActionButtonTheme:
           base.floatingActionButtonTheme.copyWith(elevation: 0, focusElevation: 0, hoverElevation: 0, highlightElevation: 0, disabledElevation: 0));
 }
 
 ThemeData _buildDarkTheme() {
-  return ThemeData(useMaterial3: false, colorScheme: darkColorScheme, textTheme: GoogleFonts.interTextTheme());
+  return ThemeData(useMaterial3: true, colorScheme: darkColorScheme, textTheme: GoogleFonts.interTextTheme());
 }

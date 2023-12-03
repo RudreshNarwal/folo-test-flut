@@ -1,7 +1,7 @@
 import 'dart:ui';
 
-const kPrimaryLight = Color(0xFF006A60);
-const kSecondaryLight = Color(0xFF7E4894);
+const kPrimaryLight = Color(0xFF1B998B);
+const kSecondaryLight = Color(0xFF421C52);
 const kTertiaryLight = Color(0xFF815600);
 
 const kPrimaryDark = Color(0xFF53DBC9);
