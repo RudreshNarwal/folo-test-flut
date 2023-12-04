@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:folomoney/config/colors.dart';
 import 'package:page_view_dot_indicator/page_view_dot_indicator.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 import '../../config/images.dart';
 import '../../layout/device.dart';

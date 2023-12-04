@@ -35,6 +35,7 @@ ThemeData _buildLightTheme() {
               return Color(0xFF444444);
             }
           }))),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: kSecondaryLight, refreshBackgroundColor: Color(0xffF5F2F5)),
       floatingActionButtonTheme:
           base.floatingActionButtonTheme.copyWith(elevation: 0, focusElevation: 0, hoverElevation: 0, highlightElevation: 0, disabledElevation: 0));
 }

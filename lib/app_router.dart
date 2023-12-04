@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:folomoney/pages/intro/intro.dart';
-import 'package:folomoney/utilities/helper.dart';
+import 'package:folomoney/pages/intro_and_splash/intro.dart';
+import 'package:folomoney/pages/intro_and_splash/splash.dart';
 
 
 class AppRouter {
   AppRouter._();
 
   static const landingPageRoute = '/';
+  static const splashPageRoute = '/splash';
   static const introPageRoute = '/intro';
   static const homePageRoute = '/home';
 
@@ -23,6 +24,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       // return _getPageRoute(const IntroPage(), settings);
     case AppRouter.introPageRoute:
       return _getPageRoute(const IntroPage(), settings);
+    case AppRouter.splashPageRoute:
+      return _getPageRoute(const SplashScreen(), settings);
     default:
       return generateRoute(const RouteSettings(name: AppRouter.introPageRoute));
   }
