@@ -5,6 +5,8 @@ import 'package:folomoney/app_router.dart';
 import 'package:folomoney/config/images.dart';
 import 'package:get/get.dart';
 
+import '../../layout/device.dart';
+
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -24,7 +26,16 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        body: Center(child: Image.asset(Images.logo, height: 46)),
+        body: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Center(child: Image.asset(Images.logo, height: 46)),
+            Padding(
+              padding: EdgeInsets.all(Device.margin(context)),
+              child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [Image.asset(Images.tu, height: 35)]),
+            ),
+          ],
+        ),
         bottomNavigationBar: Padding(
             padding: EdgeInsets.all(32),
             child: Column(mainAxisSize: MainAxisSize.min, children: [

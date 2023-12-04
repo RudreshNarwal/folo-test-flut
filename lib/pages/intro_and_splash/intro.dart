@@ -78,10 +78,10 @@ class _IntroPageState extends State<IntroPage> {
             width: double.infinity,
             color: Color(0xffF8FAFC),
             child: Column(children: [
-              Row(mainAxisAlignment: MainAxisAlignment.end, children: [Image.asset(Images.tu, height: 65)]),
-              SizedBox(height: Device.margin(context) * 1.5),
+              Row(mainAxisAlignment: MainAxisAlignment.end, children: [Image.asset(Images.tu, height: 55)]),
+              SizedBox(height: Device.margin(context)),
               Padding(padding: EdgeInsets.all(Device.margin(context)), child: Image.asset(introData.image, height: 264)),
-              SizedBox(height: Device.margin(context) * 3),
+              SizedBox(height: Device.margin(context) * 2),
             ])),
         Padding(
             padding: EdgeInsets.fromLTRB(24, 40, 48, 48),
