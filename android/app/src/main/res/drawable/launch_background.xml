@@ -9,13 +9,4 @@
             android:gravity="center"
             android:src="@mipmap/launch_image" />
     </item> -->
-    <item>
-        <text
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="Keeping credit utilization under 40%, helps you increase your credit score"
-            android:textColor="@color/black"
-            android:textSize="24sp" />
-    </item>
 </layer-list>

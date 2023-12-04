@@ -22,6 +22,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       //   return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
       // }
       // return _getPageRoute(const IntroPage(), settings);
+      return _getPageRoute(const SplashScreen(), settings);
     case AppRouter.introPageRoute:
       return _getPageRoute(const IntroPage(), settings);
     case AppRouter.splashPageRoute:
