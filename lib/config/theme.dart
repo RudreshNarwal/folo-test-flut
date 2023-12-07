@@ -9,35 +9,36 @@ final ThemeData kLightTheme = _buildLightTheme();
 final ThemeData kDarkTheme = _buildDarkTheme();
 
 ThemeData _buildLightTheme() {
-  final base = ThemeData.light().copyWith(useMaterial3: true, colorScheme: lightColorScheme, textTheme: GoogleFonts.interTextTheme());
+  final base =
+      ThemeData.light().copyWith(useMaterial3: true, colorScheme: lightColorScheme, textTheme: GoogleFonts.interTextTheme());
   return base.copyWith(
       scaffoldBackgroundColor: Colors.white,
       appBarTheme: base.appBarTheme.copyWith(color: Colors.transparent, elevation: 0),
       tabBarTheme: base.tabBarTheme.copyWith(
         labelPadding: const EdgeInsets.symmetric(vertical: kPadding * 2),
       ),
-      inputDecorationTheme: base.inputDecorationTheme.copyWith(border: const OutlineInputBorder()),
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+          border: const OutlineInputBorder(borderSide: BorderSide()),
+          isDense: true),
       elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(130, 46.0),)
-              .copyWith(backgroundColor: MaterialStateProperty.resolveWith<Color?>((states) {
+        minimumSize: const Size(130, 46.0),
+      ).copyWith(backgroundColor: MaterialStateProperty.resolveWith<Color?>((states) {
         if (states.contains(MaterialState.disabled)) {
           return Color(0xFF444444);
         }
       }))),
       filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
-              backgroundColor: kPrimaryLight,
-              foregroundColor: Colors.white,
-              minimumSize: const Size(110, 46.0))
+                  backgroundColor: kPrimaryLight, foregroundColor: Colors.white, minimumSize: const Size(110, 46.0))
               .copyWith(backgroundColor: MaterialStateProperty.resolveWith<Color?>((states) {
-            if (states.contains(MaterialState.disabled)) {
-              return Color(0xFF444444);
-            }
-          }))),
+        if (states.contains(MaterialState.disabled)) {
+          return Color(0xFF444444);
+        }
+      }))),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: kSecondaryLight, refreshBackgroundColor: Color(0xffF5F2F5)),
-      floatingActionButtonTheme:
-          base.floatingActionButtonTheme.copyWith(elevation: 0, focusElevation: 0, hoverElevation: 0, highlightElevation: 0, disabledElevation: 0));
+      floatingActionButtonTheme: base.floatingActionButtonTheme
+          .copyWith(elevation: 0, focusElevation: 0, hoverElevation: 0, highlightElevation: 0, disabledElevation: 0));
 }
 
 ThemeData _buildDarkTheme() {

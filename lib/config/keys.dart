@@ -3,6 +3,9 @@ class Keys {
 
   static const ddMMyyyy = 'dd/MM/yyyy';
   static const dMMMy = 'd MMMM, y';
+  static const mobile = 'mobile';
+  static const otp = 'otp';
+  static const dob = 'dob';
   static const privateKey = 'private_key';
   static const type = 'type';
   static const name = 'name';

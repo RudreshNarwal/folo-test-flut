@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:folomoney/app_router.dart';
 import 'package:folomoney/config/colors.dart';
+import 'package:get/get.dart';
 import 'package:page_view_dot_indicator/page_view_dot_indicator.dart';
 
 import '../../config/images.dart';
@@ -66,9 +68,13 @@ class _IntroPageState extends State<IntroPage> {
                         // other arguments
                       ),
                       onPressed: () {
-                        _pageController.nextPage(duration: Duration(milliseconds: 400), curve: Curves.easeOutCubic);
+                        if (_currentPage == 2) {
+                          Get.toNamed(AppRouter.signInPageRoute);
+                        } else {
+                          _pageController.nextPage(duration: Duration(milliseconds: 400), curve: Curves.easeOutCubic);
+                        }
                       },
-                      child: Text('Next'))
+                      child: Text(_currentPage == 2 ? 'Sign In' : 'Next'))
                 ]))));
   }
 
@@ -84,14 +90,12 @@ class _IntroPageState extends State<IntroPage> {
               SizedBox(height: Device.margin(context) * 2),
             ])),
         Padding(
-            padding: EdgeInsets.fromLTRB(24, 40, 48, 48),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(introData.title, style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 22, color: Color(0xff0F172A))),
-                Text(introData.description, style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 12, color: Color(0xff94A3B8)))
-              ],
-            ))
+          padding: EdgeInsets.fromLTRB(24, 40, 48, 48),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(introData.title, style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 22, color: Color(0xff0F172A))),
+            Text(introData.description, style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 12, color: Color(0xff94A3B8)))
+          ]),
+        )
       ]);
 
   Widget get _buildIndicator => SizedBox(
