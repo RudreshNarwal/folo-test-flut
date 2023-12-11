@@ -94,7 +94,7 @@ class _VerifyPageState extends State<VerifyPage> {
                 width: double.infinity,
                 child: FoloButton(
                     onPressed: () {
-                      Get.toNamed(AppRouter.signUpPageRoute);
+                      Get.toNamed(AppRouter.homePageRoute);
                     },
                     child: Text('Submit')))));
   }

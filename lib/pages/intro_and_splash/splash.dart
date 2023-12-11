@@ -18,7 +18,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Timer(Duration(seconds: 2), () => Get.offNamed(AppRouter.verifyPageRoute));
+    Timer(Duration(seconds: 2), () => Get.offNamed(AppRouter.homePageRoute));
   }
 
   @override
@@ -27,12 +27,13 @@ class _SplashScreenState extends State<SplashScreen> {
         body: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            SizedBox(height: Device.grid(context)*1.5),
             Center(child: Image.asset(Images.logo, height: 46)),
             Padding(
-              padding: EdgeInsets.all(Device.margin(context)),
+              padding: EdgeInsets.all(Device.margin(context)*2),
               child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [Image.asset(Images.tu, height: 35)]),
-            ),
-          ],
+            )
+          ]
         ),
         bottomNavigationBar: Padding(
             padding: EdgeInsets.all(32),

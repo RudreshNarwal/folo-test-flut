@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:folomoney/app_router.dart';
 import 'package:folomoney/layout/device.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 import '../../config/keys.dart';
@@ -59,12 +61,14 @@ class _SignUpState extends State<SignUp> {
                             keyboardType: TextInputType.emailAddress,
                             decoration: InputDecoration(labelText: 'Email ID'),
                             validator:
-                                FormBuilderValidators.compose([FormBuilderValidators.required(), FormBuilderValidators.email()]))
+                            FormBuilderValidators.compose([FormBuilderValidators.required(), FormBuilderValidators.email()]))
                       ]))
                 ])),
             bottomNavigationBar: Container(
                 padding: EdgeInsets.all(Device.margin(context)),
                 width: double.infinity,
-                child: FoloButton(onPressed: () {}, child: Text('Sign Up')))));
+                child: FoloButton(onPressed: () {
+                  Get.toNamed(AppRouter.verifyPageRoute);
+                }, child: Text('Sign Up')))));
   }
 }

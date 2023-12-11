@@ -10,7 +10,7 @@ final ThemeData kDarkTheme = _buildDarkTheme();
 
 ThemeData _buildLightTheme() {
   final base =
-      ThemeData.light().copyWith(useMaterial3: true, colorScheme: lightColorScheme, textTheme: GoogleFonts.interTextTheme());
+      ThemeData.light().copyWith(colorScheme: lightColorScheme, textTheme: GoogleFonts.interTextTheme());
   return base.copyWith(
       scaffoldBackgroundColor: Colors.white,
       appBarTheme: base.appBarTheme.copyWith(color: Colors.transparent, elevation: 0),
@@ -42,5 +42,5 @@ ThemeData _buildLightTheme() {
 }
 
 ThemeData _buildDarkTheme() {
-  return ThemeData(useMaterial3: true, colorScheme: darkColorScheme, textTheme: GoogleFonts.interTextTheme());
+  return ThemeData(colorScheme: darkColorScheme, textTheme: GoogleFonts.interTextTheme());
 }

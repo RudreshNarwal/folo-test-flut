@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folomoney/pages/home/home.dart';
 import 'package:folomoney/pages/intro_and_splash/intro.dart';
 import 'package:folomoney/pages/intro_and_splash/splash.dart';
 import 'package:folomoney/pages/signIn_signup/signin.dart';
@@ -39,6 +40,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(const SignUp(), settings);
     case AppRouter.verifyPageRoute:
       return _getPageRoute(const VerifyPage(), settings);
+    case AppRouter.homePageRoute:
+      return _getPageRoute(const HomePage(), settings);
     default:
       return generateRoute(const RouteSettings(name: AppRouter.introPageRoute));
   }

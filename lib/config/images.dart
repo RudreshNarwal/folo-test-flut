@@ -7,4 +7,6 @@ class Images {
   static const intro2 = 'assets/images/intro2.png';
   static const intro3 = 'assets/images/intro3.png';
   static const tu = 'assets/images/tu.png';
+  static const clearance = 'assets/images/clearance.png';
+  static const meter = 'assets/images/meter.png';
 }
