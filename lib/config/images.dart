@@ -9,4 +9,5 @@ class Images {
   static const tu = 'assets/images/tu.png';
   static const clearance = 'assets/images/clearance.png';
   static const meter = 'assets/images/meter.png';
+  static const paymentSection = 'assets/images/paymentSection.png';
 }

@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:folomoney/pages/home/home.dart';
 import 'package:folomoney/pages/intro_and_splash/intro.dart';
 import 'package:folomoney/pages/intro_and_splash/splash.dart';
+import 'package:folomoney/pages/payment/payment_status.dart';
+import 'package:folomoney/pages/payment/premium_page.dart';
+import 'package:folomoney/pages/payment/select_payment_method.dart';
 import 'package:folomoney/pages/signIn_signup/signin.dart';
 import 'package:folomoney/pages/signIn_signup/signup.dart';
 import 'package:folomoney/pages/signIn_signup/verify.dart';
@@ -17,6 +20,9 @@ class AppRouter {
   static const signUpPageRoute = '/sign-up';
   static const verifyPageRoute = '/verify';
   static const homePageRoute = '/home';
+  static const premiumPageRoute = '/premium';
+  static const selectPaymentPageRoute = '/select-payment-method';
+  static const paymentStatusPageRoute = '/paymentStatus';
 
 }
 
@@ -42,6 +48,12 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(const VerifyPage(), settings);
     case AppRouter.homePageRoute:
       return _getPageRoute(const HomePage(), settings);
+    case AppRouter.premiumPageRoute:
+      return _getPageRoute(const PremiumPage(), settings);
+      case AppRouter.selectPaymentPageRoute:
+      return _getPageRoute(const SelectPaymentMethod(), settings);
+      case AppRouter.paymentStatusPageRoute:
+      return _getPageRoute(const PaymentStatus(), settings);
     default:
       return generateRoute(const RouteSettings(name: AppRouter.introPageRoute));
   }

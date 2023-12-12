@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:folomoney/app_router.dart';
 import 'package:folomoney/config/colors.dart';
+import 'package:get/get.dart';
 
 class AccountsPage extends StatefulWidget {
   const AccountsPage({super.key});
@@ -23,7 +25,9 @@ class _AccountsPageState extends State<AccountsPage> {
             padding: EdgeInsets.symmetric(vertical: 24),
             child: ListView.separated(
                 itemBuilder: (context, index) => ListTile(
-                  onTap: () {},
+                  onTap: () {
+                    Get.toNamed(AppRouter.premiumPageRoute);
+                  },
                     leading: Card(
                         elevation: 0,
                         color: Color(0xffF8FAFC),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:folomoney/config/colors.dart';
 
-import '../../config/constants.dart';
+import '../config/constants.dart';
 
 class FoloButton extends StatelessWidget {
   const FoloButton({Key? key, this.child, required this.onPressed, this.width, this.height}) : super(key: key);

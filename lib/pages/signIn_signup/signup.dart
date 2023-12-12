@@ -7,7 +7,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
 import '../../config/keys.dart';
-import '../../widgets/platform_impl/folo_button.dart';
+import '../../widgets/folo_button.dart';
 
 class SignUp extends StatefulWidget {
   const SignUp({super.key});

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:folomoney/app_router.dart';
 import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/config/images.dart';
 import 'package:folomoney/layout/device.dart';
-import 'package:folomoney/widgets/platform_impl/folo_button.dart';
+import 'package:folomoney/widgets/folo_button.dart';
+import 'package:get/get.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -56,7 +58,11 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                 Card(
                     margin: EdgeInsets.symmetric(horizontal: 8),
                     elevation: 0,
-                    child: Image.asset(Images.clearance, width: double.infinity))
+                    child: GestureDetector(
+                        onTap: () {
+                          Get.toNamed(AppRouter.premiumPageRoute);
+                        },
+                        child: Image.asset(Images.clearance, width: double.infinity)))
               ]))
         ])));
   }
@@ -143,9 +149,10 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
             padding: EdgeInsets.symmetric(horizontal: 16),
             width: double.infinity,
             child: FoloElevatedButtonWithIconAndGradient(
-              onPressed: () {},
-              label: Text('GET YOUR REPORT'),
-              icon: Icon(Icons.arrow_back_rounded, size: 18),
-            ))
+                onPressed: () {
+                  Get.toNamed(AppRouter.premiumPageRoute);
+                },
+                label: Text('GET YOUR REPORT'),
+                icon: Icon(Icons.arrow_back_rounded, size: 18)))
       ]));
 }

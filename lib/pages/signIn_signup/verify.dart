@@ -8,7 +8,7 @@ import 'package:get/get.dart';
 
 import '../../config/keys.dart';
 import '../../widgets/custom_otp_field.dart';
-import '../../widgets/platform_impl/folo_button.dart';
+import '../../widgets/folo_button.dart';
 
 class VerifyPage extends StatefulWidget {
   const VerifyPage({super.key});
