@@ -10,4 +10,9 @@ class Images {
   static const clearance = 'assets/images/clearance.png';
   static const meter = 'assets/images/meter.png';
   static const paymentSection = 'assets/images/paymentSection.png';
+  static const qr = 'assets/images/qr.png';
+  static const refer = 'assets/images/refer.png';
+  static const telegram = 'assets/images/telegram.png';
+  static const twitter = 'assets/images/twitter.png';
+  static const whatsapp = 'assets/images/whatsapp.png';
 }

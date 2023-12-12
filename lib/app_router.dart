@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:folomoney/pages/home/home.dart';
+import 'package:folomoney/pages/home/profile/about.dart';
+import 'package:folomoney/pages/home/profile/credit_builder.dart';
+import 'package:folomoney/pages/home/profile/faq.dart';
+import 'package:folomoney/pages/home/profile/payment_history.dart';
+import 'package:folomoney/pages/home/profile/profileDetail.dart';
+import 'package:folomoney/pages/home/profile/refer.dart';
 import 'package:folomoney/pages/intro_and_splash/intro.dart';
 import 'package:folomoney/pages/intro_and_splash/splash.dart';
 import 'package:folomoney/pages/payment/payment_status.dart';
@@ -8,7 +14,6 @@ import 'package:folomoney/pages/payment/select_payment_method.dart';
 import 'package:folomoney/pages/signIn_signup/signin.dart';
 import 'package:folomoney/pages/signIn_signup/signup.dart';
 import 'package:folomoney/pages/signIn_signup/verify.dart';
-
 
 class AppRouter {
   AppRouter._();
@@ -23,7 +28,12 @@ class AppRouter {
   static const premiumPageRoute = '/premium';
   static const selectPaymentPageRoute = '/select-payment-method';
   static const paymentStatusPageRoute = '/paymentStatus';
-
+  static const creditBuilderPageRoute = '/credit-builder';
+  static const paymentHistoryPageRoute = '/payment-history';
+  static const referPageRoute = '/refer';
+  static const faqPageRoute = '/faq';
+  static const aboutPageRoute = '/about-us';
+  static const profileDetailPageRoute = '/profile-detail';
 }
 
 Route<dynamic> generateRoute(RouteSettings settings) {
@@ -50,10 +60,23 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(const HomePage(), settings);
     case AppRouter.premiumPageRoute:
       return _getPageRoute(const PremiumPage(), settings);
-      case AppRouter.selectPaymentPageRoute:
+    case AppRouter.selectPaymentPageRoute:
       return _getPageRoute(const SelectPaymentMethod(), settings);
-      case AppRouter.paymentStatusPageRoute:
+    case AppRouter.paymentStatusPageRoute:
       return _getPageRoute(const PaymentStatus(), settings);
+    case AppRouter.creditBuilderPageRoute:
+      return _getPageRoute(const CreditBuilderPage(), settings);
+    case AppRouter.paymentHistoryPageRoute:
+      return _getPageRoute(const PaymentHistory(), settings);
+    case AppRouter.referPageRoute:
+      return _getPageRoute(const Refer(), settings);
+    case AppRouter.faqPageRoute:
+      return _getPageRoute(const Faq(), settings);
+    case AppRouter.aboutPageRoute:
+      return _getPageRoute(const AboutPage(), settings);
+
+    case AppRouter.profileDetailPageRoute:
+      return _getPageRoute(const ProfileDetail(), settings);
     default:
       return generateRoute(const RouteSettings(name: AppRouter.introPageRoute));
   }

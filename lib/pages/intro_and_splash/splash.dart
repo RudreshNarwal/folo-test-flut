@@ -18,7 +18,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Timer(Duration(seconds: 2), () => Get.offNamed(AppRouter.homePageRoute));
+    Timer(Duration(seconds: 2), () => Get.offNamed(AppRouter.introPageRoute));
   }
 
   @override
