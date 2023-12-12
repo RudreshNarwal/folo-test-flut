@@ -34,13 +34,17 @@ class _IntroPageState extends State<IntroPage> {
 
   final _introPages = [
     IntroPageArguments(
-        image: Images.intro1, title: 'Detailed\nCredit Report', description: 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.'),
+        image: Images.intro1,
+        title: 'Detailed\nCredit Report',
+        description: 'Track your credit accounts.\nKnow your score ne informed about the changes anytime from anywhere'),
     IntroPageArguments(
         image: Images.intro2,
         title: 'Genuine score\nImprovement tips',
-        description: 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.'),
+        description: 'We offer more than just Credit Scores.\nKnow your worth and Conquer your financial goals'),
     IntroPageArguments(
-        image: Images.intro3, title: 'Always\nStay Protected', description: 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.')
+        image: Images.intro3,
+        title: 'Always\nStay Protected',
+        description: '100% Safe & Secure\nThe easiest way to save more and borrow for less everyday all in one app')
   ];
 
   @override
@@ -92,8 +96,10 @@ class _IntroPageState extends State<IntroPage> {
         Padding(
           padding: EdgeInsets.fromLTRB(24, 40, 48, 48),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(introData.title, style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 22, color: Color(0xff0F172A))),
-            Text(introData.description, style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 12, color: Color(0xff94A3B8)))
+            Text(introData.title,
+                style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 22, color: Color(0xff0F172A))),
+            Text(introData.description,
+                style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 12, color: Color(0xff94A3B8)))
           ]),
         )
       ]);
