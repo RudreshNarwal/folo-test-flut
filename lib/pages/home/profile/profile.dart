@@ -24,7 +24,6 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget build(BuildContext context) {
     return SafeArea(
         child: Scaffold(
-            appBar: AppBar(automaticallyImplyLeading: false),
             body: _body,
             bottomNavigationBar: Padding(
                 padding: const EdgeInsets.all(20.0),

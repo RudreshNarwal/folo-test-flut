@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folomoney/config/keys.dart';
 import 'package:folomoney/pages/home/home.dart';
 import 'package:folomoney/pages/home/profile/about.dart';
 import 'package:folomoney/pages/home/profile/credit_builder.dart';
@@ -11,9 +12,12 @@ import 'package:folomoney/pages/intro_and_splash/splash.dart';
 import 'package:folomoney/pages/payment/payment_status.dart';
 import 'package:folomoney/pages/payment/premium_page.dart';
 import 'package:folomoney/pages/payment/select_payment_method.dart';
-import 'package:folomoney/pages/signIn_signup/signin.dart';
-import 'package:folomoney/pages/signIn_signup/signup.dart';
-import 'package:folomoney/pages/signIn_signup/verify.dart';
+import 'package:folomoney/pages/auth/signin.dart';
+import 'package:folomoney/pages/auth/signup.dart';
+import 'package:folomoney/pages/auth/verify.dart';
+import 'package:folomoney/utilities/preferences.dart';
+
+import 'utilities/helper.dart';
 
 class AppRouter {
   AppRouter._();
@@ -41,11 +45,13 @@ Route<dynamic> generateRoute(RouteSettings settings) {
   final queryParams = uriData.queryParameters;
   switch (uriData.path) {
     case AppRouter.landingPageRoute:
-      // if (!Helper.isAuthenticated()) {
-      //   return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
-      // }
-      // return _getPageRoute(const IntroPage(), settings);
-      return _getPageRoute(const SplashScreen(), settings);
+      if (Helper.isAuthenticated()) {
+        return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
+      }
+      if(Preferences.getBool(Keys.introCompleted) ?? false) {
+        return generateRoute(const RouteSettings(name: AppRouter.signInPageRoute));
+      }
+      return _getPageRoute(const IntroPage(), settings);
     case AppRouter.introPageRoute:
       return _getPageRoute(const IntroPage(), settings);
     case AppRouter.splashPageRoute:
@@ -57,6 +63,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case AppRouter.verifyPageRoute:
       return _getPageRoute(const VerifyPage(), settings);
     case AppRouter.homePageRoute:
+
       return _getPageRoute(const HomePage(), settings);
     case AppRouter.premiumPageRoute:
       return _getPageRoute(const PremiumPage(), settings);

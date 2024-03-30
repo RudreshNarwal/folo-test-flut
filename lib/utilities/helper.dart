@@ -104,7 +104,8 @@ class Helper {
 
   static Future<void> logOut() async {
     await Preferences.clear();
-    Get.offAllNamed(AppRouter.homePageRoute);
+    await Preferences.setBool(Keys.introCompleted, true);
+    Get.offAllNamed(AppRouter.landingPageRoute);
   }
 
   static bool isAuthenticated() {

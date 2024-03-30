@@ -23,7 +23,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
             appBar: AppBar(leading: BackButton()),
             body: SingleChildScrollView(
                 padding: EdgeInsets.all(20),
-                child: Column(children: [
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Personal Information\'s',
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, height: 1.83, color: Color(0xff0F172A))),
                   SizedBox(height: 32),

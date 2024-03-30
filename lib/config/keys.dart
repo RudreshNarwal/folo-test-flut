@@ -24,6 +24,7 @@ class Keys {
   static const results = 'results';
   static const lastLogin = 'last_login';
   static const firstName = 'first_name';
+  static const middleName = 'middle_name';
   static const lastName = 'last_name';
   static const user = 'user';
   static const subscriptionPlanId = 'subscription_plan_id';
@@ -37,6 +38,8 @@ class Keys {
   static const endDate = 'end_date';
   static const isMonthly = 'is_monthly';
   static const paymentId = 'payment_id';
+  static const isRegistered = 'is_registered';
+  static const introCompleted = 'intro_completed';
   static const signature = 'signature';
   static const lastActiveAt = 'lastActiveAt';
   static const salt = 'salt';
@@ -46,8 +49,8 @@ class Keys {
   static const isEnabledOnWebsite = 'is_enabled_on_website';
   static const isEnabledOnAndroid = 'is_enabled_on_android';
   static const isEnabledOnIos = 'is_enabled_on_ios';
-  static const s = 's';
-  static const A = 'A';
-  static const B = 'B';
-  static const M = 'M';
+  static const isMobileVerified = 'is_mobile_verified';
+  static const isEmailVerified = 'is_email_verified';
+  static const nationId = 'nation_id';
+  static const countryCode = 'country_code';
 }

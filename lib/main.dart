@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:folomoney/reactive/blocs/auth/auth_bloc.dart';
+import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
 import 'package:form_builder_validators/localization/l10n.dart';
 import 'package:get/get.dart';
 
@@ -27,7 +30,11 @@ class FoloAppState extends State<FoloApp> {
 
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<AuthBloc>(create: (context) => AuthBloc()),
+        BlocProvider<UserBloc>(create: (context) => UserBloc()),
+      ],child: GetMaterialApp(
       title: kAppName,
       theme: kLightTheme,
       // darkTheme: kDarkTheme,
@@ -36,6 +43,6 @@ class FoloAppState extends State<FoloApp> {
       navigatorKey: navigator,
       localizationsDelegates: const [FormBuilderLocalizations.delegate],
       onGenerateRoute: generateRoute,
-    );
+    ));
   }
 }

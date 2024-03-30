@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:folomoney/app_router.dart';
 import 'package:folomoney/widgets/folo_button.dart';
-import 'package:get/get.dart';
 
 class CreditBuilderPage extends StatefulWidget {
   const CreditBuilderPage({super.key});

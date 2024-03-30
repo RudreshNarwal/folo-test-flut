@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:folomoney/app_router.dart';
-import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/config/images.dart';
 import 'package:folomoney/layout/device.dart';
 import 'package:folomoney/widgets/folo_button.dart';

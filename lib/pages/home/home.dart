@@ -24,9 +24,9 @@ class _HomePageState extends State<HomePage> {
             body: _body.elementAt(_selectedIndex),
             bottomNavigationBar: BottomNavigationBar(
                 items: const <BottomNavigationBarItem>[
-                  BottomNavigationBarItem(icon: Icon(Icons.pie_chart), label: 'Dashboard'),
+                  BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Dashboard'),
                   BottomNavigationBarItem(icon: Icon(Icons.insert_chart), label: 'Accounts'),
-                  BottomNavigationBarItem(icon: Icon(Icons.verified), label: 'Offers'),
+                  BottomNavigationBarItem(icon: Icon(Icons.verified), label: 'Bills'),
                   BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile')
                 ],
                 currentIndex: _selectedIndex,

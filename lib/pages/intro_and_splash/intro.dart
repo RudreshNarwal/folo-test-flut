@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:folomoney/app_router.dart';
 import 'package:folomoney/config/colors.dart';
+import 'package:folomoney/utilities/preferences.dart';
 import 'package:get/get.dart';
 import 'package:page_view_dot_indicator/page_view_dot_indicator.dart';
 
 import '../../config/images.dart';
+import '../../config/keys.dart';
 import '../../layout/device.dart';
 
 class IntroPageArguments {
@@ -71,8 +73,9 @@ class _IntroPageState extends State<IntroPage> {
                         disabledForegroundColor: Colors.black,
                         // other arguments
                       ),
-                      onPressed: () {
+                      onPressed: () async {
                         if (_currentPage == 2) {
+                          await Preferences.setBool(Keys.introCompleted, true);
                           Get.toNamed(AppRouter.signInPageRoute);
                         } else {
                           _pageController.nextPage(duration: Duration(milliseconds: 400), curve: Curves.easeOutCubic);

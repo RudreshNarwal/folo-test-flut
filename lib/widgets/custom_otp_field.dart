@@ -16,8 +16,8 @@ class CustomOtpField extends StatefulWidget {
       this.length,
       this.textEditingController,
       this.onSubmitted,
-      this.fieldHeight = 72,
-      this.fieldWidth = 64})
+      this.fieldHeight = 58,
+      this.fieldWidth = 51})
       : super(key: key);
   final GlobalKey<FormBuilderState> fbKey;
   final String name;

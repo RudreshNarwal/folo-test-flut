@@ -1,19 +1,17 @@
 class Endpoint {
   Endpoint._();
 
-  static const website = 'https://tejas.mayavi.ai';
+  static const website = 'https://folomoney.com';
 
-  // static const baseUrl = 'http://127.0.0.1:8000';
-  static const baseUrl = 'https://api-tejas.mayavi.ai';
+  static const baseUrl = 'https://dev-api.folo.money';
 
   //Auth
-  static const authGetUser = '/auth/get_user/';
-  static const authSignUp = '/auth/signup/';
-  static const authLogIn = '/auth/login/';
-  static const authAuthenticate = '/auth/authenticate/';
-  static const authVerify = '/auth/verify/';
+  static const sendOtp = '/api/v1/auth/send_otp/';
+  static const verifyOtp = '/api/v1/auth/verify_otp/';
 
-  static const me = '/users/me/';
+  //User
+  static const me = '/api/v1/users/me/';
+  static const register = '/api/v1/users/register/';
 
   static const sources = '/sources/';
   static const bots = '/bots/';
