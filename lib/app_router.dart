@@ -16,6 +16,7 @@ import 'package:folomoney/pages/auth/signin.dart';
 import 'package:folomoney/pages/auth/signup.dart';
 import 'package:folomoney/pages/auth/verify.dart';
 import 'package:folomoney/utilities/preferences.dart';
+import 'package:folomoney/widgets/no_internet.dart';
 
 import 'utilities/helper.dart';
 
@@ -38,6 +39,7 @@ class AppRouter {
   static const faqPageRoute = '/faq';
   static const aboutPageRoute = '/about-us';
   static const profileDetailPageRoute = '/profile-detail';
+  static const noInternetPageRoute = '/no-internet';
 }
 
 Route<dynamic> generateRoute(RouteSettings settings) {
@@ -81,7 +83,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(const Faq(), settings);
     case AppRouter.aboutPageRoute:
       return _getPageRoute(const AboutPage(), settings);
-
+    case AppRouter.noInternetPageRoute:
+      return _getPageRoute(const NoInternetScreen(), settings);
     case AppRouter.profileDetailPageRoute:
       return _getPageRoute(const ProfileDetail(), settings);
     default:

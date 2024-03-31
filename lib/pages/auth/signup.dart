@@ -77,7 +77,7 @@ class _SignUpState extends State<SignUp> {
                     listener: (context, state) async {
                       if (state is UserRegisteredState) {
                         await Preferences.setBool(Keys.isRegistered, true);
-                        Get.toNamed(AppRouter.homePageRoute);
+                        Get.offAllNamed(AppRouter.homePageRoute);
                       }
                     },
                     builder: (context, state) => FoloButton(

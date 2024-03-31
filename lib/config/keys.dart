@@ -5,6 +5,9 @@ class Keys {
   static const dMMMy = 'd MMMM, y';
   static const mobile = 'mobile';
   static const otp = 'otp';
+  static const web = 'web';
+  static const android = 'android';
+  static const iOS = 'iOS';
   static const dob = 'dob';
   static const privateKey = 'private_key';
   static const type = 'type';
@@ -53,4 +56,11 @@ class Keys {
   static const isEmailVerified = 'is_email_verified';
   static const nationId = 'nation_id';
   static const countryCode = 'country_code';
+  static const createdOn = 'created_on';
+  static const updatedOn = 'updated_on';
+  static const isActive = 'is_active';
+  static const durationDays = 'duration_days';
+  static const hasActiveSubscription = 'has_active_subscription';
+  static const gradeResponse = 'grade_response';
+  static const tlo_response = 'tlo_response';
 }

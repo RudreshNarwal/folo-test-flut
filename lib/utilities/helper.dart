@@ -1,11 +1,16 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:folomoney/app_router.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/constants.dart';
 import '../config/keys.dart';
+import 'age_calculator.dart';
 import 'preferences.dart';
 
 class Helper {
@@ -101,6 +106,69 @@ class Helper {
 
   static String getInitials(String? userName) =>
       userName!.isNotEmpty ? userName.trim().replaceAll(RegExp(r'\s+'), ' ').split(' ').map((l) => l[0]).take(2).join().toUpperCase() : '';
+
+  static int calculateAge({required DateTime dob}) {
+    final years = AgeCalculator.age(dob, today: DateTime.now()).years;
+    return years;
+  }
+
+  static String? toStr(value) {
+    if (value == null) {
+      return null;
+    }
+    return value.toString();
+  }
+
+  static double toDouble(value) {
+    if (value == null) {
+      return 0;
+    }
+    if (value.runtimeType == double) {
+      return value;
+    }
+    if (value.runtimeType == String) {
+      return double.parse(value);
+    }
+    return value.toDouble();
+  }
+
+  static int toInt(value) {
+    if (value == null) {
+      return 0;
+    }
+    if (value.runtimeType == String) {
+      if (value.contains('.')) {
+        return double.parse(value).toInt();
+      }
+      return int.parse(value);
+    }
+    if (value.runtimeType == double) {
+      return value.toInt();
+    }
+    return value;
+  }
+
+  static String getPlatform() {
+    if (kIsWeb) {
+      return Keys.web;
+    } else if (Platform.isAndroid) {
+      return Keys.android;
+    } else {
+      return Keys.iOS;
+    }
+  }
+
+  static String displayAmount(dynamic amount, {bool showRupeeSymbol = false}) {
+    final _amount = double.tryParse(amount.toString());
+    if (_amount == null) {
+      return '';
+    }
+    return NumberFormat.currency(locale: 'en_IN', decimalDigits: 0, symbol: showRupeeSymbol ? '₹' : '').format(_amount.ceil());
+  }
+
+  static String snakeCaseToDisplay(String value) {
+    return value.replaceAll('_', ' ');
+  }
 
   static Future<void> logOut() async {
     await Preferences.clear();

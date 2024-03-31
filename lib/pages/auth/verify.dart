@@ -66,7 +66,7 @@ class _VerifyPageState extends State<VerifyPage> {
         child: BlocListener<UserBloc, UserState>(
       listener: (context, state) {
         if (state is UserRetrievedState) {
-          Get.toNamed(AppRouter.homePageRoute);
+          Get.offAllNamed(AppRouter.homePageRoute);
         }
       },
       child: BlocConsumer<AuthBloc, AuthState>(
@@ -107,7 +107,7 @@ class _VerifyPageState extends State<VerifyPage> {
                             onPressed: _start > 0
                                 ? null
                                 : () {
-                                    if (state is SendingOtpState) {
+                                    if (state is! SendingOtpState) {
                                       BlocProvider.of<AuthBloc>(context).add(SendOtpEvent(mobile: Preferences.getString(Keys.mobile)));
                                     }
                                   },

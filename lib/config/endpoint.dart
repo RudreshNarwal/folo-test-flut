@@ -3,7 +3,7 @@ class Endpoint {
 
   static const website = 'https://folomoney.com';
 
-  static const baseUrl = 'https://dev-api.folo.money';
+  static const baseUrl = 'http://127.0.0.1:8080';
 
   //Auth
   static const sendOtp = '/api/v1/auth/send_otp/';
@@ -13,13 +13,4 @@ class Endpoint {
   static const me = '/api/v1/users/me/';
   static const register = '/api/v1/users/register/';
 
-  static const sources = '/sources/';
-  static const bots = '/bots/';
-  static const botsAsk = '/bots/:id/ask/';
-  static const sourceTypeList = '/sources/types/';
-
-  static const transactionsCreateOrder = '/transactions/create_order/';
-  static const transactionsCapture = '/transactions/capture/';
-
-  static const subscriptionPlans = '/subscription_plans/';
 }
