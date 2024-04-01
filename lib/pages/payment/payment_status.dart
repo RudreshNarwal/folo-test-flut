@@ -132,7 +132,7 @@ class _PaymentStatusState extends State<PaymentStatus> {
           padding: const EdgeInsets.all(16.0),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Card(
-                margin: EdgeInsets.symmetric(horizontal: 8),
+                margin: EdgeInsets.zero,
                 elevation: 0,
                 color: Color(0xffF8FAFC),
                 child: Padding(
@@ -169,7 +169,7 @@ class _PaymentStatusState extends State<PaymentStatus> {
           padding: const EdgeInsets.all(16.0),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Card(
-                margin: EdgeInsets.symmetric(horizontal: 8),
+                margin: EdgeInsets.zero,
                 elevation: 0,
                 color: Color(0xffF8FAFC),
                 child: Padding(
