@@ -63,4 +63,5 @@ class Keys {
   static const hasActiveSubscription = 'has_active_subscription';
   static const gradeResponse = 'grade_response';
   static const tlo_response = 'tlo_response';
+  static const transaction_id = 'transaction_id';
 }

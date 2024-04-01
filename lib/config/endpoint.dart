@@ -3,7 +3,7 @@ class Endpoint {
 
   static const website = 'https://folomoney.com';
 
-  static const baseUrl = 'http://localhost:8080';
+  static const baseUrl = 'https://dev-api.folo.money';
 
   //Auth
   static const sendOtp = '/api/v1/auth/send_otp/';
@@ -15,4 +15,9 @@ class Endpoint {
 
   //TU
   static const getCreditScore = '/api/v1/tu/check_credit_risk/';
+
+  //Payment
+  static const getPaymentHistory = '/api/v1/transactions/';
+  static const getPaymentPlans = '/api/v1/payment-plans/';
+  static const initiateTransaction = '/api/v1/initiate-transaction/';
 }

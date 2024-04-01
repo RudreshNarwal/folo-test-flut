@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:folomoney/app_router.dart';
 import 'package:folomoney/widgets/folo_button.dart';
 import 'package:get/get.dart';
 
 class PaymentStatus extends StatefulWidget {
-  const PaymentStatus({super.key});
+  const PaymentStatus({super.key, required this.transactionId});
+  final int transactionId;
 
   @override
   State<PaymentStatus> createState() => _PaymentStatusState();
@@ -35,7 +35,7 @@ class _PaymentStatusState extends State<PaymentStatus> {
               Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: FoloButton(onPressed: () {
-                  Get.offAllNamed(AppRouter.homePageRoute);
+                  Get.back();
                 }, child: Text('Retry Payment')),
               )
     ])));

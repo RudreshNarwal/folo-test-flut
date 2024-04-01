@@ -15,4 +15,5 @@ class Images {
   static const telegram = 'assets/images/telegram.png';
   static const twitter = 'assets/images/twitter.png';
   static const whatsapp = 'assets/images/whatsapp.png';
+  static const improveCreditScore = 'assets/images/improveCreditScore.png';
 }

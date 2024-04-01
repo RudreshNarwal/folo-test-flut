@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/reactive/blocs/auth/auth_bloc.dart';
+import 'package:folomoney/reactive/blocs/payment/payment_bloc.dart';
 import 'package:folomoney/reactive/blocs/tu/tu_bloc.dart';
 import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
 import 'package:folomoney/utilities/connection_handler.dart';
@@ -38,6 +39,7 @@ class FoloAppState extends State<FoloApp> {
         BlocProvider<AuthBloc>(create: (context) => AuthBloc()),
         BlocProvider<UserBloc>(create: (context) => UserBloc()),
         BlocProvider<TuBloc>(create: (context) => TuBloc()),
+        BlocProvider<PaymentBloc>(create: (context) => PaymentBloc()),
       ],child: GetMaterialApp(
       title: kAppName,
       theme: kLightTheme,

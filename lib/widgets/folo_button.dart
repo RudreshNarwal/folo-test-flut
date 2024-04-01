@@ -63,7 +63,7 @@ class FoloElevatedButtonWithIconAndGradient extends StatelessWidget {
   Widget build(BuildContext context) {
     return label == null
         ? FoloElevatedButtonWithGradient(
-            onPressed: () {}, child: label ?? const Center(child: CircularProgressIndicator(color: Colors.white)))
+            onPressed: () {}, child: label ??  Text('Loading...'))
         : Directionality(
             textDirection: textDirection ?? TextDirection.rtl,
             child: Container(
