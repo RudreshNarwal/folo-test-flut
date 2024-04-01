@@ -16,4 +16,8 @@ class Images {
   static const twitter = 'assets/images/twitter.png';
   static const whatsapp = 'assets/images/whatsapp.png';
   static const improveCreditScore = 'assets/images/improveCreditScore.png';
+  static const facebook = 'assets/images/facebook.png';
+  static const foloPremium = 'assets/images/foloPremium.png';
+  static const instagram = 'assets/images/instagram.png';
+  static const linkedIn = 'assets/images/linkedIn.png';
 }

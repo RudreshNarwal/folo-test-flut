@@ -1,4 +1,9 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:folomoney/config/images.dart';
+import 'package:folomoney/utilities/helper.dart';
+
+import '../../../layout/device.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -22,7 +27,27 @@ class AboutPage extends StatelessWidget {
                   Text('Contact Us',
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, height: 1.83, color: Color(0xff0F172A))),
                   SizedBox(height: 8),
-                  Text('care@folomoney.com')
+                  Text('care@folomoney.com'),
+                  SizedBox(height: 16),
+                  Row(children: [
+                    GestureDetector(
+                        onTap: () {
+                          Helper.openUrl(url: 'https://www.instagram.com/folomoney/');
+                        },
+                        child: Image.asset(Images.instagram, height: 30, width: 30)),
+                    SizedBox(width: Device.margin(context)),
+                    GestureDetector(
+                        onTap: () {
+                          Helper.openUrl(url: 'https://www.linkedin.com/company/folomoney/');
+                        },
+                        child: Image.asset(Images.linkedIn, height: 30, width: 30)),
+                    SizedBox(width: Device.margin(context)),
+                    GestureDetector(
+                        onTap: () {
+                          Helper.openUrl(url: 'https://www.facebook.com/folomoney');
+                        },
+                        child: Image.asset(Images.facebook, height: 30, width: 30)),
+                  ])
                 ]))));
   }
 }

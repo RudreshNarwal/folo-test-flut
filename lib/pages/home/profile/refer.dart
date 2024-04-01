@@ -1,7 +1,7 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:folomoney/config/images.dart';
 import 'package:folomoney/widgets/folo_button.dart';
+import 'package:share_plus/share_plus.dart';
 
 class Refer extends StatefulWidget {
   const Refer({super.key});
@@ -26,7 +26,9 @@ class _ReferState extends State<Refer> {
                       style: TextStyle(fontSize: 12, height: 1.83, color: Color(0xff475569))),
                   SizedBox(height: 32),
                   FoloButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        Share.share('Credit Builder, Pay bills & Save more. https://folomoney.com/', subject: 'Discover your financial status in minutes!!');
+                      },
                       child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [Image.asset(Images.whatsapp, height: 20), SizedBox(width: 8), Text('Share via WhatsApp')])),

@@ -51,44 +51,43 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-        appBar: PreferredSize(
-            preferredSize: Size(double.infinity, 88),
-            child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: Device.margin(context) * 1.5, vertical: Device.margin(context)),
-                child: Row(children: [Image.asset(Images.logo, height: 25)]))),
-        body: BlocConsumer<TuBloc, TuState>(listener: (context, state) {
+    return BlocConsumer<TuBloc, TuState>(
+        listener: (context, state) {
           hasActiveSubscription = state is CreditScoreRetrievedState && state.crResponse.hasActiveSubscription;
           res = state is CreditScoreRetrievedState ? state.crResponse : null;
-        }, builder: (context, state) {
-          if (state is GettingCreditScoreState) {
-            return Center(child: CircularProgressIndicator());
-          }
-          return SingleChildScrollView(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  _scoreCard(),
-                  _creditFactorsCard(),
-                  // Card(
-                  //     margin: EdgeInsets.symmetric(horizontal: 8),
-                  //     elevation: 0,
-                  //     child: GestureDetector(
-                  //         onTap: () {
-                  //           Get.toNamed(AppRouter.premiumPageRoute);
-                  //         },
-                  //         child: Image.asset(Images.clearance, width: double.infinity))),
-                  Padding(
-                      padding: EdgeInsets.all(Device.margin(context)),
-                      child: GestureDetector(
-                          onTap: () {
-                            Get.toNamed(AppRouter.premiumPageRoute);
-                          },
-                          child:Image.asset(Images.improveCreditScore, width: double.infinity)))
-                ]))
-          ]));
-        }));
+        },
+        builder: (context, state) => Scaffold(
+            appBar: PreferredSize(
+                preferredSize: Size(double.infinity, 88),
+                child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: Device.margin(context) * 1.5, vertical: Device.margin(context)),
+                    child: Row(children: [Image.asset(hasActiveSubscription ? Images.foloPremium : Images.logo, height: 25)]))),
+            body: state is GettingCreditScoreState
+                ? Center(child: CircularProgressIndicator())
+                : SingleChildScrollView(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          _scoreCard(),
+                          _creditFactorsCard(),
+                          // Card(
+                          //     margin: EdgeInsets.symmetric(horizontal: 8),
+                          //     elevation: 0,
+                          //     child: GestureDetector(
+                          //         onTap: () {
+                          //           Get.toNamed(AppRouter.premiumPageRoute);
+                          //         },
+                          //         child: Image.asset(Images.clearance, width: double.infinity))),
+                          Padding(
+                              padding: EdgeInsets.all(Device.margin(context)),
+                              child: GestureDetector(
+                                  onTap: () {
+                                    Get.toNamed(AppRouter.premiumPageRoute);
+                                  },
+                                  child: Image.asset(Images.improveCreditScore, width: double.infinity)))
+                        ]))
+                  ]))));
   }
 
   Widget _scoreCard() {
@@ -135,16 +134,17 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                       child: Text('Unlock'))
               ]),
               SizedBox(height: 8),
-              if(hasActiveSubscription)Row(children: [
-                Text('Score Range: ',
-                    style: TextStyle(
-                        fontSize: 12,
-                        height: 2,
-                        color: getCreditDetails(res?.gradeResponse?.grade ?? 'YY').color,
-                        fontWeight: FontWeight.bold)),
-                Text(getCreditDetails(res?.gradeResponse?.grade ?? 'YY').range,
-                    style: TextStyle(fontSize: 13, height: 1.45, color: Color(0xff14142B), fontWeight: FontWeight.bold)),
-              ]),
+              if (hasActiveSubscription)
+                Row(children: [
+                  Text('Score Range: ',
+                      style: TextStyle(
+                          fontSize: 12,
+                          height: 2,
+                          color: getCreditDetails(res?.gradeResponse?.grade ?? 'YY').color,
+                          fontWeight: FontWeight.bold)),
+                  Text(getCreditDetails(res?.gradeResponse?.grade ?? 'YY').range,
+                      style: TextStyle(fontSize: 13, height: 1.45, color: Color(0xff14142B), fontWeight: FontWeight.bold)),
+                ]),
               if (hasActiveSubscription && getCreditDetails(res?.gradeResponse?.grade ?? 'YY').score > 0)
                 SizedBox(height: Device.margin(context)),
               if (hasActiveSubscription && getCreditDetails(res?.gradeResponse?.grade ?? 'YY').score > 0) _linearGauge(),

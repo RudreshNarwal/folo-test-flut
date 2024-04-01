@@ -35,6 +35,7 @@ dependencies:
   strings: ^0.2.2
   page_view_dot_indicator: ^2.3.0
   geekyants_flutter_gauges: ^1.0.3
+  share_plus: ^8.0.2
 
 
 dev_dependencies:
