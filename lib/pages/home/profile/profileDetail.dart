@@ -24,7 +24,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
             body: SingleChildScrollView(
                 padding: EdgeInsets.all(20),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Personal Information\'s',
+                  Text('Personal Information',
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, height: 1.83, color: Color(0xff0F172A))),
                   SizedBox(height: 32),
                   FormBuilder(
@@ -72,7 +72,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
                         FormBuilderTextField(
                             readOnly: true,
                             name: Keys.nationId,
-                            decoration: InputDecoration(labelText: 'Nation Id*'),
+                            decoration: InputDecoration(labelText: 'National Id*'),
                             validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
                         SizedBox(height: 32),
                         FormBuilderTextField(

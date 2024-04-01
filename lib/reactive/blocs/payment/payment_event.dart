@@ -13,3 +13,11 @@ class InitiatePaymentEvent extends PaymentEvent {
 
   List<Object> get props => [data];
 }
+
+class GetPaymentStatusEvent extends PaymentEvent {
+  GetPaymentStatusEvent({required this.id});
+
+  final int id;
+
+  List<Object> get props => [id];
+}

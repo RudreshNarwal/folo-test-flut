@@ -18,6 +18,7 @@ class Endpoint {
 
   //Payment
   static const getPaymentHistory = '/api/v1/transactions/';
+  static const getPaymentStatus = '/api/v1/transactions/:id/';
   static const getPaymentPlans = '/api/v1/payment-plans/';
   static const initiateTransaction = '/api/v1/initiate-transaction/';
 }

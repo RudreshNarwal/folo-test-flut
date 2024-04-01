@@ -12,6 +12,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     on<GetPaymentHistoryEvent>(_onGetPaymentHistoryEvent);
     on<GetPaymentPlansEvent>(_onGetPaymentPlansEvent);
     on<InitiatePaymentEvent>(_onInitiatePaymentEvent);
+    on<GetPaymentStatusEvent>(_onGetPaymentStatusEvent);
   }
 
   final _paymentService = PaymentService();
@@ -45,6 +46,16 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
       emit(PaymentInitiatedState(id: res));
     } on Exception catch (e) {
       emit(InitiatingPaymentErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onGetPaymentStatusEvent(GetPaymentStatusEvent event, Emitter<PaymentState> emit) async {
+    emit(GettingPaymentStatusState());
+    try {
+      final res = await _paymentService.getPaymentStatus(id: event.id);
+      emit(PaymentStatusReceivedState(transaction: res));
+    } on Exception catch (e) {
+      emit(GettingPaymentStatusErrorState(message: e.toString()));
     }
   }
 

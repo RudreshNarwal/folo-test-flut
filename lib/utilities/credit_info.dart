@@ -10,7 +10,7 @@ class CreditInfo {
 }
 
 var gradeToCreditMap = {
-  'AA': CreditInfo('698-999', 'Excellent', 901, Color(0xFF043F11)), // Green
+  'AA': CreditInfo('698-999', 'Excellent', 850, Color(0xFF138430)), // Green
   'BB': CreditInfo('690-697', 'Very Good', 694, Color(0xFF1F8E3C)), // Blue
   'CC': CreditInfo('675-689', 'Good', 683, Color(0xFF27A2CD)), // Light Blue
   'DD': CreditInfo('661-674', 'Above Average', 667, Color(0xFF2778CD)), // Blue

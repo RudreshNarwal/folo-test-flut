@@ -30,13 +30,14 @@ class _ReferState extends State<Refer> {
                       child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [Image.asset(Images.whatsapp, height: 20), SizedBox(width: 8), Text('Share via WhatsApp')])),
-                  Padding(
-                      padding: EdgeInsets.all(30),
-                      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        GestureDetector(onTap: () {}, child: Image.asset(Images.telegram, height: 40)),
-                        SizedBox(width: 16),
-                        GestureDetector(onTap: () {}, child: Image.asset(Images.twitter, height: 40))
-                      ])),
+                  // Padding(
+                  //     padding: EdgeInsets.all(30),
+                  //     child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  //       GestureDetector(onTap: () {}, child: Image.asset(Images.telegram, height: 40)),
+                  //       SizedBox(width: 16),
+                  //       GestureDetector(onTap: () {}, child: Image.asset(Images.twitter, height: 40))
+                  //     ])),
+                  SizedBox(height: 30),
                   Image.asset(Images.qr, height: 150)
                 ]))));
   }

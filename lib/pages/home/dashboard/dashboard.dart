@@ -71,17 +71,21 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   _scoreCard(),
                   _creditFactorsCard(),
-                  Card(
-                      margin: EdgeInsets.symmetric(horizontal: 8),
-                      elevation: 0,
+                  // Card(
+                  //     margin: EdgeInsets.symmetric(horizontal: 8),
+                  //     elevation: 0,
+                  //     child: GestureDetector(
+                  //         onTap: () {
+                  //           Get.toNamed(AppRouter.premiumPageRoute);
+                  //         },
+                  //         child: Image.asset(Images.clearance, width: double.infinity))),
+                  Padding(
+                      padding: EdgeInsets.all(Device.margin(context)),
                       child: GestureDetector(
                           onTap: () {
                             Get.toNamed(AppRouter.premiumPageRoute);
                           },
-                          child: Image.asset(Images.clearance, width: double.infinity))),
-                  Padding(
-                      padding: EdgeInsets.all(Device.margin(context)),
-                      child: Image.asset(Images.improveCreditScore, width: double.infinity))
+                          child:Image.asset(Images.improveCreditScore, width: double.infinity)))
                 ]))
           ]));
         }));
@@ -165,7 +169,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
             Color(0xFF2778CD),
             Color(0xFF27A2CD),
             Color(0xFF1F8E3C),
-            Color(0xFF043F11)
+            Color(0xFF138430)
           ])),
       pointers: [
         Pointer(

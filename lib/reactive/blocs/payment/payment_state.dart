@@ -59,3 +59,21 @@ class InitiatingPaymentErrorState extends PaymentState {
 
   List<Object> get props => [message];
 }
+
+class GettingPaymentStatusState extends PaymentState {}
+
+class PaymentStatusReceivedState extends PaymentState {
+  const PaymentStatusReceivedState({required this.transaction});
+
+  final TransactionResponse transaction;
+
+  List<Object> get props => [transaction];
+}
+
+class GettingPaymentStatusErrorState extends PaymentState {
+  const GettingPaymentStatusErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}

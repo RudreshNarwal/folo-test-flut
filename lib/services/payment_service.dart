@@ -42,4 +42,13 @@ class PaymentService {
     }
   }
 
+  Future<TransactionResponse> getPaymentStatus({required int id}) async {
+    try {
+      final response = await _client.get(Endpoint.getPaymentStatus.replaceAll(':id', id.toString()));
+      return TransactionResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
 }
