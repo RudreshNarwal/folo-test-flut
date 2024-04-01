@@ -1,6 +1,6 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:folomoney/utilities/get_tejas.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:intl/intl.dart';
 
@@ -29,12 +29,34 @@ class _ProfileDetailState extends State<ProfileDetail> {
                   SizedBox(height: 32),
                   FormBuilder(
                       key: _formKey,
+                      initialValue: {
+                        Keys.firstName: GetFolo.user().firstName,
+                        Keys.middleName: GetFolo.user().middleName,
+                        Keys.lastName: GetFolo.user().lastName,
+                        Keys.dob: GetFolo.user().dob,
+                        Keys.nationId: GetFolo.user().nationId,
+                        Keys.email: GetFolo.user().email,
+                        Keys.mobile: GetFolo.user().mobile
+                      },
                       child: Column(children: [
                         FormBuilderTextField(
                             readOnly: true,
-                            initialValue: 'Kevin Mburu',
-                            name: 'full_name',
-                            decoration: InputDecoration(labelText: 'Full Name'),
+                            name: Keys.firstName,
+                            decoration: InputDecoration(labelText: 'First Name*'),
+                            keyboardType: TextInputType.name,
+                            validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+                        SizedBox(height: 32),
+                        FormBuilderTextField(
+                            readOnly: true,
+                            name: Keys.middleName,
+                            decoration: InputDecoration(labelText: 'Middle Name'),
+                            keyboardType: TextInputType.name,
+                            validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+                        SizedBox(height: 32),
+                        FormBuilderTextField(
+                            readOnly: true,
+                            name: Keys.lastName,
+                            decoration: InputDecoration(labelText: 'Last Name*'),
                             keyboardType: TextInputType.name,
                             validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
                         SizedBox(height: 32),
@@ -43,32 +65,29 @@ class _ProfileDetailState extends State<ProfileDetail> {
                             inputType: InputType.date,
                             format: DateFormat(Keys.ddMMyyyy),
                             decoration: InputDecoration(
-                                labelText: 'Date of Birth',
+                                labelText: 'Date of Birth*',
                                 hintText: Keys.ddMMyyyy,
                                 suffixIcon: const Icon(Icons.calendar_month, color: Colors.grey))),
                         SizedBox(height: 32),
                         FormBuilderTextField(
                             readOnly: true,
-                            initialValue: 'JI776853',
-                            name: 'nation_id',
-                            decoration: InputDecoration(labelText: 'Nation Id'),
+                            name: Keys.nationId,
+                            decoration: InputDecoration(labelText: 'Nation Id*'),
                             validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
                         SizedBox(height: 32),
                         FormBuilderTextField(
                             readOnly: true,
-                            initialValue: 'kevin@gmail.com',
-                            name: 'email',
+                            name: Keys.email,
                             keyboardType: TextInputType.emailAddress,
-                            decoration: InputDecoration(labelText: 'Email ID'),
+                            decoration: InputDecoration(labelText: 'Email ID*'),
                             validator:
                                 FormBuilderValidators.compose([FormBuilderValidators.required(), FormBuilderValidators.email()])),
                         SizedBox(height: 32),
                         FormBuilderTextField(
                           readOnly: true,
-                            initialValue: '78789786788',
-                            name: 'mobile_number',
+                            name: Keys.mobile,
                             decoration: InputDecoration(
-                              labelText: 'Mobile Number',
+                              labelText: 'Mobile Number*',
                               prefixText: '+254 ',
                             ),
                             keyboardType: TextInputType.phone,

@@ -34,6 +34,7 @@ dependencies:
   animate_do: ^3.0.2
   strings: ^0.2.2
   page_view_dot_indicator: ^2.3.0
+  geekyants_flutter_gauges: ^1.0.3
 
 
 dev_dependencies:

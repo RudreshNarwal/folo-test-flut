@@ -15,7 +15,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
 
-  List<Widget> _body = [DashboardPage(), AccountsPage(), WorkInProgress(), ProfilePage()];
+  List<Widget> _body = [DashboardPage(),  WorkInProgress(), ProfilePage()];
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +25,7 @@ class _HomePageState extends State<HomePage> {
             bottomNavigationBar: BottomNavigationBar(
                 items: const <BottomNavigationBarItem>[
                   BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Dashboard'),
-                  BottomNavigationBarItem(icon: Icon(Icons.insert_chart), label: 'Accounts'),
+                  // BottomNavigationBarItem(icon: Icon(Icons.insert_chart), label: 'Accounts'),
                   BottomNavigationBarItem(icon: Icon(Icons.verified), label: 'Bills'),
                   BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile')
                 ],

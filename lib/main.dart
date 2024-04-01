@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/reactive/blocs/auth/auth_bloc.dart';
+import 'package:folomoney/reactive/blocs/tu/tu_bloc.dart';
 import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
 import 'package:folomoney/utilities/connection_handler.dart';
 import 'package:form_builder_validators/localization/l10n.dart';
@@ -15,7 +16,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Preferences.instance;
-  initNoInternetListener(); // Initializing connectivity singleton
+  // initNoInternetListener(); // Initializing connectivity singleton
 
   runApp(const FoloApp());
 }
@@ -36,6 +37,7 @@ class FoloAppState extends State<FoloApp> {
       providers: [
         BlocProvider<AuthBloc>(create: (context) => AuthBloc()),
         BlocProvider<UserBloc>(create: (context) => UserBloc()),
+        BlocProvider<TuBloc>(create: (context) => TuBloc()),
       ],child: GetMaterialApp(
       title: kAppName,
       theme: kLightTheme,

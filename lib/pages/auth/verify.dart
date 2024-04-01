@@ -6,6 +6,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:folomoney/app_router.dart';
 import 'package:folomoney/layout/device.dart';
 import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
+import 'package:folomoney/utilities/get_tejas.dart';
 import 'package:folomoney/utilities/preferences.dart';
 import 'package:get/get.dart';
 
@@ -81,6 +82,9 @@ class _VerifyPageState extends State<VerifyPage> {
                 Get.toNamed(AppRouter.signUpPageRoute);
               }
             }
+            if (state is VerifyingOtpErrorState) {
+              GetFolo.snackBar(context, content: state.message);
+            }
           },
           builder: (context, state) => Scaffold(
               appBar: AppBar(leading: BackButton(color: Colors.black)),
@@ -122,7 +126,7 @@ class _VerifyPageState extends State<VerifyPage> {
                           BlocProvider.of<AuthBloc>(context).add(VerifyOtpEvent(otp: _formKey.currentState!.value[Keys.otp]));
                         }
                       },
-                      child: state is VerifyingOtpState ? CircularProgressIndicator() : Text('Verify'))))),
+                      child: state is VerifyingOtpState ? CircularProgressIndicator(color: Colors.white) : Text('Verify'))))),
     ));
   }
 }

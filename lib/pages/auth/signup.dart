@@ -87,6 +87,6 @@ class _SignUpState extends State<SignUp> {
                             BlocProvider.of<UserBloc>(context).add(RegisterUserEvent(data: data));
                           }
                         },
-                        child: state is RegisteringUserState ? CircularProgressIndicator() : Text('Sign Up'))))));
+                        child: state is RegisteringUserState ? CircularProgressIndicator(color: Colors.white) : Text('Sign Up'))))));
   }
 }

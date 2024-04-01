@@ -58,6 +58,6 @@ class _SignInState extends State<SignIn> {
                             BlocProvider.of<AuthBloc>(context).add(SendOtpEvent(mobile: _formKey.currentState!.value[Keys.mobile]));
                           }
                         },
-                        child: state is SendingOtpState ? CircularProgressIndicator() : Text('Continue'))))));
+                        child: state is SendingOtpState ? CircularProgressIndicator(color: Colors.white) : Text('Continue'))))));
   }
 }
