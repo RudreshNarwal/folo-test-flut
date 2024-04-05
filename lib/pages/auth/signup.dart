@@ -43,8 +43,8 @@ class _SignUpState extends State<SignUp> {
                             keyboardType: TextInputType.name,
                             validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
                         SizedBox(height: 16),
-                        FormBuilderTextField(name: Keys.middleName, decoration: InputDecoration(labelText: 'Middle Name'), keyboardType: TextInputType.name),
-                        SizedBox(height: 16),
+                        // FormBuilderTextField(name: Keys.middleName, decoration: InputDecoration(labelText: 'Middle Name'), keyboardType: TextInputType.name),
+                        // SizedBox(height: 16),
                         FormBuilderTextField(
                             name: Keys.lastName,
                             decoration: InputDecoration(labelText: 'Last Name*'),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:folomoney/app_router.dart';
+import 'package:folomoney/utilities/get_tejas.dart';
 import 'package:folomoney/utilities/helper.dart';
 import 'package:get/get.dart';
+import 'package:strings/strings.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -43,12 +45,14 @@ class _ProfilePageState extends State<ProfilePage> {
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 26.0, horizontal: 8.0),
               child: ListTile(
-                onTap: (){
-                  Get.toNamed(AppRouter.profileDetailPageRoute);
-                },
+                  onTap: () {
+                    Get.toNamed(AppRouter.profileDetailPageRoute);
+                  },
                   leading: Icon(Icons.account_circle, color: Color(0xff727280), size: 50),
-                  title: Text('Kevin Mburu', style: TextStyle(fontSize: 12, height: 2, color: Color(0xff0F172A))),
-                  subtitle: Text('+91 9971566159', style: TextStyle(fontSize: 12, height: 1.82, color: Color(0xff727280))),
+                  title: Text('${camelize(GetFolo.user().firstName)} ${camelize(GetFolo.user().lastName)}',
+                      style: TextStyle(fontSize: 12, height: 2, color: Color(0xff0F172A))),
+                  subtitle: Text('${GetFolo.user().countryCode.replaceAll('+', '')}${GetFolo.user().mobile}',
+                      style: TextStyle(fontSize: 12, height: 1.82, color: Color(0xff727280))),
                   trailing: Icon(Icons.arrow_forward_ios_outlined, color: Color(0xffB3A4BA), size: 18)),
             )),
         SizedBox(height: 32),

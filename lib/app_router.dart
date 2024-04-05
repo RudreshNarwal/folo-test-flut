@@ -48,6 +48,9 @@ Route<dynamic> generateRoute(RouteSettings settings) {
   switch (uriData.path) {
     case AppRouter.landingPageRoute:
       if (Helper.isAuthenticated()) {
+        if(Preferences.getBool(Keys.isRegistered) ?? false) {
+          return generateRoute(const RouteSettings(name: AppRouter.signUpPageRoute));
+        }
         return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
       }
       if(Preferences.getBool(Keys.introCompleted) ?? false) {

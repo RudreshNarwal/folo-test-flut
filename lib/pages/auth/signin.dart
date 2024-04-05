@@ -28,8 +28,8 @@ class _SignInState extends State<SignIn> {
                 padding: EdgeInsets.all(Device.margin(context)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   SizedBox(height: Device.grid(context)),
-                  Text('Sign In', style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xff0F172A))),
-                  Text('Create an account with the new phone number',
+                  Text('Enter Phone Number', style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xff0F172A))),
+                  Text('You will receive an OTP on this number',
                       style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 12, color: Color(0xff94A3B8))),
                   SizedBox(height: 48),
                   FormBuilder(

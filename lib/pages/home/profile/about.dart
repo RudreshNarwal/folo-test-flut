@@ -32,6 +32,12 @@ class AboutPage extends StatelessWidget {
                   Row(children: [
                     GestureDetector(
                         onTap: () {
+                          Helper.openUrl(url: 'https://www.facebook.com/folomoney');
+                        },
+                        child: Image.asset(Images.facebook, height: 30, width: 30)),
+                    SizedBox(width: Device.margin(context)),
+                    GestureDetector(
+                        onTap: () {
                           Helper.openUrl(url: 'https://www.instagram.com/folomoney/');
                         },
                         child: Image.asset(Images.instagram, height: 30, width: 30)),
@@ -40,13 +46,7 @@ class AboutPage extends StatelessWidget {
                         onTap: () {
                           Helper.openUrl(url: 'https://www.linkedin.com/company/folomoney/');
                         },
-                        child: Image.asset(Images.linkedIn, height: 30, width: 30)),
-                    SizedBox(width: Device.margin(context)),
-                    GestureDetector(
-                        onTap: () {
-                          Helper.openUrl(url: 'https://www.facebook.com/folomoney');
-                        },
-                        child: Image.asset(Images.facebook, height: 30, width: 30)),
+                        child: Image.asset(Images.linkedIn, height: 30, width: 30))
                   ])
                 ]))));
   }

@@ -80,7 +80,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                           //         },
                           //         child: Image.asset(Images.clearance, width: double.infinity))),
                           Padding(
-                              padding: EdgeInsets.all(Device.margin(context)),
+                              padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
                               child: GestureDetector(
                                   onTap: () {
                                     Get.toNamed(AppRouter.premiumPageRoute);
@@ -202,7 +202,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
 
   Widget _creditFactorsCard() {
     return Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
+        padding: EdgeInsets.only(top: 24, bottom: 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),

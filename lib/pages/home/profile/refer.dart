@@ -27,7 +27,7 @@ class _ReferState extends State<Refer> {
                   SizedBox(height: 32),
                   FoloButton(
                       onPressed: () {
-                        Share.share('Credit Builder, Pay bills & Save more. https://folomoney.com/', subject: 'Discover your financial status in minutes!!');
+                        Share.share('Build Credit, Get Rewards & Save more. https://play.google.com/store/apps/details?id=com.folomoney&hl=en_IN&gl=US', subject: 'Discover your financial status in minutes!!');
                       },
                       child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
