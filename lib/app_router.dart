@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:folomoney/config/keys.dart';
+import 'package:folomoney/pages/home/dashboard/cs_tips.dart';
 import 'package:folomoney/pages/home/home.dart';
 import 'package:folomoney/pages/home/profile/about.dart';
 import 'package:folomoney/pages/home/profile/credit_builder.dart';
@@ -39,6 +40,7 @@ class AppRouter {
   static const faqPageRoute = '/faq';
   static const aboutPageRoute = '/about-us';
   static const profileDetailPageRoute = '/profile-detail';
+  static const creditScoreTipsPageRoute = '/credit-score-tips';
   static const noInternetPageRoute = '/no-internet';
 }
 
@@ -49,9 +51,9 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case AppRouter.landingPageRoute:
       if (Helper.isAuthenticated()) {
         if(Preferences.getBool(Keys.isRegistered) ?? false) {
-          return generateRoute(const RouteSettings(name: AppRouter.signUpPageRoute));
+          return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
         }
-        return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
+        return generateRoute(const RouteSettings(name: AppRouter.signUpPageRoute));
       }
       if(Preferences.getBool(Keys.introCompleted) ?? false) {
         return generateRoute(const RouteSettings(name: AppRouter.signInPageRoute));
@@ -88,6 +90,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(const AboutPage(), settings);
     case AppRouter.noInternetPageRoute:
       return _getPageRoute(const NoInternetScreen(), settings);
+    case AppRouter.creditScoreTipsPageRoute:
+      return _getPageRoute(const CsTips(), settings);
     case AppRouter.profileDetailPageRoute:
       return _getPageRoute(const ProfileDetail(), settings);
     default:

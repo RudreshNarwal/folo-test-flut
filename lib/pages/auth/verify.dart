@@ -64,13 +64,13 @@ class _VerifyPageState extends State<VerifyPage> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-        child: BlocListener<UserBloc, UserState>(
+        child: BlocConsumer<UserBloc, UserState>(
       listener: (context, state) {
         if (state is UserRetrievedState) {
           Get.offAllNamed(AppRouter.homePageRoute);
         }
       },
-      child: BlocConsumer<AuthBloc, AuthState>(
+      builder: (context, userState) => BlocConsumer<AuthBloc, AuthState>(
           listener: (context, state) {
             if (state is OtpSentState) {
               _startTimer();
@@ -122,11 +122,11 @@ class _VerifyPageState extends State<VerifyPage> {
                   width: double.infinity,
                   child: FoloButton(
                       onPressed: () {
-                        if (state is! VerifyingOtpState && _formKey.currentState!.saveAndValidate()) {
+                        if ((state is! VerifyingOtpState || userState is! RetrievingUserState ) && _formKey.currentState!.saveAndValidate()) {
                           BlocProvider.of<AuthBloc>(context).add(VerifyOtpEvent(otp: _formKey.currentState!.value[Keys.otp]));
                         }
                       },
-                      child: state is VerifyingOtpState ? CircularProgressIndicator(color: Colors.white) : Text('Verify'))))),
+                      child: state is VerifyingOtpState || userState is RetrievingUserState ? CircularProgressIndicator(color: Colors.white) : Text('Verify'))))),
     ));
   }
 }

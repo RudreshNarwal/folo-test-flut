@@ -83,7 +83,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                               padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
                               child: GestureDetector(
                                   onTap: () {
-                                    Get.toNamed(AppRouter.premiumPageRoute);
+                                    Get.toNamed(hasActiveSubscription ? AppRouter.creditScoreTipsPageRoute : AppRouter.premiumPageRoute);
                                   },
                                   child: Image.asset(Images.improveCreditScore, width: double.infinity)))
                         ]))
@@ -101,31 +101,23 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   RichText(
-                      text: TextSpan(
-                          text: 'Dear ',
-                          style: TextStyle(fontSize: 12, height: 1.83, color: Color(0xff475569)),
-                          children: <TextSpan>[
-                        TextSpan(text: camelize(GetFolo.user().firstName), style: TextStyle(fontWeight: FontWeight.bold)),
-                        TextSpan(text: ',')
-                      ])),
+                      text: TextSpan(text: 'Dear ', style: TextStyle(fontSize: 12, height: 1.83, color: Color(0xff475569)), children: <TextSpan>[
+                    TextSpan(text: camelize(GetFolo.user().firstName), style: TextStyle(fontWeight: FontWeight.bold)),
+                    TextSpan(text: ',')
+                  ])),
                   Text('your credit grade is', style: TextStyle(fontSize: 12, height: 1.83, color: Color(0xff475569)))
                 ]),
                 Image.asset(Images.tu, height: 26)
               ]),
               Row(children: [
                 if (hasActiveSubscription)
-                  Text(res?.gradeResponse?.grade ?? '--',
-                      style: TextStyle(fontSize: 18, height: 1.45, color: Color(0xff14142B), fontWeight: FontWeight.bold))
+                  Text(res?.gradeResponse?.grade ?? '--', style: TextStyle(fontSize: 18, height: 1.45, color: Color(0xff14142B), fontWeight: FontWeight.bold))
                 else
                   Icon(Icons.lock_outline),
                 Text(' | ', style: TextStyle(fontSize: 20, height: 1.45, color: Color(0xff14142B))),
                 if (hasActiveSubscription)
                   Text(getCreditDetails(res!.gradeResponse?.grade ?? 'YY').slang,
-                      style: TextStyle(
-                          fontSize: 12,
-                          height: 2,
-                          color: getCreditDetails(res?.gradeResponse?.grade ?? 'YY').color,
-                          fontWeight: FontWeight.bold))
+                      style: TextStyle(fontSize: 12, height: 2, color: getCreditDetails(res?.gradeResponse?.grade ?? 'YY').color, fontWeight: FontWeight.bold))
                 else
                   TextButton(
                       onPressed: () {
@@ -137,16 +129,11 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
               if (hasActiveSubscription)
                 Row(children: [
                   Text('Score Range: ',
-                      style: TextStyle(
-                          fontSize: 12,
-                          height: 2,
-                          color: getCreditDetails(res?.gradeResponse?.grade ?? 'YY').color,
-                          fontWeight: FontWeight.bold)),
+                      style: TextStyle(fontSize: 12, height: 2, color: getCreditDetails(res?.gradeResponse?.grade ?? 'YY').color, fontWeight: FontWeight.bold)),
                   Text(getCreditDetails(res?.gradeResponse?.grade ?? 'YY').range,
                       style: TextStyle(fontSize: 13, height: 1.45, color: Color(0xff14142B), fontWeight: FontWeight.bold)),
                 ]),
-              if (hasActiveSubscription && getCreditDetails(res?.gradeResponse?.grade ?? 'YY').score > 0)
-                SizedBox(height: Device.margin(context)),
+              if (hasActiveSubscription && getCreditDetails(res?.gradeResponse?.grade ?? 'YY').score > 0) SizedBox(height: Device.margin(context)),
               if (hasActiveSubscription && getCreditDetails(res?.gradeResponse?.grade ?? 'YY').score > 0) _linearGauge(),
             ])));
   }
@@ -238,10 +225,8 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                       elevation: 0,
                       color: Color(0xffF8FAFC),
                       child: Container(height: 45, width: 45, child: Icon(_accountsData[index].icon, color: kPrimaryLight))),
-                  title: Text(_accountsData[index].title,
-                      style: TextStyle(fontSize: 12, height: 2, color: Color(0xff0F172A), fontWeight: FontWeight.bold)),
-                  subtitle:
-                      Text(_accountsData[index].subTitle, style: TextStyle(fontSize: 11, height: 1.4, color: Color(0xff475569))),
+                  title: Text(_accountsData[index].title, style: TextStyle(fontSize: 12, height: 2, color: Color(0xff0F172A), fontWeight: FontWeight.bold)),
+                  subtitle: Text(_accountsData[index].subTitle, style: TextStyle(fontSize: 11, height: 1.4, color: Color(0xff475569))),
                   trailing: _accountsData[index].trailingIcon);
             }))
           else

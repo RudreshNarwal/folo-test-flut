@@ -9,7 +9,7 @@ class ApiClient {
     dio.options.baseUrl = baseUrl;
     final interceptors = [AppInterceptor(), LogInterceptor(requestBody: true, responseBody: true)];
     dio.interceptors.addAll(interceptors);
-    dio.options.receiveTimeout = const Duration(seconds: 30);
+    dio.options.receiveTimeout = const Duration(seconds: 60);
     return dio;
   }
 }
