@@ -31,7 +31,7 @@ class _ProfileDetailState extends State<ProfileDetail> {
                       key: _formKey,
                       initialValue: {
                         Keys.firstName: GetFolo.user().firstName,
-                        Keys.middleName: GetFolo.user().middleName,
+                        // Keys.middleName: GetFolo.user().middleName,
                         Keys.lastName: GetFolo.user().lastName,
                         Keys.dob: GetFolo.user().dob,
                         Keys.nationId: GetFolo.user().nationId,
@@ -45,13 +45,13 @@ class _ProfileDetailState extends State<ProfileDetail> {
                             decoration: InputDecoration(labelText: 'First Name*'),
                             keyboardType: TextInputType.name,
                             validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
-                        SizedBox(height: 32),
-                        FormBuilderTextField(
-                            readOnly: true,
-                            name: Keys.middleName,
-                            decoration: InputDecoration(labelText: 'Middle Name'),
-                            keyboardType: TextInputType.name,
-                            validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+                        // SizedBox(height: 32),
+                        // FormBuilderTextField(
+                        //     readOnly: true,
+                        //     name: Keys.middleName,
+                        //     decoration: InputDecoration(labelText: 'Middle Name'),
+                        //     keyboardType: TextInputType.name,
+                        //     validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
                         SizedBox(height: 32),
                         FormBuilderTextField(
                             readOnly: true,
