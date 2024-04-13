@@ -17,7 +17,7 @@ class _ProfilePageState extends State<ProfilePage> {
     // ProfilePageArguments(
     //     title: 'Credit Builder', icon: Icons.credit_score, route: AppRouter.creditBuilderPageRoute, iconColor: Color(0xffE39B10)),
     ProfilePageArguments(title: 'Payments History', icon: Icons.history, route: AppRouter.paymentHistoryPageRoute),
-    ProfilePageArguments(title: 'Refer a friends', icon: Icons.people, route: AppRouter.referPageRoute),
+    ProfilePageArguments(title: 'Refer a friend', icon: Icons.people, route: AppRouter.referPageRoute),
     ProfilePageArguments(title: 'FAQ\'s', icon: Icons.sms, route: AppRouter.faqPageRoute),
     ProfilePageArguments(title: 'About Folo', icon: Icons.live_help, route: AppRouter.aboutPageRoute),
   ];

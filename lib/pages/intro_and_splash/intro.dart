@@ -38,7 +38,7 @@ class _IntroPageState extends State<IntroPage> {
     IntroPageArguments(
         image: Images.intro1,
         title: 'Detailed\nCredit Report',
-        description: 'Track your credit accounts.\nKnow your score ne informed about the changes anytime from anywhere'),
+        description: 'Track your credit accounts.\nKnow your score be informed about the changes anytime from anywhere'),
     IntroPageArguments(
         image: Images.intro2,
         title: 'Genuine score\nImprovement tips',
