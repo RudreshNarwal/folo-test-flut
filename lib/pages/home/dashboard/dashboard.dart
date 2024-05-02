@@ -83,7 +83,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                               padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
                               child: GestureDetector(
                                   onTap: () {
-                                    Get.toNamed(AppRouter.premiumPageRoute);
+                                    Get.toNamed(hasActiveSubscription ? AppRouter.creditScoreTipsPageRoute : AppRouter.premiumPageRoute);
                                   },
                                   child: Image.asset(Images.improveCreditScore, width: double.infinity)))
                         ]))
