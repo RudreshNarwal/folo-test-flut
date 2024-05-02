@@ -33,49 +33,50 @@ class _PaymentStatusState extends State<PaymentStatus> {
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
-      onWillPop: () async {
-        return false;
-      },
-      child: SafeArea(
-          child: Scaffold(
-              body: BlocConsumer<PaymentBloc, PaymentState>(
-                  bloc: _paymentBloc,
-                  listener: (context, state) async {
-                    if (state is PaymentStatusReceivedState) {
-                      if ((state.transaction.status == 'Initiated' || state.transaction.status == 'Pending') && _retryCount < 9) {
-                        await Future.delayed(Duration(seconds: 8));
-                        _paymentBloc.add(GetPaymentStatusEvent(id: widget.transactionId));
-                      } else {
-                        _isLoading = false;
+        onWillPop: () async {
+          return false;
+        },
+        child: SafeArea(
+            child: Scaffold(
+                body: BlocConsumer<PaymentBloc, PaymentState>(
+                    bloc: _paymentBloc,
+                    listener: (context, state) async {
+                      if (state is PaymentStatusReceivedState) {
+                        if ((state.transaction.status == 'Initiated' || state.transaction.status == 'Pending') && _retryCount < 9) {
+                          await Future.delayed(Duration(seconds: 8));
+                          _paymentBloc.add(GetPaymentStatusEvent(id: widget.transactionId));
+                        } else {
+                          _isLoading = false;
+                        }
                       }
-                    }
-                  },
-                  builder: (context, state) {
-                    if (!_isLoading && state is PaymentStatusReceivedState) {
-                      return Column(children: [
-                        Container(
-                            width: double.infinity,
-                            padding: EdgeInsets.all(20),
-                            color: _getBackground(status: state.transaction.status),
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              SizedBox(height: 88),
-                              _getIcon(status: state.transaction.status),
-                              SizedBox(height: 20),
-                              Text(_getHeading(status: state.transaction.status),
-                                  style: TextStyle(
-                                      fontSize: 20, fontWeight: FontWeight.bold, height: 1.5, color: Color(0xff0F172A))),
-                              SizedBox(height: 8),
-                              Text(_getSubHeading(status: state.transaction.status),
-                                  style: TextStyle(fontSize: 12, height: 1.5, color: Color(0xff64748B))),
-                              SizedBox(height: 30)
-                            ])),
-                        SizedBox(height: 40),
-                        _getActionable(status: state.transaction.status, response: state.transaction)
+                    },
+                    builder: (context, state) {
+                      if (!_isLoading && state is PaymentStatusReceivedState) {
+                        return Column(children: [
+                          Container(
+                              width: double.infinity,
+                              padding: EdgeInsets.all(20),
+                              color: _getBackground(status: state.transaction.status),
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                SizedBox(height: 88),
+                                _getIcon(status: state.transaction.status),
+                                SizedBox(height: 20),
+                                Text(_getHeading(status: state.transaction.status),
+                                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, height: 1.5, color: Color(0xff0F172A))),
+                                SizedBox(height: 8),
+                                Text(_getSubHeading(status: state.transaction.status), style: TextStyle(fontSize: 12, height: 1.5, color: Color(0xff64748B))),
+                                SizedBox(height: 30)
+                              ])),
+                          SizedBox(height: 40),
+                          _getActionable(status: state.transaction.status, response: state.transaction)
+                        ]);
+                      }
+                      return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+                        CircularProgressIndicator(),
+                        SizedBox(height: Device.margin(context), width: double.infinity),
+                        Text('Processing payment...')
                       ]);
-                    }
-                    return Center(child: CircularProgressIndicator());
-                  }))),
-    );
+                    }))));
   }
 
   Color _getBackground({required String status}) {

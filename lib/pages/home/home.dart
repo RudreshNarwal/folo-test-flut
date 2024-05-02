@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/pages/home/dashboard/dashboard.dart';
 import 'package:folomoney/pages/home/profile/profile.dart';
-import 'package:folomoney/widgets/work_in_progress.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -14,7 +13,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
 
-  List<Widget> _body = [DashboardPage(),  WorkInProgress(), ProfilePage()];
+  List<Widget> _body = [DashboardPage(), ProfilePage()];
 
   @override
   Widget build(BuildContext context) {
@@ -24,8 +23,6 @@ class _HomePageState extends State<HomePage> {
             bottomNavigationBar: BottomNavigationBar(
                 items: const <BottomNavigationBarItem>[
                   BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Dashboard'),
-                  // BottomNavigationBarItem(icon: Icon(Icons.insert_chart), label: 'Accounts'),
-                  BottomNavigationBarItem(icon: Icon(Icons.wallet), label: 'Wallet'),
                   BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile')
                 ],
                 currentIndex: _selectedIndex,
