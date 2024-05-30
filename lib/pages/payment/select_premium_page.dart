@@ -59,7 +59,7 @@ class _PremiumPageState extends State<PremiumPage> {
                                 (index) => _plansCard(
                                     plan: _plans![index],
                                     planTitle: _plans![index].name,
-                                    planValue: '${_plans![index].price} Ksh/mo'))
+                                    planValue: '${_plans![index].price} Ksh'))
                           ]))
                     else
                       Center(

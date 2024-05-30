@@ -74,7 +74,7 @@ class _PaymentStatusState extends State<PaymentStatus> {
                       return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         CircularProgressIndicator(),
                         SizedBox(height: Device.margin(context), width: double.infinity),
-                        Text('Processing payment...')
+                        Text('M-Pesa Processing payment...')
                       ]);
                     }))));
   }
@@ -101,7 +101,7 @@ class _PaymentStatusState extends State<PaymentStatus> {
 
   String _getHeading({required String status}) {
     if (status == 'Failed') {
-      return 'Opps...!!\nYour transaction has been failed';
+      return 'Opps...!!\nYour transaction has failed';
     } else if (status == 'Successful') {
       return 'Payment Successful!!';
     } else {
