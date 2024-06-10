@@ -22,7 +22,7 @@ class _ReferState extends State<Refer> {
                   Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Image.asset(Images.refer, height: 180)),
                   Text('Invite your friends on folo',
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, height: 1.83, color: Color(0xff0F172A))),
-                  Text('Share this code to refer you friends & family',
+                  Text('Share this code to refer your friends & family',
                       style: TextStyle(fontSize: 12, height: 1.83, color: Color(0xff475569))),
                   SizedBox(height: 32),
                   FoloButton(

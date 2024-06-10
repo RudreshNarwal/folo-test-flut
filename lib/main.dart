@@ -7,6 +7,7 @@ import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
 import 'package:folomoney/utilities/connection_handler.dart';
 import 'package:form_builder_validators/localization/l10n.dart';
 import 'package:get/get.dart';
+import 'package:keyboard_dismisser/keyboard_dismisser.dart';
 
 import 'app_router.dart';
 import 'config/constants.dart';
@@ -35,20 +36,22 @@ class FoloAppState extends State<FoloApp> {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [
-        BlocProvider<AuthBloc>(create: (context) => AuthBloc()),
-        BlocProvider<UserBloc>(create: (context) => UserBloc()),
-        BlocProvider<TuBloc>(create: (context) => TuBloc()),
-        BlocProvider<PaymentBloc>(create: (context) => PaymentBloc()),
-      ],child: GetMaterialApp(
-      title: kAppName,
-      theme: kLightTheme,
-      // darkTheme: kDarkTheme,
-      debugShowCheckedModeBanner: false,
-      initialRoute: AppRouter.landingPageRoute,
-      navigatorKey: navigator,
-      localizationsDelegates: const [FormBuilderLocalizations.delegate],
-      onGenerateRoute: generateRoute,
-    ));
+        providers: [
+          BlocProvider<AuthBloc>(create: (context) => AuthBloc()),
+          BlocProvider<UserBloc>(create: (context) => UserBloc()),
+          BlocProvider<TuBloc>(create: (context) => TuBloc()),
+          BlocProvider<PaymentBloc>(create: (context) => PaymentBloc()),
+        ],
+        child: KeyboardDismisser(
+            child: GetMaterialApp(
+          title: kAppName,
+          theme: kLightTheme,
+          // darkTheme: kDarkTheme,
+          debugShowCheckedModeBanner: false,
+          initialRoute: AppRouter.landingPageRoute,
+          navigatorKey: navigator,
+          localizationsDelegates: const [FormBuilderLocalizations.delegate],
+          onGenerateRoute: generateRoute,
+        )));
   }
 }

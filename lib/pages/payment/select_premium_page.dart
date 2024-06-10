@@ -59,7 +59,7 @@ class _PremiumPageState extends State<PremiumPage> {
                                 (index) => _plansCard(
                                     plan: _plans![index],
                                     planTitle: _plans![index].name,
-                                    planValue: '${_plans![index].price} Ksh'))
+                                    planValue: 'Kshs ${_plans![index].price}/-'))
                           ]))
                     else
                       Center(
@@ -74,7 +74,7 @@ class _PremiumPageState extends State<PremiumPage> {
                             _paymentBloc.add(InitiatePaymentEvent(
                                 data: {"amount": _selectedPlan?.price, "plan": _selectedPlan!.id, "payment_method": 1}));
                           },
-                          label: state is InitiatingPaymentState ? null : Text('Activate Now'),
+                          label: state is InitiatingPaymentState ? null : Text('Pay via Mpesa Xpress'),
                           icon: Icon(Icons.arrow_back_rounded, size: 18))));
             }));
   }

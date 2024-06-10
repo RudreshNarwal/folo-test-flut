@@ -39,7 +39,7 @@ class _SignInState extends State<SignIn> {
                           decoration: InputDecoration(
                             labelText: 'Mobile Number',
                             prefixText: '+254 ',
-                          ),
+                              helperText: 'Phone linked with M-Pesa or any other wallet'),
                           keyboardType: TextInputType.phone,
                           validator: FormBuilderValidators.compose([FormBuilderValidators.required(), FormBuilderValidators.numeric()])))
                 ])),
