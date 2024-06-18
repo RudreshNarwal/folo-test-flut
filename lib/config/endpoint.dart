@@ -15,6 +15,7 @@ class Endpoint {
 
   //TU
   static const getCreditScore = '/api/v1/tu/check_credit_risk/';
+  static const registerForTu = '/api/v1/tu/register/';
 
   //Payment
   static const getPaymentHistory = '/api/v1/transactions/';

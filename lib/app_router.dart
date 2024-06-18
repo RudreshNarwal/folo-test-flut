@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:folomoney/config/keys.dart';
 import 'package:folomoney/pages/home/dashboard/cs_tips.dart';
+import 'package:folomoney/pages/home/dashboard/yuong_credit.dart';
 import 'package:folomoney/pages/home/home.dart';
 import 'package:folomoney/pages/home/profile/about.dart';
 import 'package:folomoney/pages/home/profile/credit_builder.dart';
@@ -42,6 +43,7 @@ class AppRouter {
   static const profileDetailPageRoute = '/profile-detail';
   static const creditScoreTipsPageRoute = '/credit-score-tips';
   static const noInternetPageRoute = '/no-internet';
+  static const youngCreditPageRoute = '/young-credit';
 }
 
 Route<dynamic> generateRoute(RouteSettings settings) {
@@ -94,6 +96,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(const CsTips(), settings);
     case AppRouter.profileDetailPageRoute:
       return _getPageRoute(const ProfileDetail(), settings);
+    case AppRouter.youngCreditPageRoute:
+      return _getPageRoute(const YoungCredit(), settings);
     default:
       return generateRoute(const RouteSettings(name: AppRouter.introPageRoute));
   }

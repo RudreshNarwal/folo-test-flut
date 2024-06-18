@@ -20,4 +20,6 @@ class Images {
   static const foloPremium = 'assets/images/foloPremium.png';
   static const instagram = 'assets/images/instagram.png';
   static const linkedIn = 'assets/images/linkedIn.png';
+  static const youngCredit = 'assets/images/youngCredit.png';
+  static const firstBill = 'assets/images/firstBill.png';
 }

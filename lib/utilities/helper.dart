@@ -170,6 +170,28 @@ class Helper {
     return value.replaceAll('_', ' ');
   }
 
+  static Future<void> launchWhatsapp({required String msg, required String mobile}) async {
+    var whatsappAndroid = 'https://wa.me/932527263098';
+    if (await canLaunchUrl(Uri.parse(whatsappAndroid))) {
+      await launchUrl(Uri.parse(whatsappAndroid));
+    }
+  }
+
+  static Future<void> launchEmail(String to, String subject, String body) async {
+    final Uri emailLaunchUri = Uri(
+      scheme: 'mailto',
+      path: to,
+      queryParameters: {
+        'subject': subject,
+        'body': body,
+      },
+    );
+    if (await canLaunchUrl(emailLaunchUri)) {
+      await launchUrl(emailLaunchUri);
+    } else {
+    }
+  }
+
   static Future<void> logOut() async {
     await Preferences.clear();
     await Preferences.setBool(Keys.introCompleted, true);

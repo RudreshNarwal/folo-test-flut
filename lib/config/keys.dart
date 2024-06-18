@@ -64,4 +64,5 @@ class Keys {
   static const gradeResponse = 'grade_response';
   static const tlo_response = 'tlo_response';
   static const transaction_id = 'transaction_id';
+  static const registeredForTu = 'registered_for_tu';
 }

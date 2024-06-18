@@ -76,14 +76,14 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                           //     elevation: 0,
                           //     child: GestureDetector(
                           //         onTap: () {
-                          //           Get.toNamed(AppRouter.premiumPageRoute);
+                          //           Get.toNamed(AppRouter.youngCreditPageRoute);
                           //         },
                           //         child: Image.asset(Images.clearance, width: double.infinity))),
                           Padding(
                               padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
                               child: GestureDetector(
                                   onTap: () {
-                                    Get.toNamed(hasActiveSubscription ? AppRouter.creditScoreTipsPageRoute : AppRouter.premiumPageRoute);
+                                    Get.toNamed(hasActiveSubscription ? AppRouter.creditScoreTipsPageRoute : AppRouter.youngCreditPageRoute);
                                   },
                                   child: Image.asset(Images.improveCreditScore, width: double.infinity)))
                         ]))
@@ -121,7 +121,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                 else
                   TextButton(
                       onPressed: () {
-                        Get.toNamed(AppRouter.premiumPageRoute);
+                        Get.toNamed(AppRouter.youngCreditPageRoute);
                       },
                       child: Text('Unlock'))
               ]),
@@ -257,7 +257,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                 width: double.infinity,
                 child: FoloElevatedButtonWithIconAndGradient(
                     onPressed: () {
-                      Get.toNamed(AppRouter.premiumPageRoute);
+                      Get.toNamed(AppRouter.youngCreditPageRoute);
                     },
                     label: Text('GET YOUR REPORT'),
                     icon: Icon(Icons.arrow_back_rounded, size: 18)))
