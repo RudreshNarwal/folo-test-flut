@@ -19,10 +19,14 @@ class YoungCredit extends StatefulWidget {
 class _YoungCreditState extends State<YoungCredit> {
   @override
   void initState() {
-    if (Preferences.getBool(Keys.registeredForTu) ?? false) {
-      TuService().registerForTU();
-    }
+    _initialize();
     super.initState();
+  }
+
+  Future<void> _initialize() async {
+    if (!(Preferences.getBool(Keys.registeredForTu) ?? false)) {
+      await TuService().registerForTU();
+    }
   }
 
   @override
