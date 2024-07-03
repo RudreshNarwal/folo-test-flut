@@ -105,7 +105,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                     TextSpan(text: camelize(GetFolo.user().firstName), style: TextStyle(fontWeight: FontWeight.bold)),
                     TextSpan(text: ',')
                   ])),
-                  Text('your credit grade is', style: TextStyle(fontSize: 12, height: 1.83, color: Color(0xff475569)))
+                  Text('your credit score is', style: TextStyle(fontSize: 12, height: 1.83, color: Color(0xff475569)))
                 ]),
                 Image.asset(Images.tu, height: 26)
               ]),
@@ -193,7 +193,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text(hasActiveSubscription ? 'Credit Factors' : 'Unlock Credit Factors',
+              child: Text(hasActiveSubscription ? 'Credit Limits' : 'Unlock Credit Limits',
                   style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xff0F172A)))),
           Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
