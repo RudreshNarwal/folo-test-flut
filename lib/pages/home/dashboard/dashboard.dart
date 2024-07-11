@@ -123,7 +123,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                       onPressed: () {
                         Get.toNamed(AppRouter.youngCreditPageRoute);
                       },
-                      child: Text('Unlock'))
+                      child: Text('Upgrade'))
               ]),
               SizedBox(height: 8),
               if (hasActiveSubscription)
