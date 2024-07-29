@@ -47,41 +47,35 @@ class _PremiumPageState extends State<PremiumPage> {
               return Scaffold(
                   body: SingleChildScrollView(
                       child: Column(children: [
-                    Stack(
-                        children: [Image.asset(Images.paymentSection, width: double.infinity), BackButton(color: Colors.white)]),
+                    Stack(children: [Image.asset(Images.paymentSection, width: double.infinity), BackButton(color: Colors.white)]),
                     if (_plans != null)
                       Padding(
                           padding: EdgeInsets.symmetric(vertical: 20, horizontal: 22),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text('Choose Plan', style: TextStyle(fontSize: 12, color: Color(0xff0F172A), height: 1.83)),
-                            ...List.generate(
-                                _plans!.length,
-                                (index) => _plansCard(
-                                    plan: _plans![index],
-                                    planTitle: _plans![index].name,
-                                    planValue: 'Kshs ${_plans![index].price}/-'))
+                            ...List.generate(_plans!.length,
+                                (index) => _plansCard(plan: _plans![index], planTitle: _plans![index].name, planValue: 'Kshs ${_plans![index].price}/-'))
                           ]))
                     else
-                      Center(
-                          child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: Device.margin(context) * 2), child: Text('Loading...')))
+                      Center(child: Padding(padding: EdgeInsets.symmetric(vertical: Device.margin(context) * 2), child: Text('Loading...')))
                   ])),
                   bottomNavigationBar: Container(
                       padding: EdgeInsets.all(16),
                       width: double.infinity,
                       child: FoloElevatedButtonWithIconAndGradient(
-                          onPressed: () {
-                            _paymentBloc.add(InitiatePaymentEvent(
-                                data: {"amount": _selectedPlan?.price, "plan": _selectedPlan!.id, "payment_method": 1}));
-                          },
-                          label: state is InitiatingPaymentState ? null : Text('Pay via Mpesa Xpress'),
+                          onPressed: _selectedPlan == null
+                              ? null
+                              : () {
+                                  Get.toNamed(AppRouter.selectPaymentPageRoute, arguments: _selectedPlan);
+                                  // _paymentBloc.add(InitiatePaymentEvent(
+                                  //     data: {"amount": _selectedPlan?.price, "plan": _selectedPlan!.id, "payment_method": 1}));
+                                },
+                          label: state is InitiatingPaymentState ? null : Text('Activate Now'),
                           icon: Icon(Icons.arrow_back_rounded, size: 18))));
             }));
   }
 
-  Widget _plansCard(
-          {required PlanResponse plan, required String planTitle, required String planValue, bool showSaveOption = false}) =>
-      GestureDetector(
+  Widget _plansCard({required PlanResponse plan, required String planTitle, required String planValue, bool showSaveOption = false}) => GestureDetector(
         onTap: () {
           setState(() {
             _selectedPlan = plan;
@@ -109,16 +103,13 @@ class _PremiumPageState extends State<PremiumPage> {
                       child: Column(children: [
                     SizedBox(width: double.infinity),
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Text(planTitle,
-                          style: TextStyle(fontSize: 12, color: Color(0xff0F172A), height: 1.83, fontWeight: FontWeight.bold)),
-                      Text(planValue,
-                          style: TextStyle(fontSize: 12, color: Color(0xff0F172A), height: 1.83, fontWeight: FontWeight.bold))
+                      Text(planTitle, style: TextStyle(fontSize: 12, color: Color(0xff0F172A), height: 1.83, fontWeight: FontWeight.bold)),
+                      Text(planValue, style: TextStyle(fontSize: 12, color: Color(0xff0F172A), height: 1.83, fontWeight: FontWeight.bold))
                     ]),
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                       Text('All features', style: TextStyle(fontSize: 12, color: Color(0xff475569), height: 1.83)),
                       if (plan.durationDays != 30)
-                        Text('SAVE 30%',
-                            style: TextStyle(fontSize: 9, color: kPrimaryLight, height: 1.83, fontWeight: FontWeight.bold))
+                        Text('SAVE 30%', style: TextStyle(fontSize: 9, color: kPrimaryLight, height: 1.83, fontWeight: FontWeight.bold))
                     ])
                   ])),
                   SizedBox()

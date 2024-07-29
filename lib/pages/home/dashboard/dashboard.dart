@@ -193,11 +193,11 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text(hasActiveSubscription ? 'Credit Limits' : 'Unlock Credit Limits',
+              child: Text(hasActiveSubscription ? 'Credit Limits' : 'Personal Credit Accounts',
                   style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xff0F172A)))),
           Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text('Factors that effect your credit score',
+              child: Text('Factors that effect your credit score limits',
                   style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 11, color: Color(0xff475569)))),
           if (hasActiveSubscription)
             Column(

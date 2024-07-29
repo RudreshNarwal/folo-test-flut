@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
@@ -5,6 +6,7 @@ import 'package:folomoney/app_router.dart';
 import 'package:folomoney/config/keys.dart';
 import 'package:folomoney/layout/device.dart';
 import 'package:folomoney/reactive/blocs/auth/auth_bloc.dart';
+import 'package:folomoney/utilities/helper.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 
@@ -36,28 +38,44 @@ class _SignInState extends State<SignIn> {
                       key: _formKey,
                       child: FormBuilderTextField(
                           name: Keys.mobile,
-                          decoration: InputDecoration(
-                            labelText: 'Mobile Number',
-                            prefixText: '+254 ',
-                              helperText: 'Phone linked with M-Pesa or any other wallet'),
+                          decoration:
+                              InputDecoration(labelText: 'Mobile Number', prefixText: '+254 ', helperText: 'Phone linked with M-Pesa or any other wallet'),
                           keyboardType: TextInputType.phone,
                           validator: FormBuilderValidators.compose([FormBuilderValidators.required(), FormBuilderValidators.numeric()])))
                 ])),
-            bottomNavigationBar: Container(
-                padding: EdgeInsets.all(Device.margin(context)),
-                width: double.infinity,
-                child: BlocConsumer<AuthBloc, AuthState>(
-                    listener: (context, state) {
-                      if (state is OtpSentState) {
-                        Get.toNamed(AppRouter.verifyPageRoute);
-                      }
-                    },
-                    builder: (context, state) => FoloButton(
-                        onPressed: () {
-                          if (_formKey.currentState!.saveAndValidate() && state is! SendingOtpState) {
-                            BlocProvider.of<AuthBloc>(context).add(SendOtpEvent(mobile: _formKey.currentState!.value[Keys.mobile]));
-                          }
-                        },
-                        child: state is SendingOtpState ? CircularProgressIndicator(color: Colors.white) : Text('Continue'))))));
+            bottomNavigationBar: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Padding(
+                  padding: EdgeInsets.only(left: Device.margin(context)*1.1),
+                  child: RichText(
+                      text: TextSpan(children: [
+                    TextSpan(text: ' By continuing, you agree to our '),
+                    TextSpan(
+                        text: 'Terms & Conditions.',
+                        style: TextStyle(
+                          decoration: TextDecoration.underline,
+                          color: Colors.blue,
+                        ),
+                        recognizer: TapGestureRecognizer()
+                          ..onTap = () async {
+                            Helper.openUrl(url: 'https://folomoney.com/privacy-policy.html');
+                          })
+                  ], style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 12, color: Color(0xff94A3B8))))),
+              Container(
+                  padding: EdgeInsets.symmetric(horizontal: Device.margin(context), vertical: Device.margin(context)*0.5),
+                  width: double.infinity,
+                  child: BlocConsumer<AuthBloc, AuthState>(
+                      listener: (context, state) {
+                        if (state is OtpSentState) {
+                          Get.toNamed(AppRouter.verifyPageRoute);
+                        }
+                      },
+                      builder: (context, state) => FoloButton(
+                          onPressed: () {
+                            if (_formKey.currentState!.saveAndValidate() && state is! SendingOtpState) {
+                              BlocProvider.of<AuthBloc>(context).add(SendOtpEvent(mobile: _formKey.currentState!.value[Keys.mobile]));
+                            }
+                          },
+                          child: state is SendingOtpState ? CircularProgressIndicator(color: Colors.white) : Text('Continue'))))
+            ])));
   }
 }

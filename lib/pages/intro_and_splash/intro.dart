@@ -35,10 +35,7 @@ class _IntroPageState extends State<IntroPage> {
   }
 
   final _introPages = [
-    IntroPageArguments(
-        image: Images.intro1,
-        title: 'Detailed\nCredit Report',
-        description: 'Track your credit accounts.\nKnow your score be informed about the changes anytime from anywhere'),
+    IntroPageArguments(image: Images.intro1, title: 'Digital\nBanking Services', description: 'Send and Receive money from anywhere, anytime'),
     IntroPageArguments(
         image: Images.intro2,
         title: 'Genuine score\nImprovement tips',
@@ -60,7 +57,7 @@ class _IntroPageState extends State<IntroPage> {
                     _currentPage = index;
                   });
                 },
-                children: [_page(introData: _introPages[0]), _page(introData: _introPages[1]), _page(introData: _introPages[2])]),
+                children: [_page(introData: _introPages[0], showDtb: true), _page(introData: _introPages[1]), _page(introData: _introPages[2])]),
             bottomNavigationBar: Padding(
                 padding: EdgeInsets.fromLTRB(24, 16, 24, 24),
                 child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -85,13 +82,13 @@ class _IntroPageState extends State<IntroPage> {
                 ]))));
   }
 
-  Widget _page({required IntroPageArguments introData}) => Column(children: [
+  Widget _page({required IntroPageArguments introData, bool showDtb = false}) => Column(children: [
         Container(
             padding: EdgeInsets.all(Device.margin(context)),
             width: double.infinity,
             color: Color(0xffF8FAFC),
             child: Column(children: [
-              Row(mainAxisAlignment: MainAxisAlignment.end, children: [Image.asset(Images.tu, height: 55)]),
+              Row(mainAxisAlignment: MainAxisAlignment.end, children: [Image.asset(showDtb ? Images.dtb : Images.tu, height: 55, width: 110)]),
               SizedBox(height: Device.margin(context)),
               Padding(padding: EdgeInsets.all(Device.margin(context)), child: Image.asset(introData.image, height: 264)),
               SizedBox(height: Device.margin(context) * 2),
@@ -99,10 +96,8 @@ class _IntroPageState extends State<IntroPage> {
         Padding(
           padding: EdgeInsets.fromLTRB(24, 40, 48, 48),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(introData.title,
-                style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 22, color: Color(0xff0F172A))),
-            Text(introData.description,
-                style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 12, color: Color(0xff94A3B8)))
+            Text(introData.title, style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 22, color: Color(0xff0F172A))),
+            Text(introData.description, style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 12, color: Color(0xff94A3B8)))
           ]),
         )
       ]);

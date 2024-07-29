@@ -22,4 +22,6 @@ class Images {
   static const linkedIn = 'assets/images/linkedIn.png';
   static const youngCredit = 'assets/images/youngCredit.png';
   static const firstBill = 'assets/images/firstBill.png';
+  static const dtb = 'assets/images/dtb.png';
+  static const mpesaText = 'assets/images/mpesaText.png';
 }

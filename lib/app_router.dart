@@ -20,6 +20,7 @@ import 'package:folomoney/pages/auth/verify.dart';
 import 'package:folomoney/utilities/preferences.dart';
 import 'package:folomoney/widgets/no_internet.dart';
 
+import 'models/plan_response.dart';
 import 'utilities/helper.dart';
 
 class AppRouter {
@@ -76,7 +77,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case AppRouter.premiumPageRoute:
       return _getPageRoute(const PremiumPage(), settings);
     case AppRouter.selectPaymentPageRoute:
-      return _getPageRoute(const SelectPaymentMethod(), settings);
+      final selectedPlan = settings.arguments as PlanResponse;
+      return _getPageRoute(SelectPaymentMethod(selectedPlan: selectedPlan,), settings);
     case AppRouter.paymentStatusPageRoute:
       final transactionId =  queryParams[Keys.transaction_id]; 
       return _getPageRoute(PaymentStatus(transactionId: Helper.toInt(transactionId)), settings);
