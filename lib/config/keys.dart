@@ -65,4 +65,7 @@ class Keys {
   static const tlo_response = 'tlo_response';
   static const transaction_id = 'transaction_id';
   static const registeredForTu = 'registered_for_tu';
+  static const icon = 'icon';
+  static const title = 'title';
+  static const subTitle = 'sub_title';
 }

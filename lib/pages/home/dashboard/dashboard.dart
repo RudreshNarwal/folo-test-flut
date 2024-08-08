@@ -193,7 +193,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text(hasActiveSubscription ? 'Credit Limits' : 'Personal Credit Accounts',
+              child: Text('Personal Credit Accounts',
                   style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xff0F172A)))),
           Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),

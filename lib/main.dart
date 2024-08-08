@@ -8,6 +8,8 @@ import 'package:folomoney/utilities/connection_handler.dart';
 import 'package:form_builder_validators/localization/l10n.dart';
 import 'package:get/get.dart';
 import 'package:keyboard_dismisser/keyboard_dismisser.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 
 import 'app_router.dart';
 import 'config/constants.dart';
@@ -16,7 +18,9 @@ import 'utilities/preferences.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   await Preferences.instance;
   // initNoInternetListener(); // Initializing connectivity singleton
 

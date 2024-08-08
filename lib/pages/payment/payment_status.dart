@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/app_router.dart';
 import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/models/transaction_response.dart';
+import 'package:folomoney/utilities/get_tejas.dart';
 import 'package:folomoney/widgets/folo_button.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -20,14 +23,44 @@ class PaymentStatus extends StatefulWidget {
 }
 
 class _PaymentStatusState extends State<PaymentStatus> {
+  late Timer _timer;
+  int _start = 110;
   final _paymentBloc = PaymentBloc();
   bool _isLoading = true;
   int _retryCount = 0;
 
   @override
   void initState() {
+    startTimer();
     _paymentBloc.add(GetPaymentStatusEvent(id: widget.transactionId));
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  String get timerText {
+    int minutes = _start ~/ 60;
+    int seconds = _start % 60;
+    return '$minutes:${seconds.toString().padLeft(2, '0')}';
+  }
+
+  void startTimer() {
+    const oneSec = Duration(seconds: 1);
+    _timer = Timer.periodic(oneSec, (Timer timer) {
+      if (_start == 0) {
+        setState(() {
+          timer.cancel();
+        });
+      } else {
+        setState(() {
+          _start--;
+        });
+      }
+    });
   }
 
   @override
@@ -74,7 +107,15 @@ class _PaymentStatusState extends State<PaymentStatus> {
                       return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         CircularProgressIndicator(),
                         SizedBox(height: Device.margin(context), width: double.infinity),
-                        Text('M-Pesa Processing payment...')
+                        Text('M-Pesa Processing payment...', style: Theme.of(context).textTheme.bodyMedium),
+                        SizedBox(height: Device.margin(context) * 0.7),
+                        Text('Remaining Time: ' + timerText, style: Theme.of(context).textTheme.bodySmall),
+                        SizedBox(height: Device.margin(context)),
+                        Padding(
+                            padding: EdgeInsets.all(Device.margin(context) * 1.4),
+                            child: Text(
+                                'Note: We have sent a notification on your number (${GetFolo.user().mobile}). Please enter your Mpesa Pin on your mobile to proceed.',
+                                style: TextStyle(fontSize: 12, height: 1.5, color: Color(0xff64748B)))),
                       ]);
                     }))));
   }

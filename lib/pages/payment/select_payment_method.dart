@@ -43,25 +43,24 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod> {
             },
             builder: (context, state) {
               return Scaffold(
-                appBar: AppBar(leading: BackButton()),
-                body: _body,
-                bottomNavigationBar: Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: _selectedOption == 1
-                      ? FoloButton(
-                          onPressed: () {
-                            _paymentBloc
-                                .add(InitiatePaymentEvent(data: {"amount": widget.selectedPlan.price, "plan": widget.selectedPlan.id, "payment_method": 1}));
-                          },
-                          child: state is InitiatingPaymentState ? Text('Loading...') : Text('Pay Kshs ${widget.selectedPlan.price}/-'))
-                      : FoloButton(
-                          onPressed: () {
-                            GetFolo.snackBar(context, content: 'Our team will verify your payment and update the status within 24 hrs.');
-                            Get.offAllNamed(AppRouter.homePageRoute);
-                          },
-                          child: Text('Goto Dashboard')),
-                ),
-              );
+                  appBar: AppBar(leading: BackButton()),
+                  body: _body,
+                  bottomNavigationBar: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: _selectedOption == 1
+                        ? FoloButton(
+                            onPressed: () {
+                              _paymentBloc
+                                  .add(InitiatePaymentEvent(data: {"amount": widget.selectedPlan.price, "plan": widget.selectedPlan.id, "payment_method": 1}));
+                            },
+                            child: state is InitiatingPaymentState ? Text('Loading...') : Text('Pay Kshs ${widget.selectedPlan.price}/-'))
+                        : FoloButton(
+                            onPressed: () {
+                              GetFolo.snackBar(context, content: 'Our team will verify your payment and update the status within 24 hrs.');
+                              Get.offAllNamed(AppRouter.homePageRoute);
+                            },
+                            child: Text('Goto Dashboard')),
+                  ));
             }));
   }
 
