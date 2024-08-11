@@ -202,21 +202,21 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
           if (hasActiveSubscription)
             Column(
                 children: List.generate(_creditFactors.length, (index) {
-              final data = res!.tlo_response!;
+              final data = res?.tlo_response;
               final _accountsData = [
                 AccountsArguments(
                     icon: Icons.credit_card,
-                    subTitle: 'Amount: Kshs ${data.tol.toInt()}',
+                    subTitle: data?.tol == null ? 'Amount: --' : 'Amount: Kshs ${data?.tol.toInt()}',
                     title: 'Total Outstanding Loans',
                     trailingIcon: Icon(Icons.pending_outlined, color: Colors.yellow, size: 18)),
                 AccountsArguments(
                     icon: Icons.account_balance,
-                    subTitle: 'Amount: Kshs ${data.totalPa.toInt()}',
+                    subTitle: data?.tol == null ? 'Amount: --' :'Amount: Kshs ${data?.totalPa.toInt()}',
                     title: 'Total Performing Accounts',
                     trailingIcon: Icon(Icons.check_circle_outlined, color: Colors.green, size: 18)),
                 AccountsArguments(
                     icon: Icons.account_balance,
-                    subTitle: 'Amount: Kshs ${data.totalNpa.toInt()}',
+                    subTitle: data?.tol == null ? 'Amount: --' : 'Amount: Kshs ${data?.totalNpa.toInt()}',
                     title: 'Total Non-Performing Accounts',
                     trailingIcon: Icon(Icons.error_outline, color: Colors.red, size: 18)),
               ];
@@ -259,7 +259,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                     onPressed: () {
                       Get.toNamed(AppRouter.youngCreditPageRoute);
                     },
-                    label: Text('GET YOUR REPORT'),
+                    label: Text('VIEW YOUR REPORT'),
                     icon: Icon(Icons.arrow_back_rounded, size: 18)))
         ]));
   }

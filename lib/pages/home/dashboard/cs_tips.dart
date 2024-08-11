@@ -12,8 +12,8 @@ class CsTips extends StatefulWidget {
 
 class _CsTipsState extends State<CsTips> {
   static const Map<String, dynamic> _content = {
-    'Pay your credit card bills & loans EMIs before due dates':
-        'Consistency of timely payment & credit card bills & EMIs the most important factor to impact your Credit Score',
+    'Pay your credit card bills & loans repayments before due dates':
+        'Consistency of timely payment & credit card bills & repayments the most important factor to impact your Credit Score',
     'Reduce utilization of credit card limits':
         'While you may be paying back your credit card bills on time, high uses of credit cards still indicates too kuch dependence on available credit line & possible lack of inflow of your own funds',
     'Don’t apply for loans & credit cards with multiple banks':

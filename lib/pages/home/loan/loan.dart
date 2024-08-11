@@ -8,6 +8,7 @@ import 'package:folomoney/widgets/folo_button.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 
+import '../../../config/images.dart';
 import '../../../config/keys.dart';
 import '../../../layout/device.dart';
 
@@ -21,25 +22,29 @@ class Loan extends StatefulWidget {
 class _LoanState extends State<Loan> {
   static const _details = [
     {Keys.icon: Icons.description_outlined, Keys.title: '100% Digital Process', Keys.subTitle: 'No collateral or income proof required'},
-    {Keys.icon: Icons.calendar_month_outlined, Keys.title: 'Upto 60 month repayments', Keys.subTitle: 'Pick a plan best suited for you'},
+    {Keys.icon: Icons.calendar_month_outlined, Keys.title: 'Upto 60 months repayments', Keys.subTitle: 'Pick a plan best suited for you'},
     {Keys.icon: Icons.whatshot, Keys.title: '24x7 Support', Keys.subTitle: 'Quality support, just a WhatsApp away.'}
   ];
 
   @override
   Widget build(BuildContext context) {
     return ListView(padding: EdgeInsets.all(Device.margin(context)), children: [
-      Center(child: Lottie.asset(LottieLocal.instantLoan)),
-      SizedBox(height: Device.margin(context)),
+      Stack(children: [
+        Center(child: Lottie.asset(LottieLocal.instantLoan, height: 170)),
+        Row(mainAxisAlignment: MainAxisAlignment.end, children: [Image.asset(Images.dtb, height: 48, width: 95)])
+      ]),
+      SizedBox(height: Device.margin(context) * 0.7),
       Center(
-        child: RichText(
-            text: TextSpan(children: [
-          TextSpan(text: 'Get '),
-          TextSpan(text: 'Instant Loan\n', style: TextStyle(color: kPrimaryDark)),
-          TextSpan(text: 'upto Ksh'),
-          TextSpan(text: ' 100,000', style: TextStyle(color: kPrimaryDark)),
-        ], style: Theme.of(context).textTheme.headlineMedium)),
-      ),
-      SizedBox(height: Device.margin(context) * 2),
+          child: RichText(
+              text: TextSpan(children: [
+        TextSpan(text: 'Get '),
+        TextSpan(text: 'Instant Loan\n', style: TextStyle(color: kPrimaryDark)),
+        TextSpan(text: 'upto Ksh'),
+        TextSpan(text: ' 500,000', style: TextStyle(color: kPrimaryDark)),
+      ], style: Theme.of(context).textTheme.headlineSmall))),
+      SizedBox(height: Device.margin(context)),
+      Divider(endIndent: 20, indent: 20),
+      SizedBox(height: Device.margin(context)),
       Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
         Column(children: [
           Text(
@@ -57,8 +62,8 @@ class _LoanState extends State<Loan> {
           (index) => Card(
                   child: ListTile(
                 leading: Icon(_details[index][Keys.icon] as IconData, color: kPrimaryLight),
-                title: Text(_details[index][Keys.title] as String),
-                subtitle: Text(_details[index][Keys.subTitle] as String),
+                title: Text(_details[index][Keys.title] as String, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+                subtitle: Text(_details[index][Keys.subTitle] as String, style: Theme.of(context).textTheme.bodySmall),
               ))),
       SizedBox(height: Device.column(context)),
       FoloElevatedButtonWithGradient(

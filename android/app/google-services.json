@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1005460966464",
+    "project_id": "folomoney-7b5d0",
+    "storage_bucket": "folomoney-7b5d0.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1005460966464:android:e9ac50094981034bc2a3a5",
+        "android_client_info": {
+          "package_name": "com.folomoney"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD16YELHHKcHtiAbCIsnlSVdHLoeocSZ0U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
