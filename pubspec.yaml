@@ -2,7 +2,7 @@ name: folomoney
 description: Folomoney- Your Credit Score Should Be Free
 
 
-version: 15.0.24+24
+version: 15.0.25+25
 
 environment:
   sdk: '>=3.1.3 <4.0.0'

@@ -72,7 +72,7 @@ class _LoanState extends State<Loan> {
             final user = GetFolo.user().toJson();
             db.collection("users").add(user).then((DocumentReference doc) => _showSuccessDialog());
           },
-          child: Text('Check your offer'))
+          child: Text('Check your Personalised Offers'))
     ]);
   }
 

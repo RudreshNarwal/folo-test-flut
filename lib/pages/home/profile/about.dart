@@ -16,16 +16,19 @@ class AboutPage extends StatelessWidget {
             body: SingleChildScrollView(
                 padding: EdgeInsets.all(16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('About Us',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, height: 1.83, color: Color(0xff0F172A))),
+                  Text('About Us', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, height: 1.83, color: Color(0xff0F172A))),
                   SizedBox(height: 32),
                   Text('Together, lets rule your financial well-being.'),
                   SizedBox(height: 8),
-                  Text(
-                      'Folo has one single goal in mind: to help people make great decisions about finances. Our mission to enable you take control of your financial health with solutions that are easy to use, transparent, and unconventionally fun. we focus on bringing innovation to a world dominated by big banks, hidden fees, and old ways of dealing with credit.'),
+                  Text('Folomoney offers personalized digital banking to empower consumers build credit, Spend wisely & Invest more all in one place.'),
+                  SizedBox(height: 12),
+                  TextButton(
+                      onPressed: () {
+                        Helper.openUrl(url: 'https://folomoney.com/');
+                      },
+                      child: Text('https://folomoney.com/')),
                   SizedBox(height: 24),
-                  Text('Contact Us',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, height: 1.83, color: Color(0xff0F172A))),
+                  Text('Contact Us', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, height: 1.83, color: Color(0xff0F172A))),
                   SizedBox(height: 8),
                   Text('care@folomoney.com'),
                   SizedBox(height: 16),
@@ -46,7 +49,13 @@ class AboutPage extends StatelessWidget {
                         onTap: () {
                           Helper.openUrl(url: 'https://www.linkedin.com/company/folomoney/');
                         },
-                        child: Image.asset(Images.linkedIn, height: 30, width: 30))
+                        child: Image.asset(Images.linkedIn, height: 30, width: 30)),
+                    SizedBox(width: Device.margin(context)),
+                    GestureDetector(
+                        onTap: () {
+                          Helper.openUrl(url: 'https://www.tiktok.com/@folomoney?_t=8pDy6EDBy3a&_r=1');
+                        },
+                        child: Icon(Icons.tiktok, size: 30))
                   ])
                 ]))));
   }

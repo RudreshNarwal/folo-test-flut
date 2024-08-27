@@ -24,7 +24,7 @@ class _HomePageState extends State<HomePage> {
             bottomNavigationBar: BottomNavigationBar(
                 items: const <BottomNavigationBarItem>[
                   BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Dashboard'),
-                  BottomNavigationBarItem(icon: Icon(Icons.money), label: 'Instant Loan'),
+                  BottomNavigationBarItem(icon: Icon(Icons.money), label: 'Quick Boost'),
                   BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile')
                 ],
                 currentIndex: _selectedIndex,
