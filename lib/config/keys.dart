@@ -68,4 +68,7 @@ class Keys {
   static const icon = 'icon';
   static const title = 'title';
   static const subTitle = 'sub_title';
+  static const gender = 'gender';
+  static const country = 'country';
+  static const city = 'city';
 }

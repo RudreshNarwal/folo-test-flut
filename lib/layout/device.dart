@@ -46,6 +46,10 @@ class Device extends StatelessWidget {
 
   static double grid(BuildContext context) => width(context) / layout(context);
 
+  static double chipSpacing(BuildContext context) => margin(context) * 0.65;
+
+  static double chipRunSpacing(BuildContext context) => margin(context) * 0.45;
+
   static bool isMobile(BuildContext context) {
     return MediaQuery.of(context).size.width < mobileWidth;
   }

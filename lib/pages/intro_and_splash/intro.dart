@@ -35,7 +35,7 @@ class _IntroPageState extends State<IntroPage> {
   }
 
   final _introPages = [
-    IntroPageArguments(image: Images.intro1, title: 'Digital\nBanking Services', description: 'Send and Receive money from anywhere, anytime'),
+    IntroPageArguments(image: Images.intro1, title: 'Digital Banking\nPersonalized Services', description: 'Send and Receive money from anywhere, anytime'),
     IntroPageArguments(
         image: Images.intro2,
         title: 'Genuine score\nImprovement tips',

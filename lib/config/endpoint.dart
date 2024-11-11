@@ -3,7 +3,7 @@ class Endpoint {
 
   static const website = 'https://folomoney.com';
 
-  static const baseUrl = 'https://api.folo.money';
+  static const baseUrl = 'https://dev.api.folo.money';
 
   //Auth
   static const sendOtp = '/api/v1/auth/send_otp/';

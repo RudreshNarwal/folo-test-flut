@@ -36,6 +36,25 @@ ThemeData _buildLightTheme() {
           return Color(0xFF444444);
         }
       }))),
+      chipTheme: ChipThemeData(
+        showCheckmark: true,
+        checkmarkColor: Colors.white,
+        backgroundColor: Colors.transparent,
+        side: MaterialStateBorderSide.resolveWith((states) {
+          if (states.contains(MaterialState.selected)) {
+            return const BorderSide(color: kPrimaryLight);
+          }
+          return BorderSide(color: base.colorScheme.outline); // Defer to default value on the theme or widget.
+        }),
+        selectedColor: kPrimaryLight,
+        labelStyle: base.textTheme.bodyLarge?.copyWith(color: MaterialStateColor.resolveWith((states) {
+          if (states.contains(MaterialState.selected)) {
+            return Colors.white;
+          }
+          return Colors.black87;
+        })),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+      ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: kSecondaryLight, refreshBackgroundColor: Color(0xffF5F2F5)),
       floatingActionButtonTheme: base.floatingActionButtonTheme
           .copyWith(elevation: 0, focusElevation: 0, hoverElevation: 0, highlightElevation: 0, disabledElevation: 0));
