@@ -16,6 +16,7 @@ import 'package:intl/intl.dart';
 import '../../config/color_schemes.g.dart';
 import '../../config/keys.dart';
 import '../../utilities/helper.dart';
+import '../../widgets/custom_fields/country_field.dart';
 import '../../widgets/folo_button.dart';
 
 class SignUp extends StatefulWidget {
@@ -29,11 +30,7 @@ class _SignUpState extends State<SignUp> {
   GlobalKey<FormBuilderState> _formKey = GlobalKey<FormBuilderState>();
   PageController? _pageController;
   int _currentPageIndex = 0;
-  late List<Widget> _pages = [
-    _page1(),
-    _page2(),
-    _page3()
-  ];
+  late List<Widget> _pages = [_page1(), _page2(), _page3()];
   final Map<String, dynamic> _formData = {};
   final _picker = ImagePicker();
 
@@ -56,7 +53,7 @@ class _SignUpState extends State<SignUp> {
                         preferredSize: const Size(double.infinity, 2),
                         child: Padding(
                           padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
-                          child: LinearProgressIndicator(value: (_currentPageIndex + 1) / (_pages.length)),
+                          child: LinearProgressIndicator(value: (_currentPageIndex + .5) / (_pages.length)),
                         ))),
                 body: _pageView(),
                 bottomNavigationBar: Container(
@@ -167,7 +164,7 @@ class _SignUpState extends State<SignUp> {
                                 contentPadding: EdgeInsets.fromLTRB(0, 8, 8, 8)),
                             options: const [
                               FormBuilderChipOption(value: 'Male'),
-                              FormBuilderChipOption( value: 'Female'),
+                              FormBuilderChipOption(value: 'Female'),
                             ])
                       ]))),
               SizedBox(height: 16),
@@ -193,14 +190,17 @@ class _SignUpState extends State<SignUp> {
                               FormBuilderChipOption(value: 'Single'),
                               FormBuilderChipOption(value: 'Married'),
                               FormBuilderChipOption(value: 'Divorced'),
-                              FormBuilderChipOption( value: 'Widowed'),
+                              FormBuilderChipOption(value: 'Widowed'),
                             ])
                       ]))),
               SizedBox(height: 16),
-              FormBuilderTextField(
+              CountryField(
+                  fbKey: _formKey,
                   name: Keys.country,
-                  decoration: InputDecoration(labelText: 'Birth Country'),
-                  keyboardType: TextInputType.name,
+                  labelText: 'Birth Country',
+                  onChanged: (val) {
+                    // Handle country change if needed
+                  },
                   validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
               SizedBox(height: 16),
               FormBuilderTextField(
@@ -218,33 +218,33 @@ class _SignUpState extends State<SignUp> {
         SizedBox(height: Device.margin(context)),
         _headingAndSubHeading(heading: 'Verification', subHeading: 'Securely Upload Your Documents'),
         SizedBox(height: 38),
-        Row(children: [_addImage(index: 0), _addImage(index: 1)],)
+        Row(
+          children: [_addImage(index: 0), _addImage(index: 1)],
+        )
       ]));
 
   Widget _addImage({required int index}) => GestureDetector(
-    onTap:
-    // _selectedFiles.containsKey(index) || (state is UploadingProfilePicState && (state.index == index))
-    //     ? null
-    //     :
-    () {
-      _uploadSheet(index: index);
-    },
-    child: Container(
-        height: 180,
-        width: 100,
-        decoration: BoxDecoration(
-            border: Border.all(color: const Color(0xff504349)),
-            borderRadius: BorderRadius.circular(12),
-            color: const Color(0xff2E2A38)),
-        child: Center(
-            child:
-            // state is UploadingProfilePicState && (state.index == index)
-            //     ? const MingalamLoader()
-            //     : _selectedFiles.containsKey(index)
-            //     ? Image.network(_selectedFiles[index]!['image'], height: 180)
+        onTap:
+            // _selectedFiles.containsKey(index) || (state is UploadingProfilePicState && (state.index == index))
+            //     ? null
             //     :
-            const Icon(Icons.add, color: Colors.black, size: 30))),
-  );
+            () {
+          _uploadSheet(index: index);
+        },
+        child: Container(
+            height: 180,
+            width: 100,
+            decoration:
+                BoxDecoration(border: Border.all(color: const Color(0xff504349)), borderRadius: BorderRadius.circular(12), color: const Color(0xff2E2A38)),
+            child: Center(
+                child:
+                    // state is UploadingProfilePicState && (state.index == index)
+                    //     ? const MingalamLoader()
+                    //     : _selectedFiles.containsKey(index)
+                    //     ? Image.network(_selectedFiles[index]!['image'], height: 180)
+                    //     :
+                    const Icon(Icons.add, color: Colors.black, size: 30))),
+      );
 
   Widget _headingAndSubHeading({required String heading, required String subHeading}) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(heading, style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xff0F172A))),

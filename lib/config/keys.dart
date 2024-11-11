@@ -15,6 +15,7 @@ class Keys {
   static const deletedOn = 'deleted_on';
   static const address = 'address';
   static const port = 'port';
+  static const search = 'search';
   static const username = 'username';
   static const tagId = 'tag_id';
   static const id = 'id';
