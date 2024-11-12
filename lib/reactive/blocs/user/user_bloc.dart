@@ -51,14 +51,12 @@ class UserBloc extends Bloc<UserEvent, UserState> {
   }
 
   Future<void> _onUploadUserDocumentEvent(UploadUserDocumentEvent event, Emitter<UserState> emit) async {
-    emit(UploadingUserDocumentState());
+    emit(UploadingUserDocumentState(type: event.type));
     try {
-      await _userService.update(userData: event.data);
-      emit(UserDocumentUploadedState());
+      final res = await _userService.documentUpload(userData: event.data);
+      emit(UserDocumentUploadedState(url: res, type: event.type));
     } on Exception catch (e) {
       emit(UploadingUserDocumentErrorState(message: e.toString()));
     }
   }
-
-
 }

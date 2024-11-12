@@ -13,6 +13,7 @@ class Endpoint {
   static const me = '/api/v1/users/me/';
   static const registerUser = '/api/v1/users/register/';
   static const updateUser = '/api/v1/users/:id/';
+  static const userDocumentUpload = '/api/v1/user/upload-document/';
 
   //TU
   static const getCreditScore = '/api/v1/tu/check_credit_risk/';

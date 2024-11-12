@@ -42,9 +42,22 @@ class UpdatingUserErrorState extends UserState {
   List<Object> get props => [message];
 }
 
-class UploadingUserDocumentState extends UserState {}
+class UploadingUserDocumentState extends UserState {
+  const UploadingUserDocumentState({required this.type});
 
-class UserDocumentUploadedState extends UserState {}
+  final String type;
+
+  List<Object> get props => [type];
+}
+
+class UserDocumentUploadedState extends UserState {
+  const UserDocumentUploadedState({required this.url, required this.type});
+
+  final String url;
+  final String type;
+
+  List<Object> get props => [url, type];
+}
 
 class UploadingUserDocumentErrorState extends UserState {
   const UploadingUserDocumentErrorState({required this.message});

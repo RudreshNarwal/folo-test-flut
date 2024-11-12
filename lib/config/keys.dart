@@ -77,5 +77,7 @@ class Keys {
   static const city = 'city';
   static const code = 'code';
   static const state = 'state';
+  static const profilePhoto = 'profile_photo';
   static const addressType = 'address_type';
+  static const facialPhoto = 'facial_photo';
 }

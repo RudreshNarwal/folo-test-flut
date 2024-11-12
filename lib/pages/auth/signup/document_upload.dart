@@ -1,0 +1,184 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:folomoney/widgets/heading_subHeading.dart';
+import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../../config/keys.dart';
+import '../../../layout/device.dart';
+import '../../../reactive/blocs/user/user_bloc.dart';
+import '../../../utilities/get_folo.dart';
+import '../../../utilities/helper.dart';
+import '../../../widgets/folo_button.dart';
+
+class DocumentUpload extends StatefulWidget {
+  const DocumentUpload({super.key, this.pageController});
+
+  final PageController? pageController;
+
+  @override
+  State<DocumentUpload> createState() => _DocumentUploadState();
+}
+
+class _DocumentUploadState extends State<DocumentUpload> {
+  final _picker = ImagePicker();
+  final _userDocs = <String, String>{};
+
+  @override
+  void initState() {
+    _userDocs.addAll({
+      Keys.nationId:
+          GetFolo.user().documents.isNotEmpty ? GetFolo.user().documents.firstWhere((element) => element.documentType == 'NATIONAL_IDENTITY').signedS3Url : '',
+      Keys.facialPhoto:
+          GetFolo.user().documents.isNotEmpty ? GetFolo.user().documents.firstWhere((element) => element.documentType == 'FACIAL_PHOTO').signedS3Url : ''
+    });
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+        child: Scaffold(
+            resizeToAvoidBottomInset: false,
+            body: _body(),
+            bottomNavigationBar: Container(
+                padding: EdgeInsets.all(Device.margin(context)),
+                width: double.infinity,
+                child: FoloButton(
+                    onPressed:
+                        _userDocs.isNotEmpty && _userDocs.length == 2 && _userDocs.values.elementAt(0).isNotEmpty && _userDocs.values.elementAt(1).isNotEmpty
+                            ? () {
+                                widget.pageController?.nextPage(duration: const Duration(milliseconds: 200), curve: Curves.easeIn);
+                              }
+                            : null,
+                    child: const Text('Next')))));
+  }
+
+  Widget _body() => BlocConsumer<UserBloc, UserState>(
+      listener: (context, state) {
+        if (state is UserDocumentUploadedState) {
+          _userDocs.addAll({state.type: state.url});
+        }
+        if (state is UploadingUserDocumentErrorState) {
+          GetFolo.snackBar(context, content: state.message);
+        }
+      },
+      builder: (context, state) => SingleChildScrollView(
+          padding: EdgeInsets.all(Device.margin(context)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(height: Device.margin(context)),
+            HeadingSubHeading(heading: 'Verification', subHeading: 'Securely Upload Your Documents'),
+            SizedBox(height: 38),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [_buildUploadBox(state: state, label: Keys.nationId), _buildUploadBox(state: state, label: Keys.profilePhoto)],
+            )
+          ])));
+
+  Widget _buildUploadBox({required String label, required UserState state}) {
+    final img = _userDocs.containsKey(label) ? _userDocs[label] ?? '' : '';
+    return GestureDetector(
+        onTap: (state is UploadingUserDocumentState && (state.type == label))
+            ? null
+            : () {
+                _uploadSheet(type: label);
+              },
+        child: Stack(children: [
+          Container(
+              width: 150,
+              height: 150,
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.teal),
+                color: Colors.grey[200],
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: img.isNotEmpty
+                  ? Image.network(img, fit: BoxFit.contain, loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return Center(
+                        child: CircularProgressIndicator(
+                          value:
+                              loadingProgress.expectedTotalBytes != null ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes! : null,
+                        ),
+                      );
+                    })
+                  : (state is UploadingUserDocumentState && (state.type == label))
+                      ? Center(child: CircularProgressIndicator())
+                      : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          const Icon(Icons.add_circle, size: 40, color: Colors.teal),
+                          const SizedBox(height: 10),
+                          Text(label == Keys.nationId ? "National Id" : "Profile Photo", textAlign: TextAlign.center, style: const TextStyle(fontSize: 16))
+                        ])),
+          if (img.isNotEmpty)
+            Positioned(
+                top: 10, // Adjust position as needed
+                right: 10,
+                child: IconButton(
+                    icon: Icon(Icons.close),
+                    onPressed: () {
+                      _userDocs.remove(label);
+                    }))
+        ]));
+  }
+
+  Future _uploadSheet({required String type}) => showModalBottomSheet<dynamic>(
+      isScrollControlled: true,
+      constraints: BoxConstraints(minWidth: Device.isMobile(context) ? Device.width(context) : 600),
+      context: context,
+      builder: (context) {
+        return Wrap(spacing: Device.chipSpacing(context), runSpacing: Device.chipRunSpacing(context), alignment: WrapAlignment.spaceEvenly, children: <Widget>[
+          _uploadOption(
+              text: 'Gallery',
+              icon: Icons.photo_sharp,
+              onPressed: () {
+                _gallery(type: type);
+              }),
+          _uploadOption(
+              text: 'Camera',
+              icon: Icons.camera,
+              onPressed: () {
+                _camera(type: type);
+              })
+        ]);
+      });
+
+  Widget _uploadOption({required String text, required IconData icon, Function()? onPressed}) => GestureDetector(
+      child: Padding(
+          padding: EdgeInsets.symmetric(vertical: Device.margin(context)),
+          child: Column(children: [
+            IconButton(
+                icon: Icon(icon),
+                onPressed: onPressed,
+                style: IconButton.styleFrom(side: BorderSide(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.12)))),
+            SizedBox(height: Device.margin(context) * 0.5),
+            Text(text)
+          ])));
+
+  Future<void> _gallery({required String type}) async {
+    final file =
+        await _picker.pickImage(source: ImageSource.gallery, imageQuality: Helper.getPlatform() == Keys.android || Helper.getPlatform() == Keys.web ? 50 : 20);
+    final bytes = await file!.readAsBytes();
+    final base64EncodedDocument = 'data:${file.mimeType};base64,${base64Encode(bytes)}';
+    Get.back();
+    BlocProvider.of<UserBloc>(context).add(UploadUserDocumentEvent(type: type, data: {
+      "document_type": type == Keys.nationId ? "NATIONAL_IDENTITY" : "FACIAL_PHOTO",
+      "media_type": file.mimeType,
+      "base64_encoded_document": base64EncodedDocument,
+    }));
+  }
+
+  Future<void> _camera({required String type}) async {
+    final file =
+        await _picker.pickImage(source: ImageSource.camera, imageQuality: Helper.getPlatform() == Keys.android || Helper.getPlatform() == Keys.web ? 50 : 20);
+    final bytes = await file!.readAsBytes();
+    final base64EncodedDocument = 'data:${file.mimeType};base64,${base64Encode(bytes)}';
+    Get.back();
+    BlocProvider.of<UserBloc>(context).add(UploadUserDocumentEvent(type: type, data: {
+      "document_type": type == Keys.nationId ? "NATIONAL_IDENTITY" : "FACIAL_PHOTO",
+      "media_type": file.mimeType,
+      "base64_encoded_document": base64EncodedDocument,
+    }));
+  }
+}
