@@ -11,3 +11,20 @@ class RegisterUserEvent extends UserEvent {
 
   List<Object> get props => [data];
 }
+
+class UpdateUserEvent extends UserEvent {
+  UpdateUserEvent({required this.data});
+
+  final Map<String, dynamic> data;
+
+  List<Object> get props => [data];
+}
+
+
+class UploadUserDocumentEvent extends UserEvent {
+  UploadUserDocumentEvent({required this.data});
+
+  final Map<String, dynamic> data;
+
+  List<Object> get props => [data];
+}

@@ -9,7 +9,7 @@ import '../../config/keys.dart';
 import '../../layout/device.dart';
 import '../../models/plan_response.dart';
 import '../../reactive/blocs/payment/payment_bloc.dart';
-import '../../utilities/get_tejas.dart';
+import '../../utilities/get_folo.dart';
 
 class SelectPaymentMethod extends StatefulWidget {
   SelectPaymentMethod({super.key, required this.selectedPlan});

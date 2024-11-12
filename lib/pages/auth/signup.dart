@@ -1,6 +1,3 @@
-import 'dart:html';
-
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
@@ -15,6 +12,7 @@ import 'package:intl/intl.dart';
 
 import '../../config/color_schemes.g.dart';
 import '../../config/keys.dart';
+import '../../utilities/get_folo.dart';
 import '../../utilities/helper.dart';
 import '../../widgets/custom_fields/country_field.dart';
 import '../../widgets/folo_button.dart';
@@ -30,7 +28,7 @@ class _SignUpState extends State<SignUp> {
   GlobalKey<FormBuilderState> _formKey = GlobalKey<FormBuilderState>();
   PageController? _pageController;
   int _currentPageIndex = 0;
-  late List<Widget> _pages = [_page1(), _page2(), _page3()];
+  late List<Widget> _pages = [_page1(), _page2(), _page3(), _page4()];
   final Map<String, dynamic> _formData = {};
   final _picker = ImagePicker();
 
@@ -68,10 +66,13 @@ class _SignUpState extends State<SignUp> {
                         },
                         builder: (context, state) => FoloButton(
                             onPressed: () {
-                              // if (state is! RegisteringUserState && _formKey.currentState!.saveAndValidate()) {
-                              //   final data = {..._formKey.currentState!.value, Keys.dob: DateFormat('yyyy-MM-dd').format(_formKey.currentState!.value[Keys.dob])};
-                              //   BlocProvider.of<UserBloc>(context).add(RegisterUserEvent(data: data));
-                              // }
+                              if (state is! UpdatingUserState && _formKey.currentState!.saveAndValidate()) {
+                                final data = {
+                                  ..._formKey.currentState!.value,
+                                  Keys.dob: DateFormat('yyyy-MM-dd').format(_formKey.currentState!.value[Keys.dob])
+                                };
+                                BlocProvider.of<UserBloc>(context).add(RegisterUserEvent(data: data));
+                              }
                               _pageController?.nextPage(duration: const Duration(milliseconds: 600), curve: Curves.easeOut);
                             },
                             child: state is RegisteringUserState ? CircularProgressIndicator(color: Colors.white) : Text('Next')))))));
@@ -100,6 +101,23 @@ class _SignUpState extends State<SignUp> {
         SizedBox(height: 38),
         FormBuilder(
             key: _formKey,
+            initialValue: {
+              Keys.firstName: GetFolo.user().firstName,
+              Keys.middleName: GetFolo.user().middleName,
+              Keys.lastName: GetFolo.user().lastName,
+              Keys.dob: DateFormat('yyyy-MM-dd').format(GetFolo.user().dob),
+              Keys.nationId: GetFolo.user().nationId,
+              Keys.email: GetFolo.user().email,
+              Keys.gender: GetFolo.user().gender,
+              Keys.maritalStatus: GetFolo.user().maritalStatus,
+              Keys.country: GetFolo.user().country,
+              Keys.city: GetFolo.user().city,
+              Keys.addressType: GetFolo.user().address?.addressType, // Accessing nested AddressResponse
+              Keys.line1: GetFolo.user().address?.line1,
+              Keys.line2: GetFolo.user().address?.line2,
+              Keys.state: GetFolo.user().address?.state,
+              Keys.code: GetFolo.user().address?.code,
+            },
             child: Column(children: [
               FormBuilderTextField(
                   name: Keys.firstName,
@@ -120,7 +138,19 @@ class _SignUpState extends State<SignUp> {
                   inputType: InputType.date,
                   format: DateFormat('yyyy-MM-dd'),
                   decoration:
-                      InputDecoration(labelText: 'Date of Birth', hintText: 'yyyy-MM-dd', suffixIcon: const Icon(Icons.calendar_month, color: Colors.grey))),
+                      InputDecoration(labelText: 'Date of Birth', hintText: 'yyyy-MM-dd', suffixIcon: const Icon(Icons.calendar_month, color: Colors.grey)),
+                  valueTransformer: (value) {
+                    if (value is DateTime) {
+                      return DateFormat('yyyy-MM-dd').format(value);
+                    }
+                    return value;
+                  }),
+              // FormBuilderDateTimePicker(
+              //     name: Keys.dob,
+              //     inputType: InputType.date,
+              //     format: DateFormat('yyyy-MM-dd'),
+              //     decoration:
+              //         InputDecoration(labelText: 'Date of Birth', hintText: 'yyyy-MM-dd', suffixIcon: const Icon(Icons.calendar_month, color: Colors.grey))),
               SizedBox(height: 16),
               FormBuilderTextField(
                   name: Keys.nationId,
@@ -198,9 +228,6 @@ class _SignUpState extends State<SignUp> {
                   fbKey: _formKey,
                   name: Keys.country,
                   labelText: 'Birth Country',
-                  onChanged: (val) {
-                    // Handle country change if needed
-                  },
                   validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
               SizedBox(height: 16),
               FormBuilderTextField(
@@ -219,9 +246,101 @@ class _SignUpState extends State<SignUp> {
         _headingAndSubHeading(heading: 'Verification', subHeading: 'Securely Upload Your Documents'),
         SizedBox(height: 38),
         Row(
-          children: [_addImage(index: 0), _addImage(index: 1)],
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [_buildUploadBox('Upload Nation Id'), _buildUploadBox('Upload Photo')],
         )
       ]));
+
+  Widget _page4() => SingleChildScrollView(
+      padding: EdgeInsets.all(Device.margin(context)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(height: Device.margin(context)),
+        _headingAndSubHeading(heading: 'More About You', subHeading: 'Help us get to know you better'),
+        SizedBox(height: 38),
+        FormBuilder(
+            key: _formKey,
+            child: Column(children: [
+              Card(
+                  margin: EdgeInsets.zero,
+                  child: Padding(
+                      padding: EdgeInsets.all(Device.margin(context)),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('Address Type', style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: lightColorScheme.onSurface)),
+                        SizedBox(height: Device.margin(context) * 0.5),
+                        FormBuilderChoiceChip(
+                            name: Keys.addressType,
+                            spacing: Device.chipSpacing(context),
+                            validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
+                            runSpacing: Device.chipRunSpacing(context),
+                            decoration: const InputDecoration(
+                                border: OutlineInputBorder(borderSide: BorderSide.none),
+                                enabledBorder: OutlineInputBorder(borderSide: BorderSide.none),
+                                focusedBorder: OutlineInputBorder(borderSide: BorderSide.none),
+                                errorBorder: OutlineInputBorder(borderSide: BorderSide.none),
+                                contentPadding: EdgeInsets.fromLTRB(0, 8, 8, 8)),
+                            options: const [
+                              FormBuilderChipOption(value: 'PRIMARY', child: Text('Primary')),
+                              FormBuilderChipOption(value: 'PHYSICAL', child: Text('Physical')),
+                              FormBuilderChipOption(value: 'POSTAL', child: Text('Postal')),
+                              FormBuilderChipOption(value: 'HEADQUARTERS', child: Text('Headquarters')),
+                              FormBuilderChipOption(value: 'OPERATING', child: Text('Operating')),
+                              FormBuilderChipOption(value: 'BRANCH', child: Text('Branch')),
+                              FormBuilderChipOption(value: 'REGISTERED', child: Text('Registered')),
+                            ])
+                      ]))),
+              SizedBox(height: 16),
+              FormBuilderTextField(
+                  name: Keys.line1,
+                  decoration: InputDecoration(labelText: 'Address Line 1'),
+                  keyboardType: TextInputType.name,
+                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+              SizedBox(height: 16),
+              FormBuilderTextField(name: Keys.line2, decoration: InputDecoration(labelText: 'Address Line 2'), keyboardType: TextInputType.name),
+              SizedBox(height: 16),
+              CountryField(
+                  fbKey: _formKey, name: Keys.country, labelText: 'Country', validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+              SizedBox(height: 16),
+              FormBuilderTextField(
+                  name: Keys.state,
+                  decoration: InputDecoration(labelText: 'State'),
+                  keyboardType: TextInputType.name,
+                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+              SizedBox(height: 16),
+              FormBuilderTextField(
+                  name: Keys.city,
+                  decoration: InputDecoration(labelText: 'City'),
+                  keyboardType: TextInputType.name,
+                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+              SizedBox(height: 16),
+              FormBuilderTextField(
+                  name: Keys.code,
+                  decoration: InputDecoration(labelText: 'Code'),
+                  keyboardType: TextInputType.numberWithOptions(),
+                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+              SizedBox(height: 16),
+            ]))
+      ]));
+
+  Widget _buildUploadBox(String label) {
+    return GestureDetector(
+      onTap: () {
+        _uploadSheet(type: label);
+      },
+      child: Container(
+          width: 150,
+          height: 150,
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.teal),
+            color: Colors.grey[200],
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Icon(Icons.add_circle, size: 40, color: Colors.teal),
+            const SizedBox(height: 10),
+            Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16))
+          ])),
+    );
+  }
 
   Widget _addImage({required int index}) => GestureDetector(
         onTap:
@@ -229,7 +348,7 @@ class _SignUpState extends State<SignUp> {
             //     ? null
             //     :
             () {
-          _uploadSheet(index: index);
+          // _uploadSheet(index: index);
         },
         child: Container(
             height: 180,
@@ -251,7 +370,7 @@ class _SignUpState extends State<SignUp> {
         Text(subHeading, style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 12, color: Color(0xff94A3B8)))
       ]);
 
-  Future _uploadSheet({required int index}) => showModalBottomSheet<dynamic>(
+  Future _uploadSheet({required String type}) => showModalBottomSheet<dynamic>(
       isScrollControlled: true,
       constraints: BoxConstraints(minWidth: Device.isMobile(context) ? Device.width(context) : 600),
       context: context,
@@ -261,13 +380,13 @@ class _SignUpState extends State<SignUp> {
               text: 'Gallery',
               icon: Icons.photo_sharp,
               onPressed: () {
-                _gallery(index: index);
+                _gallery(type: type);
               }),
           _uploadOption(
               text: 'Camera',
               icon: Icons.camera,
               onPressed: () {
-                _camera(index: index);
+                _camera(type: type);
               })
         ]);
       });
@@ -284,14 +403,14 @@ class _SignUpState extends State<SignUp> {
             Text(text)
           ])));
 
-  Future<void> _gallery({required int index}) async {
+  Future<void> _gallery({required String type}) async {
     final file =
         await _picker.pickImage(source: ImageSource.gallery, imageQuality: Helper.getPlatform() == Keys.android || Helper.getPlatform() == Keys.web ? 50 : 10);
     final bytes = await file!.readAsBytes();
     // _userBloc.add(UploadUserPicEvent(data: {Keys.user: GetMingalam.user().id, Keys.image: base64.encode(bytes)}, index: index));
   }
 
-  Future<void> _camera({required int index}) async {
+  Future<void> _camera({required String type}) async {
     final file =
         await _picker.pickImage(source: ImageSource.camera, imageQuality: Helper.getPlatform() == Keys.android || Helper.getPlatform() == Keys.web ? 50 : 10);
     final bytes = await file!.readAsBytes();

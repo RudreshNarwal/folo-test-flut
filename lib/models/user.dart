@@ -1,25 +1,35 @@
+import 'package:folomoney/models/document_response.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 import '../config/keys.dart';
+import 'address_response.dart';
 
 part 'user.g.dart';
 
 @JsonSerializable()
 class User {
-  User(
-      {required this.pkid,
-      required this.id,
-      this.lastLogin,
-      required this.firstName,
-      this.middleName = '',
-      required this.lastName,
-      required this.email,
-      required this.dob,
-      required this.nationId,
-      required this.countryCode,
-      required this.isMobileVerified,
-      required this.isEmailVerified,
-      required this.mobile});
+  User({
+    required this.pkid,
+    required this.id,
+    this.lastLogin,
+    required this.firstName,
+    this.middleName = '',
+    required this.lastName,
+    required this.email,
+    required this.dob,
+    required this.nationId,
+    required this.countryCode,
+    required this.isMobileVerified,
+    required this.isEmailVerified,
+    required this.mobile,
+    this.gender,
+    this.maritalStatus,
+    this.country,
+    this.city,
+    this.title,
+    this.documents = const [],
+    this.address,
+  });
 
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
 
@@ -44,6 +54,14 @@ class User {
   final String nationId;
   @JsonKey(name: Keys.countryCode)
   final String countryCode;
+  final String? gender;
+  @JsonKey(name: Keys.maritalStatus)
+  final String? maritalStatus;
+  final String? country;
+  final String? city;
+  final String? title;
+  final List<DocumentResponse> documents;
+  final AddressResponse? address;
 
   Map<String, dynamic> toJson() => _$UserToJson(this);
 }

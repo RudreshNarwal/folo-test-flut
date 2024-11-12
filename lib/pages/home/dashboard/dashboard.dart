@@ -5,7 +5,7 @@ import 'package:folomoney/config/images.dart';
 import 'package:folomoney/layout/device.dart';
 import 'package:folomoney/models/cr_response.dart';
 import 'package:folomoney/reactive/blocs/tu/tu_bloc.dart';
-import 'package:folomoney/utilities/get_tejas.dart';
+import 'package:folomoney/utilities/get_folo.dart';
 import 'package:folomoney/widgets/folo_button.dart';
 import 'package:geekyants_flutter_gauges/geekyants_flutter_gauges.dart';
 import 'package:get/get.dart';

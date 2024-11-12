@@ -12,6 +12,8 @@ class UserBloc extends Bloc<UserEvent, UserState> {
   UserBloc() : super(UninitializedState()) {
     on<RetrieveUserEvent>(_onRetrieveUserEvent);
     on<RegisterUserEvent>(_onRegisterUserEvent);
+    on<UpdateUserEvent>(_onUpdateUserEvent);
+    on<UploadUserDocumentEvent>(_onUploadUserDocumentEvent);
   }
 
   final _userService = UserService();
@@ -35,6 +37,26 @@ class UserBloc extends Bloc<UserEvent, UserState> {
       emit(UserRegisteredState());
     } on Exception catch (e) {
       emit(RegisteringUserErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onUpdateUserEvent(UpdateUserEvent event, Emitter<UserState> emit) async {
+    emit(UpdatingUserState());
+    try {
+      await _userService.update(userData: event.data);
+      emit(UserUpdatedState());
+    } on Exception catch (e) {
+      emit(UpdatingUserErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onUploadUserDocumentEvent(UploadUserDocumentEvent event, Emitter<UserState> emit) async {
+    emit(UploadingUserDocumentState());
+    try {
+      await _userService.update(userData: event.data);
+      emit(UserDocumentUploadedState());
+    } on Exception catch (e) {
+      emit(UploadingUserDocumentErrorState(message: e.toString()));
     }
   }
 

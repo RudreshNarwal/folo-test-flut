@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:folomoney/app_router.dart';
-import 'package:folomoney/utilities/get_tejas.dart';
+import 'package:folomoney/utilities/get_folo.dart';
 import 'package:folomoney/utilities/helper.dart';
 import 'package:get/get.dart';
 import 'package:strings/strings.dart';

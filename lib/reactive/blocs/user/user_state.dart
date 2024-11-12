@@ -29,3 +29,27 @@ class RegisteringUserErrorState extends UserState {
 
   List<Object> get props => [message];
 }
+
+class UpdatingUserState extends UserState {}
+
+class UserUpdatedState extends UserState {}
+
+class UpdatingUserErrorState extends UserState {
+  const UpdatingUserErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}
+
+class UploadingUserDocumentState extends UserState {}
+
+class UserDocumentUploadedState extends UserState {}
+
+class UploadingUserDocumentErrorState extends UserState {
+  const UploadingUserDocumentErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}

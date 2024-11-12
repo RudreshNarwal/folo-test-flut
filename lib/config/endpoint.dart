@@ -3,7 +3,7 @@ class Endpoint {
 
   static const website = 'https://folomoney.com';
 
-  static const baseUrl = 'https://dev.api.folo.money';
+  static const baseUrl = 'https://dev-api.folo.money';
 
   //Auth
   static const sendOtp = '/api/v1/auth/send_otp/';
@@ -11,7 +11,8 @@ class Endpoint {
 
   //User
   static const me = '/api/v1/users/me/';
-  static const register = '/api/v1/users/register/';
+  static const registerUser = '/api/v1/users/register/';
+  static const updateUser = '/api/v1/users/:id/';
 
   //TU
   static const getCreditScore = '/api/v1/tu/check_credit_risk/';

@@ -21,6 +21,8 @@ class Keys {
   static const id = 'id';
   static const credentialId = 'credential_id';
   static const token = 'token';
+  static const line1 = 'line1';
+  static const line2 = 'line2';
   static const email = 'email';
   static const password = 'password';
   static const confirmPassword = 'confirm_password';
@@ -57,6 +59,7 @@ class Keys {
   static const isEmailVerified = 'is_email_verified';
   static const nationId = 'nation_id';
   static const countryCode = 'country_code';
+  static const maritalStatus = 'marital_status';
   static const createdOn = 'created_on';
   static const updatedOn = 'updated_on';
   static const isActive = 'is_active';
@@ -72,4 +75,7 @@ class Keys {
   static const gender = 'gender';
   static const country = 'country';
   static const city = 'city';
+  static const code = 'code';
+  static const state = 'state';
+  static const addressType = 'address_type';
 }
