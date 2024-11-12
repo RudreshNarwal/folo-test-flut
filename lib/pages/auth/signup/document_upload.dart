@@ -73,12 +73,14 @@ class _DocumentUploadState extends State<DocumentUpload> {
             SizedBox(height: 38),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [_buildUploadBox(state: state, label: Keys.nationId), _buildUploadBox(state: state, label: Keys.profilePhoto)],
+              children: [_buildUploadBox(state: state, label: Keys.nationId), _buildUploadBox(state: state, label: Keys.facialPhoto)],
             )
           ])));
 
   Widget _buildUploadBox({required String label, required UserState state}) {
     final img = _userDocs.containsKey(label) ? _userDocs[label] ?? '' : '';
+    print(_userDocs);
+    print('$label $img');
     return GestureDetector(
         onTap: (state is UploadingUserDocumentState && (state.type == label))
             ? null
@@ -98,27 +100,30 @@ class _DocumentUploadState extends State<DocumentUpload> {
                   ? Image.network(img, fit: BoxFit.contain, loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
                       if (loadingProgress == null) return child;
                       return Center(
-                        child: CircularProgressIndicator(
-                          value:
-                              loadingProgress.expectedTotalBytes != null ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes! : null,
-                        ),
-                      );
+                          child: CircularProgressIndicator(
+                              value: loadingProgress.expectedTotalBytes != null
+                                  ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
+                                  : null));
+                    }, errorBuilder: (BuildContext context, Object exception, StackTrace? stackTrace) {
+                      return const Icon(Icons.error); // Or a more informative error widget
                     })
                   : (state is UploadingUserDocumentState && (state.type == label))
                       ? Center(child: CircularProgressIndicator())
                       : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                           const Icon(Icons.add_circle, size: 40, color: Colors.teal),
                           const SizedBox(height: 10),
-                          Text(label == Keys.nationId ? "National Id" : "Profile Photo", textAlign: TextAlign.center, style: const TextStyle(fontSize: 16))
+                          Text(label == Keys.nationId ? "National Id" : "Facial Photo", textAlign: TextAlign.center, style: const TextStyle(fontSize: 16))
                         ])),
           if (img.isNotEmpty)
             Positioned(
-                top: 10, // Adjust position as needed
-                right: 10,
+                top: 4, // Adjust position as needed
+                right: 4,
                 child: IconButton(
-                    icon: Icon(Icons.close),
+                    icon: Icon(Icons.delete_forever, color: Colors.red),
                     onPressed: () {
-                      _userDocs.remove(label);
+                      setState(() {
+                        _userDocs.remove(label);
+                      });
                     }))
         ]));
   }
