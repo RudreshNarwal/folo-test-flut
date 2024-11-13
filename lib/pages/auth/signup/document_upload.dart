@@ -1,10 +1,13 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/widgets/heading_subHeading.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:mime/mime.dart';
 
 import '../../../config/keys.dart';
 import '../../../layout/device.dart';
@@ -173,12 +176,14 @@ class _DocumentUploadState extends State<DocumentUpload> {
   Future<void> _gallery({required String type}) async {
     final file =
         await _picker.pickImage(source: ImageSource.gallery, imageQuality: Helper.getPlatform() == Keys.android || Helper.getPlatform() == Keys.web ? 50 : 20);
-    final bytes = await file!.readAsBytes();
-    final base64EncodedDocument = 'data:${file.mimeType};base64,${base64Encode(bytes)}';
+    final bytes = kIsWeb ? await file!.readAsBytes() : await File(file!.path).readAsBytes();
+    final mimeType = kIsWeb ? file.mimeType : lookupMimeType(file.path);
+    final base64EncodedDocument = 'data:${mimeType};base64,${base64Encode(bytes)}';
+    print(lookupMimeType(file.path));
     Get.back();
     BlocProvider.of<UserBloc>(context).add(UploadUserDocumentEvent(type: type, data: {
       "document_type": type == Keys.nationId ? "NATIONAL_IDENTITY" : "FACIAL_PHOTO",
-      "media_type": file.mimeType,
+      "media_type": mimeType,
       "base64_encoded_document": base64EncodedDocument,
     }));
   }
@@ -186,12 +191,13 @@ class _DocumentUploadState extends State<DocumentUpload> {
   Future<void> _camera({required String type}) async {
     final file =
         await _picker.pickImage(source: ImageSource.camera, imageQuality: Helper.getPlatform() == Keys.android || Helper.getPlatform() == Keys.web ? 50 : 20);
-    final bytes = await file!.readAsBytes();
-    final base64EncodedDocument = 'data:${file.mimeType};base64,${base64Encode(bytes)}';
+    final bytes = kIsWeb ? await file!.readAsBytes() : await File(file!.path).readAsBytes();
+    final mimeType = kIsWeb ? file.mimeType : lookupMimeType(file.path);
+    final base64EncodedDocument = 'data:${mimeType};base64,${base64Encode(bytes)}';
     Get.back();
     BlocProvider.of<UserBloc>(context).add(UploadUserDocumentEvent(type: type, data: {
       "document_type": type == Keys.nationId ? "NATIONAL_IDENTITY" : "FACIAL_PHOTO",
-      "media_type": file.mimeType,
+      "media_type": mimeType,
       "base64_encoded_document": base64EncodedDocument,
     }));
   }
