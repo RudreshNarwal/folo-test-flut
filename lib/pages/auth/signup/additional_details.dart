@@ -7,7 +7,6 @@ import 'package:form_builder_validators/form_builder_validators.dart';
 import '../../../config/color_schemes.g.dart';
 import '../../../config/keys.dart';
 import '../../../layout/device.dart';
-import '../../../reactive/blocs/auth/auth_bloc.dart';
 import '../../../reactive/blocs/user/user_bloc.dart';
 import '../../../utilities/get_folo.dart';
 import '../../../widgets/custom_fields/country_field.dart';
@@ -64,10 +63,10 @@ class _AdditionalDetailsState extends State<AdditionalDetails> {
         FormBuilder(
             key: _additionalDetailsFormKey,
             initialValue: {
-              Keys.gender: GetFolo.user().gender,
-              Keys.maritalStatus: GetFolo.user().maritalStatus,
-              Keys.country: GetFolo.user().country,
-              Keys.city: GetFolo.user().city,
+                Keys.gender: GetFolo.user().gender,
+                Keys.maritalStatus: GetFolo.user().maritalStatus,
+                Keys.country: GetFolo.user().country,
+                Keys.city: GetFolo.user().city,
             },
             child: Column(children: [
               Card(

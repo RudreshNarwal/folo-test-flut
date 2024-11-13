@@ -59,7 +59,9 @@ class _DocumentUploadState extends State<DocumentUpload> {
   Widget _body() => BlocConsumer<UserBloc, UserState>(
       listener: (context, state) {
         if (state is UserDocumentUploadedState) {
-          _userDocs.addAll({state.type: state.url});
+          setState(() {
+            _userDocs.addAll({state.type: state.url});
+          });
         }
         if (state is UploadingUserDocumentErrorState) {
           GetFolo.snackBar(context, content: state.message);

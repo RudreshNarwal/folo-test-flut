@@ -12,6 +12,7 @@ import 'package:get/get.dart';
 import 'package:strings/strings.dart';
 
 import '../../../config/colors.dart';
+import '../../../models/user.dart';
 import '../../../utilities/credit_info.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -30,9 +31,15 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
   Offset offset = Offset.zero;
   late AnimationController _controller;
   late Animation<double> _animation;
+  User? _user;
 
   @override
   void initState() {
+    try {
+      _user = GetFolo.user();
+    } catch (e) {
+      print('user Details doesn\'t exist');
+    }
     BlocProvider.of<TuBloc>(context).add(GetCreditScoreEvent());
     _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
     _animation = Tween<double>(begin: 0, end: 400.0).animate(_controller);
@@ -102,7 +109,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   RichText(
                       text: TextSpan(text: 'Dear ', style: TextStyle(fontSize: 12, height: 1.83, color: Color(0xff475569)), children: <TextSpan>[
-                    TextSpan(text: camelize(GetFolo.user().firstName), style: TextStyle(fontWeight: FontWeight.bold)),
+                    TextSpan(text: camelize(_user?.firstName ?? ''), style: TextStyle(fontWeight: FontWeight.bold)),
                     TextSpan(text: ',')
                   ])),
                   Text('your credit score is', style: TextStyle(fontSize: 12, height: 1.83, color: Color(0xff475569)))
@@ -193,8 +200,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text('Personal Credit Accounts',
-                  style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xff0F172A)))),
+              child: Text('Personal Credit Accounts', style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xff0F172A)))),
           Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: Text('Factors that effect your credit score limits',
@@ -211,7 +217,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                     trailingIcon: Icon(Icons.pending_outlined, color: Colors.yellow, size: 18)),
                 AccountsArguments(
                     icon: Icons.account_balance,
-                    subTitle: data?.tol == null ? 'Amount: --' :'Amount: Kshs ${data?.totalPa.toInt()}',
+                    subTitle: data?.tol == null ? 'Amount: --' : 'Amount: Kshs ${data?.totalPa.toInt()}',
                     title: 'Total Performing Accounts',
                     trailingIcon: Icon(Icons.check_circle_outlined, color: Colors.green, size: 18)),
                 AccountsArguments(

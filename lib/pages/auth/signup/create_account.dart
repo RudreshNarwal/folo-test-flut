@@ -7,7 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../../config/keys.dart';
 import '../../../layout/device.dart';
-import '../../../reactive/blocs/auth/auth_bloc.dart';
+import '../../../models/user.dart';
 import '../../../reactive/blocs/user/user_bloc.dart';
 import '../../../utilities/get_folo.dart';
 import '../../../widgets/folo_button.dart';
@@ -23,6 +23,17 @@ class CreateAccount extends StatefulWidget {
 
 class _CreateAccountState extends State<CreateAccount> {
   final _createAccountFormKey = GlobalKey<FormBuilderState>(debugLabel: 'Create account form');
+  User? _user;
+
+ @override
+  void initState() {
+   try {
+     _user = GetFolo.user();
+   } catch (e) {
+     print('user Details doesn\'t exist');
+   }
+   super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,10 +43,14 @@ class _CreateAccountState extends State<CreateAccount> {
             body: _body(),
             bottomNavigationBar: BlocConsumer<UserBloc, UserState>(
                 listener: (context, state) {
+                  if (state is UserRegisteredState) {
+                    _user = GetFolo.user();
+                    widget.pageController?.nextPage(duration: const Duration(milliseconds: 200), curve: Curves.easeIn);
+                  }
                   if (state is UserUpdatedState) {
                     widget.pageController?.nextPage(duration: const Duration(milliseconds: 200), curve: Curves.easeIn);
                   }
-                  if(state is UpdatingUserErrorState) {
+                  if (state is UpdatingUserErrorState) {
                     GetFolo.snackBar(context, content: state.message);
                   }
                 },
@@ -48,7 +63,11 @@ class _CreateAccountState extends State<CreateAccount> {
                             final data = {
                               ..._createAccountFormKey.currentState!.value,
                             };
-                            BlocProvider.of<UserBloc>(context).add(UpdateUserEvent(data: data));
+                            if (_user != null) {
+                              BlocProvider.of<UserBloc>(context).add(UpdateUserEvent(data: data));
+                            } else {
+                              BlocProvider.of<UserBloc>(context).add(RegisterUserEvent(data: data));
+                            }
                           }
                         },
                         child: state is UpdatingUserState ? CircularProgressIndicator(color: Colors.white) : const Text('Next'))))));
@@ -63,12 +82,14 @@ class _CreateAccountState extends State<CreateAccount> {
         FormBuilder(
             key: _createAccountFormKey,
             initialValue: {
-              Keys.firstName: GetFolo.user().firstName,
-              Keys.middleName: GetFolo.user().middleName,
-              Keys.lastName: GetFolo.user().lastName,
-              Keys.dob: GetFolo.user().dob,
-              Keys.nationId: GetFolo.user().nationId,
-              Keys.email: GetFolo.user().email,
+              if (_user != null) ...{
+                Keys.firstName: GetFolo.user().firstName,
+                Keys.middleName: GetFolo.user().middleName,
+                Keys.lastName: GetFolo.user().lastName,
+                Keys.dob: GetFolo.user().dob,
+                Keys.nationId: GetFolo.user().nationId,
+                Keys.email: GetFolo.user().email,
+              }
             },
             child: Column(children: [
               FormBuilderTextField(

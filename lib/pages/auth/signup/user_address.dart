@@ -9,6 +9,7 @@ import '../../../app_router.dart';
 import '../../../config/color_schemes.g.dart';
 import '../../../config/keys.dart';
 import '../../../layout/device.dart';
+import '../../../models/user.dart';
 import '../../../reactive/blocs/user/user_bloc.dart';
 import '../../../utilities/get_folo.dart';
 import '../../../utilities/preferences.dart';
@@ -36,10 +37,10 @@ class _UserAddressState extends State<UserAddress> {
             bottomNavigationBar: BlocConsumer<UserBloc, UserState>(
                 listener: (context, state) async {
                   if (state is UserUpdatedState) {
-                      await Preferences.setBool(Keys.isRegistered, true);
-                      Get.offAllNamed(AppRouter.homePageRoute);
+                    await Preferences.setBool(Keys.isRegistered, true);
+                    Get.offAllNamed(AppRouter.homePageRoute);
                   }
-                  if(state is UpdatingUserErrorState) {
+                  if (state is UpdatingUserErrorState) {
                     GetFolo.snackBar(context, content: state.message);
                   }
                 },
@@ -114,7 +115,10 @@ class _UserAddressState extends State<UserAddress> {
               FormBuilderTextField(name: Keys.line2, decoration: InputDecoration(labelText: 'Address Line 2'), keyboardType: TextInputType.name),
               SizedBox(height: 16),
               CountryField(
-                  fbKey: _addressDetailsFormKey, name: Keys.country, labelText: 'Country', validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+                  fbKey: _addressDetailsFormKey,
+                  name: Keys.country,
+                  labelText: 'Country',
+                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
               SizedBox(height: 16),
               FormBuilderTextField(
                   name: Keys.state,

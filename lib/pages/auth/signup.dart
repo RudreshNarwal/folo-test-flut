@@ -17,6 +17,7 @@ import 'package:intl/intl.dart';
 
 import '../../config/color_schemes.g.dart';
 import '../../config/keys.dart';
+import '../../models/user.dart';
 import '../../utilities/get_folo.dart';
 import '../../utilities/helper.dart';
 import '../../widgets/custom_fields/country_field.dart';
@@ -34,11 +35,22 @@ class _SignUpState extends State<SignUp> {
   PageController? _pageController;
   int _currentPageIndex = 0;
   List<Widget> _pages = [];
+  User? _user;
 
   @override
   void initState() {
     _pageController = PageController(initialPage: 0);
-    _pages = [CreateAccount(pageController: _pageController), AdditionalDetails(pageController: _pageController), DocumentUpload(pageController: _pageController), UserAddress(pageController: _pageController)];
+    try {
+      _user = GetFolo.user();
+    } catch (e) {
+      print('user Details doesn\'t exist');
+    }
+    _pages = [
+      CreateAccount(pageController: _pageController),
+      AdditionalDetails(pageController: _pageController),
+      DocumentUpload(pageController: _pageController),
+      UserAddress(pageController: _pageController)
+    ];
     super.initState();
   }
 
@@ -47,27 +59,24 @@ class _SignUpState extends State<SignUp> {
     return WillPopScope(
         onWillPop: _onWillPopScope,
         child: SafeArea(
-            child: BlocConsumer<UserBloc, UserState>(
-                listener: (context, state) async {
-                  // if (state is UserUpdatedState) {
-                  //   _pageController?.nextPage(duration: const Duration(milliseconds: 600), curve: Curves.easeOut);
-                  //   // await Preferences.setBool(Keys.isRegistered, true);
-                  //   // Get.offAllNamed(AppRouter.homePageRoute);
-                  // }
-
-                },
-                builder: (context, state) {
-                  return Scaffold(
-                    appBar: AppBar(
-                        leading: BackButton(),
-                        bottom: PreferredSize(
-                            preferredSize: const Size(double.infinity, 2),
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
-                              child: LinearProgressIndicator(value: (_currentPageIndex + .5) / (_pages.length)),
-                            ))),
-                    body: _pageView(state: state));
-                })));
+            child: BlocConsumer<UserBloc, UserState>(listener: (context, state) {
+          // if (state is UserUpdatedState) {
+          //   _pageController?.nextPage(duration: const Duration(milliseconds: 600), curve: Curves.easeOut);
+          //   // await Preferences.setBool(Keys.isRegistered, true);
+          //   // Get.offAllNamed(AppRouter.homePageRoute);
+          // }
+        }, builder: (context, state) {
+          return Scaffold(
+              appBar: AppBar(
+                  leading: BackButton(),
+                  bottom: PreferredSize(
+                      preferredSize: const Size(double.infinity, 2),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+                        child: LinearProgressIndicator(value: (_currentPageIndex + .5) / (_pages.length)),
+                      ))),
+              body: _pageView(state: state));
+        })));
   }
 
   Widget _pageView({required UserState state}) {
@@ -86,9 +95,6 @@ class _SignUpState extends State<SignUp> {
           return _pages[pageIndex];
         });
   }
-
-
-
 
   Future<bool> _onWillPopScope() async {
     if (_currentPageIndex != 0) {
