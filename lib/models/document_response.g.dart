@@ -9,8 +9,8 @@ part of 'document_response.dart';
 DocumentResponse _$DocumentResponseFromJson(Map<String, dynamic> json) =>
     DocumentResponse(
       id: json['id'] as int,
-      documentType: json['document_type'] as String,
-      mediaType: json['media_type'] as String,
+      documentType: json['document_type'] as String? ?? '',
+      mediaType: json['media_type'] as String? ?? '',
       signedS3Url: json['signed_s3_url'] as String? ?? '',
     );
 

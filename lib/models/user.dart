@@ -60,7 +60,7 @@ class User {
   final String? country;
   final String? city;
   final String? title;
-  final List<DocumentResponse> documents;
+  final List<DocumentResponse?> documents;
   final AddressResponse? address;
 
   Map<String, dynamic> toJson() => _$UserToJson(this);

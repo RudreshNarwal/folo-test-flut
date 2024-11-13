@@ -9,19 +9,10 @@ import 'package:folomoney/pages/auth/signup/create_account.dart';
 import 'package:folomoney/pages/auth/signup/document_upload.dart';
 import 'package:folomoney/pages/auth/signup/user_address.dart';
 import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
-import 'package:folomoney/widgets/heading_subHeading.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 
-import '../../config/color_schemes.g.dart';
-import '../../config/keys.dart';
 import '../../models/user.dart';
 import '../../utilities/get_folo.dart';
-import '../../utilities/helper.dart';
-import '../../widgets/custom_fields/country_field.dart';
-import '../../widgets/folo_button.dart';
 
 class SignUp extends StatefulWidget {
   const SignUp({super.key});
@@ -35,16 +26,10 @@ class _SignUpState extends State<SignUp> {
   PageController? _pageController;
   int _currentPageIndex = 0;
   List<Widget> _pages = [];
-  User? _user;
 
   @override
   void initState() {
     _pageController = PageController(initialPage: 0);
-    try {
-      _user = GetFolo.user();
-    } catch (e) {
-      print('user Details doesn\'t exist');
-    }
     _pages = [
       CreateAccount(pageController: _pageController),
       AdditionalDetails(pageController: _pageController),

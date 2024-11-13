@@ -28,7 +28,9 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
       city: json['city'] as String?,
       title: json['title'] as String?,
       documents: (json['documents'] as List<dynamic>?)
-              ?.map((e) => DocumentResponse.fromJson(e as Map<String, dynamic>))
+              ?.map((e) => e == null
+                  ? null
+                  : DocumentResponse.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
       address: json['address'] == null

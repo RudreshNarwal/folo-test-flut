@@ -28,12 +28,14 @@ class _DocumentUploadState extends State<DocumentUpload> {
 
   @override
   void initState() {
-    _userDocs.addAll({
-      Keys.nationId:
-          GetFolo.user().documents.isNotEmpty ? GetFolo.user().documents.firstWhere((element) => element.documentType == 'NATIONAL_IDENTITY').signedS3Url : '',
-      Keys.facialPhoto:
-          GetFolo.user().documents.isNotEmpty ? GetFolo.user().documents.firstWhere((element) => element.documentType == 'FACIAL_PHOTO').signedS3Url : ''
-    });
+    try {
+      final nationId = GetFolo.user().documents.firstWhere((element) => element?.documentType == 'NATIONAL_IDENTITY');
+      _userDocs.addAll({Keys.nationId: GetFolo.user().documents.isNotEmpty ? (nationId?.signedS3Url ?? '') : ''});
+    } catch (e) {}
+    try {
+      final facialPhoto = GetFolo.user().documents.firstWhere((element) => element?.documentType == 'FACIAL_PHOTO');
+      _userDocs.addAll({Keys.facialPhoto: GetFolo.user().documents.isNotEmpty ? (facialPhoto?.signedS3Url ?? '') : ''});
+    } catch (e) {}
     super.initState();
   }
 
@@ -67,7 +69,7 @@ class _DocumentUploadState extends State<DocumentUpload> {
           GetFolo.snackBar(context, content: state.message);
         }
       },
-      builder: (context, state) => SingleChildScrollView(
+      builder: (context, state) => Padding(
           padding: EdgeInsets.all(Device.margin(context)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(height: Device.margin(context)),
@@ -89,45 +91,50 @@ class _DocumentUploadState extends State<DocumentUpload> {
             : () {
                 _uploadSheet(type: label);
               },
-        child: Stack(children: [
-          Container(
-              width: 150,
-              height: 150,
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.teal),
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: img.isNotEmpty
-                  ? Image.network(img, fit: BoxFit.contain, loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
-                      if (loadingProgress == null) return child;
-                      return Center(
-                          child: CircularProgressIndicator(
-                              value: loadingProgress.expectedTotalBytes != null
-                                  ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
-                                  : null));
-                    }, errorBuilder: (BuildContext context, Object exception, StackTrace? stackTrace) {
-                      return const Icon(Icons.error); // Or a more informative error widget
-                    })
-                  : (state is UploadingUserDocumentState && (state.type == label))
-                      ? Center(child: CircularProgressIndicator())
-                      : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          const Icon(Icons.add_circle, size: 40, color: Colors.teal),
-                          const SizedBox(height: 10),
-                          Text(label == Keys.nationId ? "National Id" : "Facial Photo", textAlign: TextAlign.center, style: const TextStyle(fontSize: 16))
-                        ])),
-          if (img.isNotEmpty)
-            Positioned(
-                top: 4, // Adjust position as needed
-                right: 4,
-                child: IconButton(
-                    icon: Icon(Icons.delete_forever, color: Colors.red),
-                    onPressed: () {
-                      setState(() {
-                        _userDocs.remove(label);
-                      });
-                    }))
-        ]));
+        child: SizedBox(
+          width: 150,
+          height: 150,
+          child: Stack(children: [
+            Container(
+                width: 150,
+                height: 150,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.teal),
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: img.isNotEmpty
+                    ? Image.network(img, fit: BoxFit.contain, loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return Center(
+                            child: CircularProgressIndicator(
+                                color: Colors.teal,
+                                value: loadingProgress.expectedTotalBytes != null
+                                    ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
+                                    : null));
+                      }, errorBuilder: (BuildContext context, Object exception, StackTrace? stackTrace) {
+                        return const Icon(Icons.error); // Or a more informative error widget
+                      })
+                    : (state is UploadingUserDocumentState && (state.type == label))
+                        ? Center(child: CircularProgressIndicator())
+                        : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                            const Icon(Icons.add_circle, size: 40, color: Colors.teal),
+                            const SizedBox(height: 10),
+                            Text(label == Keys.nationId ? "National Id" : "Facial Photo", textAlign: TextAlign.center, style: const TextStyle(fontSize: 16))
+                          ])),
+            if (img.isNotEmpty)
+              Positioned(
+                  top: 4, // Adjust position as needed
+                  right: 4,
+                  child: IconButton(
+                      icon: Icon(Icons.delete_forever, color: Colors.red),
+                      onPressed: () {
+                        setState(() {
+                          _userDocs.remove(label);
+                        });
+                      }))
+          ]),
+        ));
   }
 
   Future _uploadSheet({required String type}) => showModalBottomSheet<dynamic>(

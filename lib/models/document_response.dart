@@ -6,8 +6,8 @@ part 'document_response.g.dart';
 class DocumentResponse {
   DocumentResponse({
     required this.id,
-    required this.documentType,
-    required this.mediaType,
+    this.documentType = '',
+    this.mediaType = '',
     this.signedS3Url='',
   });
 

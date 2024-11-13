@@ -14,6 +14,8 @@ import 'package:strings/strings.dart';
 import '../../../config/colors.dart';
 import '../../../models/user.dart';
 import '../../../utilities/credit_info.dart';
+import '../../../utilities/preferences.dart';
+import '../../../widgets/bottom_sheet.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -35,11 +37,16 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
 
   @override
   void initState() {
-    try {
-      _user = GetFolo.user();
-    } catch (e) {
-      print('user Details doesn\'t exist');
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        _user = GetFolo.user();
+        if (_user?.gender == null || _user?.address == null || _user!.documents.length <= 1) {
+          _completeKycSheet();
+        }
+      } catch (e) {
+        print('user Details doesn\'t exist');
+      }
+    });
     BlocProvider.of<TuBloc>(context).add(GetCreditScoreEvent());
     _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
     _animation = Tween<double>(begin: 0, end: 400.0).animate(_controller);
@@ -269,6 +276,27 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                     icon: Icon(Icons.arrow_back_rounded, size: 18)))
         ]));
   }
+
+  Future<void> _completeKycSheet() => foloBottomSheet(context, isDismissible: true,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Image.asset(Images.money, height: 200),
+        SizedBox(height: Device.margin(context)),
+        Text('Get a Quick Loan', style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xff0F172A))),
+        Padding(
+            padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+            child: Text(
+                "Complete your KYC for instant access",
+                style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 13, color: Color(0xff94A3B8)),
+                textAlign: TextAlign.center)),
+        Container(
+            padding: EdgeInsets.all(Device.margin(context)),
+            width: double.infinity,
+            child: FoloButton(
+                onPressed: () async {
+                  Get.toNamed(AppRouter.signUpPageRoute);
+                },
+                child: const Text('Proceed')))
+      ]));
 }
 
 class AccountsArguments {

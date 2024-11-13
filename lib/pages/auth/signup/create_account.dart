@@ -25,14 +25,14 @@ class _CreateAccountState extends State<CreateAccount> {
   final _createAccountFormKey = GlobalKey<FormBuilderState>(debugLabel: 'Create account form');
   User? _user;
 
- @override
+  @override
   void initState() {
-   try {
-     _user = GetFolo.user();
-   } catch (e) {
-     print('user Details doesn\'t exist');
-   }
-   super.initState();
+    try {
+      _user = GetFolo.user();
+    } catch (e) {
+      print('user Details doesn\'t exist');
+    }
+    super.initState();
   }
 
   @override
@@ -59,7 +59,7 @@ class _CreateAccountState extends State<CreateAccount> {
                     width: double.infinity,
                     child: FoloButton(
                         onPressed: () {
-                          if (state is! UpdatingUserState && _createAccountFormKey.currentState!.saveAndValidate()) {
+                          if ((state is! UpdatingUserState || state is! RegisteringUserState) && _createAccountFormKey.currentState!.saveAndValidate()) {
                             final data = {
                               ..._createAccountFormKey.currentState!.value,
                             };
@@ -70,7 +70,9 @@ class _CreateAccountState extends State<CreateAccount> {
                             }
                           }
                         },
-                        child: state is UpdatingUserState ? CircularProgressIndicator(color: Colors.white) : const Text('Next'))))));
+                        child: state is UpdatingUserState || state is RegisteringUserState
+                            ? CircularProgressIndicator(color: Colors.white)
+                            : const Text('Next'))))));
   }
 
   Widget _body() => SingleChildScrollView(
