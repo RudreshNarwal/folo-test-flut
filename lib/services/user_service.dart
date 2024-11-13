@@ -57,4 +57,11 @@ class UserService {
     }
   }
 
+  Future finaliseRegistrationWithDtb() async {
+    try {
+      await _client.post(Endpoint.finaliseRegistrationWithDtb, data: {});
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
 }

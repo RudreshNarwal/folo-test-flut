@@ -14,6 +14,7 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     on<RegisterUserEvent>(_onRegisterUserEvent);
     on<UpdateUserEvent>(_onUpdateUserEvent);
     on<UploadUserDocumentEvent>(_onUploadUserDocumentEvent);
+    on<RegisterUserWithDtbEvent>(_onRegisterUserWithDtbEvent);
   }
 
   final _userService = UserService();
@@ -57,6 +58,16 @@ class UserBloc extends Bloc<UserEvent, UserState> {
       emit(UserDocumentUploadedState(url: res, type: event.type));
     } on Exception catch (e) {
       emit(UploadingUserDocumentErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onRegisterUserWithDtbEvent(RegisterUserWithDtbEvent event, Emitter<UserState> emit) async {
+    emit(RegisteringUserWithDtbState());
+    try {
+      await _userService.finaliseRegistrationWithDtb();
+      emit(UserRegisteredWithDtbState());
+    } on Exception catch (e) {
+      emit(RegisteringUserWithDtbErrorState(message: e.toString()));
     }
   }
 }

@@ -66,3 +66,15 @@ class UploadingUserDocumentErrorState extends UserState {
 
   List<Object> get props => [message];
 }
+
+class RegisteringUserWithDtbState extends UserState {}
+
+class UserRegisteredWithDtbState extends UserState {}
+
+class RegisteringUserWithDtbErrorState extends UserState {
+  const RegisteringUserWithDtbErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}

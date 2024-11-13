@@ -9,7 +9,6 @@ import '../../../app_router.dart';
 import '../../../config/color_schemes.g.dart';
 import '../../../config/keys.dart';
 import '../../../layout/device.dart';
-import '../../../models/user.dart';
 import '../../../reactive/blocs/user/user_bloc.dart';
 import '../../../utilities/get_folo.dart';
 import '../../../utilities/preferences.dart';
@@ -37,11 +36,18 @@ class _UserAddressState extends State<UserAddress> {
             bottomNavigationBar: BlocConsumer<UserBloc, UserState>(
                 listener: (context, state) async {
                   if (state is UserUpdatedState) {
-                    await Preferences.setBool(Keys.isRegistered, true);
-                    Get.offAllNamed(AppRouter.homePageRoute);
+                    BlocProvider.of<UserBloc>(context).add(RegisterUserWithDtbEvent());
                   }
                   if (state is UpdatingUserErrorState) {
                     GetFolo.snackBar(context, content: state.message);
+                  }
+                  if (state is UserRegisteredWithDtbState) {
+                    BlocProvider.of<UserBloc>(context).add(RegisterUserWithDtbEvent());
+                    await Preferences.setBool(Keys.isRegistered, true);
+                  }
+                  if (state is RegisteringUserWithDtbErrorState) {
+                    BlocProvider.of<UserBloc>(context).add(RegisterUserWithDtbEvent());
+                    await Preferences.setBool(Keys.isRegistered, true);
                   }
                 },
                 builder: (context, state) => Container(

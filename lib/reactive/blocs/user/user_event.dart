@@ -28,3 +28,5 @@ class UploadUserDocumentEvent extends UserEvent {
 
   List<Object> get props => [data];
 }
+
+class RegisterUserWithDtbEvent extends UserEvent {}
