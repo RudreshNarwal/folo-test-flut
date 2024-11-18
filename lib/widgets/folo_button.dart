@@ -51,13 +51,14 @@ class FoloElevatedButtonWithGradient extends StatelessWidget {
 
 class FoloElevatedButtonWithIconAndGradient extends StatelessWidget {
   const FoloElevatedButtonWithIconAndGradient(
-      {Key? key, this.label, this.textDirection, required this.onPressed, this.buttonPadding, required this.icon})
+      {Key? key, this.label, this.textDirection, required this.onPressed, this.buttonPadding, required this.icon, this.colors})
       : super(key: key);
   final Widget? label;
   final VoidCallback? onPressed;
   final EdgeInsetsGeometry? buttonPadding;
   final Widget icon;
   final TextDirection? textDirection;
+  final List<Color>? colors;
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +72,7 @@ class FoloElevatedButtonWithIconAndGradient extends StatelessWidget {
                     borderRadius: BorderRadius.circular(kButtonRadius),
                     color: onPressed != null ? null : Colors.grey,
                     gradient: onPressed != null
-                        ? LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: kFoloYellowGradient)
+                        ? LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: colors ?? kFoloBlueGradient)
                         : null),
                 child: ElevatedButton.icon(
                     onPressed: onPressed,

@@ -64,7 +64,7 @@ class _IntroPageState extends State<IntroPage> {
                   _buildIndicator,
                   FilledButton(
                       style: FilledButton.styleFrom(
-                        backgroundColor: kPrimaryLight,
+                        backgroundColor: kSecondaryLight,
                         foregroundColor: Colors.white,
                         disabledBackgroundColor: Colors.grey,
                         disabledForegroundColor: Colors.black,

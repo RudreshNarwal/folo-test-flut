@@ -63,6 +63,7 @@ class _PremiumPageState extends State<PremiumPage> {
                       padding: EdgeInsets.all(16),
                       width: double.infinity,
                       child: FoloElevatedButtonWithIconAndGradient(
+                          colors: kFoloYellowGradient,
                           onPressed: _selectedPlan == null
                               ? null
                               : () {

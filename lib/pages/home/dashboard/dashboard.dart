@@ -251,13 +251,13 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                         _creditFactors.length,
                         (index) => Card(
                             elevation: 0,
-                            color: Color(0xffFFF6E7),
+                            color: Color(0xffe7efff),
                             child: Container(
                                 padding: EdgeInsets.all(12),
                                 width: Device.column(context) * 2.4,
                                 height: Device.column(context) * 1.9,
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Icon(Icons.lock_outline, color: Color(0xffE9AF40)),
+                                  Icon(Icons.lock_outline, color: Color(0xff4067e9)),
                                   SizedBox(height: 8),
                                   Text(
                                     _creditFactors[index],

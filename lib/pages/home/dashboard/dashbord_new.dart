@@ -1,0 +1,349 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:folomoney/app_router.dart';
+import 'package:folomoney/config/images.dart';
+import 'package:folomoney/layout/device.dart';
+import 'package:folomoney/models/cr_response.dart';
+import 'package:folomoney/reactive/blocs/tu/tu_bloc.dart';
+import 'package:folomoney/utilities/get_folo.dart';
+import 'package:folomoney/widgets/folo_button.dart';
+import 'package:geekyants_flutter_gauges/geekyants_flutter_gauges.dart';
+import 'package:get/get.dart';
+
+import '../../../config/colors.dart';
+import '../../../models/user.dart';
+import '../../../reactive/providers/app_provider.dart';
+import '../../../utilities/credit_info.dart';
+import '../../../utilities/preferences.dart';
+import '../../../widgets/bottom_sheet.dart';
+
+class DashboardNewPage extends StatefulWidget {
+  const DashboardNewPage({super.key});
+
+  @override
+  State<DashboardNewPage> createState() => _DashboardNewPageState();
+}
+
+class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerProviderStateMixin {
+  static const _creditFactors = ['Outstanding\nLoans', 'Performing\nAccounts', 'Non-Performing\nAccounts'];
+
+  bool hasActiveSubscription = false;
+  CrResponse? res;
+
+  Offset offset = Offset.zero;
+  late AnimationController _controller;
+  late Animation<double> _animation;
+  User? _user;
+
+  @override
+  void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        _user = GetFolo.user();
+        if (_user?.gender == null || _user?.address == null || _user!.documents.length <= 1) {
+          _completeKycSheet();
+        }
+      } catch (e) {
+        print('user Details doesn\'t exist');
+      }
+    });
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+    _animation = Tween<double>(begin: 0, end: 400.0).animate(_controller);
+    _animation.addListener(() {
+      setState(() {});
+    });
+    _controller.forward();
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        body: SingleChildScrollView(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Stack(children: [
+          Container(
+              decoration: BoxDecoration(
+                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [
+                Color(0xFF007BFF), // Bottom color
+                Color(0xFF2E3192) // Top color
+              ])),
+              child: Center(
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
+                // Profile Picture and Greeting
+                Padding(
+                  padding: EdgeInsets.all(Device.margin(context)),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    Row(children: [
+                      CircleAvatar(radius: 22, backgroundImage: AssetImage(Images.profilePicture)),
+                      SizedBox(width: Device.margin(context) * 0.5),
+                      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('Hello,', style: TextStyle(color: Colors.white, fontSize: 12)),
+                        Text('${GetFolo.user().firstName}!', style: TextStyle(color: Colors.white, fontSize: 14)),
+                      ]),
+                    ]),
+                    IconButton(
+                        onPressed: () {
+                          GetFolo.snackBar(context, content: 'Your wallet creation is under review. You\'ll have full access to all features once approved');
+                        },
+                        icon: Icon(Icons.settings, color: Colors.white))
+                  ]),
+                ),
+                SizedBox(height: 27),
+                // Available Balance
+                Text('Available Balance', style: TextStyle(color: Colors.white, fontSize: 14)),
+                Text('\----', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold)),
+                SizedBox(height: 72),
+                Container(
+                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    height: 65,
+                    decoration:
+                        BoxDecoration(color: Colors.white, borderRadius: BorderRadius.only(topLeft: Radius.circular(30), topRight: Radius.circular(30)))),
+                // Bottom Navigation Bar
+              ]))),
+          Positioned(
+              bottom: 20,
+              child: Container(
+                  width: Device.width(context),
+                  padding: const EdgeInsets.only(bottom: 8.0),
+                  child: Card(
+                      color: Color(0xffF2F8FF),
+                      margin: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+                      child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                            _buildNavItem(Icons.qr_code_scanner, 'Scan\n& Pay'),
+                            _buildNavItem(Icons.contacts_outlined, 'To Contact\nor Number'),
+                            _buildNavItem(Icons.payments, 'Receive\nMoney'),
+                            _buildNavItem(Icons.history, 'History')
+                          ]))))),
+        ]),
+        _payBillsSection(),
+        _quickBoostSection(),
+        _creditScoreSection(),
+        SizedBox(height: 80)
+      ]),
+    ));
+  }
+
+  Widget _buildNavItem(IconData icon, String label) {
+    return InkWell(
+        onTap: () {
+          GetFolo.snackBar(context, content: 'Your wallet creation is under review. You\'ll have full access to all features once approved');
+        },
+        child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+          Icon(icon, color: Color(0xff007BFF), size: 30),
+          SizedBox(height: 5),
+          Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 10))
+        ]));
+  }
+
+  Widget _payBillsSection() {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SizedBox(height: Device.margin(context)),
+      Padding(padding: EdgeInsets.only(left: 16.0), child: Text('Pay Bills', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold))),
+      SizedBox(height: Device.margin(context)),
+      Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+        _billButton(icon: Icons.water_drop_outlined, label: 'Water'),
+        _billButton(icon: Icons.electric_bolt_outlined, label: 'Power'),
+        _billButton(icon: Icons.wifi, label: 'Airtime'),
+        _billButton(icon: Icons.receipt_long, label: 'More')
+      ])
+    ]);
+  }
+
+  Widget _billButton({required IconData icon, required String label}) => InkWell(
+        onTap: () {
+          GetFolo.snackBar(context, content: 'Your wallet creation is under review. You\'ll have full access to all features once approved');
+        },
+        child: Column(children: [
+          Container(
+              width: 55,
+              height: 55,
+              decoration: BoxDecoration(color: Color(0xff007BFF), borderRadius: BorderRadius.circular(15)),
+              child: Icon(icon, color: Colors.white, size: 28)),
+          const SizedBox(height: 8),
+          Text(label, style: const TextStyle(fontSize: 14))
+        ]),
+      );
+
+  Widget _quickBoostSection() => GestureDetector(
+      onTap: () {
+        context.read<AppProvider>().selectedNavigationRailIndex = 1;
+      },
+      child: Padding(padding: EdgeInsets.all(Device.margin(context)), child: Image.asset(Images.quickBoost)));
+
+  Widget _creditScoreSection() => Padding(
+      padding: EdgeInsets.all(Device.margin(context) * 0.65),
+      child: Card(
+          child: ListTile(
+              onTap: () {
+                context.read<AppProvider>().selectedNavigationRailIndex = 2;
+              },
+              leading: Icon(Icons.speed, size: 30),
+              title: Text('Check your credit score'),
+              subtitle: Text('Improve you chance of getting loan'),
+              trailing: Icon(Icons.arrow_forward_ios_sharp, size: 15))));
+
+  Widget _linearGauge() => LinearGauge(
+      gaugeOrientation: GaugeOrientation.horizontal,
+      animationDuration: 600,
+      enableGaugeAnimation: true,
+      start: 0,
+      end: 1000,
+      linearGaugeBoxDecoration: const LinearGaugeBoxDecoration(
+          thickness: 8,
+          linearGradient: LinearGradient(colors: [
+            Color(0xFF7D1416),
+            Color(0xFFD6312D),
+            Color(0xFFE0492F),
+            Color(0xFFF75F2B),
+            Color(0xFFCEC10A),
+            Color(0xFCF3F257),
+            Color(0xFF2778CD),
+            Color(0xFF27A2CD),
+            Color(0xFF1F8E3C),
+            Color(0xFF138430)
+          ])),
+      pointers: [
+        Pointer(
+            value: getCreditDetails(res?.gradeResponse?.grade ?? 'YY').score.toDouble(),
+            shape: PointerShape.triangle,
+            height: 12,
+            width: 15,
+            color: Colors.black.withOpacity(0.33),
+            labelStyle: const TextStyle(color: Colors.grey, fontSize: 12),
+            pointerPosition: PointerPosition.top)
+      ],
+      extendLinearGauge: 2,
+      customLabels: const [
+        CustomRulerLabel(text: "0", value: 0),
+        CustomRulerLabel(text: "150", value: 150),
+        CustomRulerLabel(text: "300", value: 300),
+        CustomRulerLabel(text: "500", value: 500),
+        CustomRulerLabel(text: "700", value: 700),
+        CustomRulerLabel(text: "860", value: 860),
+        CustomRulerLabel(text: "999", value: 999)
+      ],
+      rulers: RulerStyle(
+          inverseRulers: false,
+          rulerPosition: RulerPosition.bottom,
+          labelOffset: 2,
+          rulersOffset: 2,
+          primaryRulersHeight: 2,
+          secondaryRulersHeight: 2,
+          textStyle: TextStyle(color: Colors.grey, fontSize: 12)));
+
+  Widget _creditFactorsCard() {
+    return Padding(
+        padding: EdgeInsets.only(top: 24, bottom: 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text('Personal Credit Accounts', style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xff0F172A)))),
+          Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text('Factors that effect your credit score limits',
+                  style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 11, color: Color(0xff475569)))),
+          if (hasActiveSubscription)
+            Column(
+                children: List.generate(_creditFactors.length, (index) {
+              final data = res?.tlo_response;
+              final _accountsData = [
+                AccountsArguments(
+                    icon: Icons.credit_card,
+                    subTitle: data?.tol == null ? 'Amount: --' : 'Amount: Kshs ${data?.tol.toInt()}',
+                    title: 'Total Outstanding Loans',
+                    trailingIcon: Icon(Icons.pending_outlined, color: Colors.yellow, size: 18)),
+                AccountsArguments(
+                    icon: Icons.account_balance,
+                    subTitle: data?.tol == null ? 'Amount: --' : 'Amount: Kshs ${data?.totalPa.toInt()}',
+                    title: 'Total Performing Accounts',
+                    trailingIcon: Icon(Icons.check_circle_outlined, color: Colors.green, size: 18)),
+                AccountsArguments(
+                    icon: Icons.account_balance,
+                    subTitle: data?.tol == null ? 'Amount: --' : 'Amount: Kshs ${data?.totalNpa.toInt()}',
+                    title: 'Total Non-Performing Accounts',
+                    trailingIcon: Icon(Icons.error_outline, color: Colors.red, size: 18)),
+              ];
+              return ListTile(
+                  leading: Card(
+                      elevation: 0,
+                      color: Color(0xffF8FAFC),
+                      child: Container(height: 45, width: 45, child: Icon(_accountsData[index].icon, color: kPrimaryLight))),
+                  title: Text(_accountsData[index].title, style: TextStyle(fontSize: 12, height: 2, color: Color(0xff0F172A), fontWeight: FontWeight.bold)),
+                  subtitle: Text(_accountsData[index].subTitle, style: TextStyle(fontSize: 11, height: 1.4, color: Color(0xff475569))),
+                  trailing: _accountsData[index].trailingIcon);
+            }))
+          else
+            SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                child: Row(
+                    children: List.generate(
+                        _creditFactors.length,
+                        (index) => Card(
+                            elevation: 0,
+                            color: Color(0xffFFF6E7),
+                            child: Container(
+                                padding: EdgeInsets.all(12),
+                                width: Device.column(context) * 2.4,
+                                height: Device.column(context) * 1.9,
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Icon(Icons.lock_outline, color: Color(0xffE9AF40)),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    _creditFactors[index],
+                                    style: TextStyle(fontSize: 11, color: Color(0xff0F172A), height: 1.45),
+                                  )
+                                ])))))),
+          if (!hasActiveSubscription)
+            Container(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                width: double.infinity,
+                child: FoloElevatedButtonWithIconAndGradient(
+                    onPressed: () {
+                      Get.toNamed(AppRouter.youngCreditPageRoute);
+                    },
+                    label: Text('VIEW YOUR REPORT'),
+                    icon: Icon(Icons.arrow_back_rounded, size: 18)))
+        ]));
+  }
+
+  Future<void> _completeKycSheet() => foloBottomSheet(context,
+      isDismissible: true,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Image.asset(Images.money, height: 200),
+        SizedBox(height: Device.margin(context)),
+        Text('Get a Quick Loan', style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xff0F172A))),
+        Padding(
+            padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+            child: Text("Complete your KYC for instant access",
+                style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 13, color: Color(0xff94A3B8)), textAlign: TextAlign.center)),
+        Container(
+            padding: EdgeInsets.all(Device.margin(context)),
+            width: double.infinity,
+            child: FoloButton(
+                onPressed: () async {
+                  Get.toNamed(AppRouter.signUpPageRoute);
+                },
+                child: const Text('Proceed')))
+      ]));
+}
+
+class AccountsArguments {
+  AccountsArguments({required this.icon, required this.subTitle, required this.title, required this.trailingIcon});
+
+  final String title;
+  final String subTitle;
+  final IconData icon;
+  final Widget trailingIcon;
+}

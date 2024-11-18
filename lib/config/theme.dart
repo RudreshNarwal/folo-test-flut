@@ -57,7 +57,7 @@ ThemeData _buildLightTheme() {
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: kSecondaryLight, refreshBackgroundColor: Color(0xffF5F2F5)),
       floatingActionButtonTheme: base.floatingActionButtonTheme
-          .copyWith(elevation: 0, focusElevation: 0, hoverElevation: 0, highlightElevation: 0, disabledElevation: 0));
+          .copyWith(elevation: 2, focusElevation: 0, hoverElevation: 0, highlightElevation: 0, disabledElevation: 0, backgroundColor: Color(0xff007bff)));
 }
 
 ThemeData _buildDarkTheme() {

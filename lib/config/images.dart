@@ -26,4 +26,7 @@ class Images {
   static const mpesaText = 'assets/images/mpesaText.png';
   static const almostCompleted = 'assets/images/almostCompleted.png';
   static const money = 'assets/images/money.png';
+  static const quickBoost = 'assets/images/quickBoost.png';
+  static const profilePicture = 'assets/images/profilePicture.png';
+  static const loanAgreement = 'assets/images/loanAgreement.png';
 }

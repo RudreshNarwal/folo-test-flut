@@ -28,7 +28,7 @@ class _ProfilePageState extends State<ProfilePage> {
         child: Scaffold(
             body: _body,
             bottomNavigationBar: Padding(
-                padding: const EdgeInsets.all(20.0),
+                padding:  EdgeInsets.symmetric(horizontal: 20.0, vertical: 30.0),
                 child: OutlinedButton(
                     onPressed: () {
                       Helper.logOut();
