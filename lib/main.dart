@@ -9,11 +9,13 @@ import 'package:form_builder_validators/localization/l10n.dart';
 import 'package:get/get.dart';
 import 'package:keyboard_dismisser/keyboard_dismisser.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:provider/provider.dart';
 import 'firebase_options.dart';
 
 import 'app_router.dart';
 import 'config/constants.dart';
 import 'config/theme.dart';
+import 'reactive/providers/app_provider.dart';
 import 'utilities/preferences.dart';
 
 void main() async {
@@ -46,16 +48,21 @@ class FoloAppState extends State<FoloApp> {
           BlocProvider<TuBloc>(create: (context) => TuBloc()),
           BlocProvider<PaymentBloc>(create: (context) => PaymentBloc()),
         ],
-        child: KeyboardDismisser(
-            child: GetMaterialApp(
-          title: kAppName,
-          theme: kLightTheme,
-          // darkTheme: kDarkTheme,
-          debugShowCheckedModeBanner: false,
-          initialRoute: AppRouter.landingPageRoute,
-          navigatorKey: navigator,
-          localizationsDelegates: const [FormBuilderLocalizations.delegate],
-          onGenerateRoute: generateRoute,
-        )));
+        child: MultiProvider(
+          providers: [
+            ChangeNotifierProvider(create: (context) => AppProvider()),
+          ],
+          child: KeyboardDismisser(
+              child: GetMaterialApp(
+            title: kAppName,
+            theme: kLightTheme,
+            // darkTheme: kDarkTheme,
+            debugShowCheckedModeBanner: false,
+            initialRoute: AppRouter.landingPageRoute,
+            navigatorKey: navigator,
+            localizationsDelegates: const [FormBuilderLocalizations.delegate],
+            onGenerateRoute: generateRoute,
+          )),
+        ));
   }
 }

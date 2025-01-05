@@ -12,6 +12,9 @@ class UserBloc extends Bloc<UserEvent, UserState> {
   UserBloc() : super(UninitializedState()) {
     on<RetrieveUserEvent>(_onRetrieveUserEvent);
     on<RegisterUserEvent>(_onRegisterUserEvent);
+    on<UpdateUserEvent>(_onUpdateUserEvent);
+    on<UploadUserDocumentEvent>(_onUploadUserDocumentEvent);
+    on<RegisterUserWithDtbEvent>(_onRegisterUserWithDtbEvent);
   }
 
   final _userService = UserService();
@@ -38,5 +41,33 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     }
   }
 
+  Future<void> _onUpdateUserEvent(UpdateUserEvent event, Emitter<UserState> emit) async {
+    emit(UpdatingUserState());
+    try {
+      await _userService.update(userData: event.data);
+      emit(UserUpdatedState());
+    } on Exception catch (e) {
+      emit(UpdatingUserErrorState(message: e.toString()));
+    }
+  }
 
+  Future<void> _onUploadUserDocumentEvent(UploadUserDocumentEvent event, Emitter<UserState> emit) async {
+    emit(UploadingUserDocumentState(type: event.type));
+    try {
+      final res = await _userService.documentUpload(userData: event.data);
+      emit(UserDocumentUploadedState(url: res, type: event.type));
+    } on Exception catch (e) {
+      emit(UploadingUserDocumentErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onRegisterUserWithDtbEvent(RegisterUserWithDtbEvent event, Emitter<UserState> emit) async {
+    emit(RegisteringUserWithDtbState());
+    try {
+      await _userService.finaliseRegistrationWithDtb();
+      emit(UserRegisteredWithDtbState());
+    } on Exception catch (e) {
+      emit(RegisteringUserWithDtbErrorState(message: e.toString()));
+    }
+  }
 }

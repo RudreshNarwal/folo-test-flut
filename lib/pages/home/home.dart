@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:folomoney/config/colors.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/pages/home/dashboard/dashboard.dart';
+import 'package:folomoney/pages/home/dashboard/dashbord_new.dart';
 import 'package:folomoney/pages/home/loan/loan.dart';
 import 'package:folomoney/pages/home/profile/profile.dart';
+
+import '../../reactive/providers/app_provider.dart';
+import '../../utilities/get_folo.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -12,44 +16,36 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  int _selectedIndex = 0;
 
-  // 1. Using IndexedStack for better performance:
-  // Instead of using _body.elementAt, we now use an IndexedStack.
-  // IndexedStack only builds the currently visible widget, 
-  // improving performance by avoiding unnecessary widget builds.
-  final List<Widget> _pages = [DashboardPage(), Loan(), ProfilePage()];
+  List<Widget> _body = [DashboardNewPage(), Loan(), DashboardPage(), ProfilePage()];
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Scaffold(
-        // 2. Displaying the widget using IndexedStack:
-        body: IndexedStack(
-          index: _selectedIndex,
-          children: _pages,
-        ),
-        bottomNavigationBar: BottomNavigationBar(
-          items: const <BottomNavigationBarItem>[
-            BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Dashboard'),
-            BottomNavigationBarItem(icon: Icon(Icons.money), label: 'Quick Boost'),
-            BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile')
-          ],
-          currentIndex: _selectedIndex,
-          selectedItemColor: kSecondaryLight,
-          unselectedItemColor: Colors.grey,
-          showUnselectedLabels: true,
-          iconSize: 26,
-          selectedFontSize: 12,
-          unselectedFontSize: 11,
-          type: BottomNavigationBarType.fixed,
-          onTap: (index) {
-            setState(() {
-              _selectedIndex = index;
-            });
-          },
-        ),
-      ),
-    );
+        child: Scaffold(
+            body: _body.elementAt(context.watch<AppProvider>().selectedNavigationRailIndex),
+            floatingActionButton: FloatingActionButton(
+                onPressed: () {
+                  GetFolo.snackBar(context, content: 'Your wallet creation is under review. You\'ll have full access to all features once approved');
+                },
+                child: Icon(Icons.qr_code_scanner, color: Colors.white)),
+            floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+            bottomNavigationBar: NavigationBarTheme(
+                data: NavigationBarThemeData(
+                  backgroundColor: Color(0xffF2F8FF), // Set the background color here
+                  indicatorColor: Colors.blueAccent.withOpacity(0.8), // Adjust indicator color if needed
+                ),
+                child: NavigationBar(
+                    destinations: [
+                      NavigationDestination(icon: Icon(Icons.home), label: 'Dashboard', selectedIcon: Icon(Icons.home, color: Colors.white)),
+                      NavigationDestination(icon: Icon(Icons.money), label: 'Quick Boost', selectedIcon: Icon(Icons.money, color: Colors.white)),
+                      NavigationDestination(icon: Icon(Icons.speed), label: 'Credit Score', selectedIcon: Icon(Icons.speed, color: Colors.white)),
+                      NavigationDestination(icon: Icon(Icons.person), label: 'Profile', selectedIcon: Icon(Icons.person, color: Colors.white))
+                    ],
+                    selectedIndex: context.watch<AppProvider>().selectedNavigationRailIndex,
+                    // indicatorColor: Colors.blueAccent,
+                    onDestinationSelected: (index) {
+                      context.read<AppProvider>().selectedNavigationRailIndex = index;
+                    }))));
   }
 }

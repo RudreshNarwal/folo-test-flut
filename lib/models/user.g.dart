@@ -22,6 +22,20 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
       isMobileVerified: json['is_mobile_verified'] as bool,
       isEmailVerified: json['is_email_verified'] as bool,
       mobile: json['mobile'] as String,
+      gender: json['gender'] as String?,
+      maritalStatus: json['marital_status'] as String?,
+      country: json['country'] as String?,
+      city: json['city'] as String?,
+      title: json['title'] as String?,
+      documents: (json['documents'] as List<dynamic>?)
+              ?.map((e) => e == null
+                  ? null
+                  : DocumentResponse.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+      address: json['address'] == null
+          ? null
+          : AddressResponse.fromJson(json['address'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
@@ -38,4 +52,11 @@ Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
       'is_email_verified': instance.isEmailVerified,
       'nation_id': instance.nationId,
       'country_code': instance.countryCode,
+      'gender': instance.gender,
+      'marital_status': instance.maritalStatus,
+      'country': instance.country,
+      'city': instance.city,
+      'title': instance.title,
+      'documents': instance.documents,
+      'address': instance.address,
     };

@@ -10,8 +10,14 @@ class GetFolo {
   GetFolo._();
 
   static User user() {
-    final userData = Preferences.getString(Keys.user);
-    return User.fromJson(jsonDecode(userData));
+    try {
+      final userJson = jsonDecode(Preferences.getString(Keys.user));
+      return User.fromJson(userJson);
+    } on Exception {
+      // if user is not found in storage, kill the current session
+      // print('User not in storage');
+      throw Exception('Bad user state found in app.');
+    }
   }
 
   static void snackBar(BuildContext context, {required String content}) {

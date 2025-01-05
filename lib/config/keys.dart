@@ -15,11 +15,14 @@ class Keys {
   static const deletedOn = 'deleted_on';
   static const address = 'address';
   static const port = 'port';
+  static const search = 'search';
   static const username = 'username';
   static const tagId = 'tag_id';
   static const id = 'id';
   static const credentialId = 'credential_id';
   static const token = 'token';
+  static const line1 = 'line1';
+  static const line2 = 'line2';
   static const email = 'email';
   static const password = 'password';
   static const confirmPassword = 'confirm_password';
@@ -56,6 +59,7 @@ class Keys {
   static const isEmailVerified = 'is_email_verified';
   static const nationId = 'nation_id';
   static const countryCode = 'country_code';
+  static const maritalStatus = 'marital_status';
   static const createdOn = 'created_on';
   static const updatedOn = 'updated_on';
   static const isActive = 'is_active';
@@ -68,4 +72,12 @@ class Keys {
   static const icon = 'icon';
   static const title = 'title';
   static const subTitle = 'sub_title';
+  static const gender = 'gender';
+  static const country = 'country';
+  static const city = 'city';
+  static const code = 'code';
+  static const state = 'state';
+  static const profilePhoto = 'profile_photo';
+  static const addressType = 'address_type';
+  static const facialPhoto = 'facial_photo';
 }

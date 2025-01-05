@@ -5,14 +5,17 @@ import 'package:folomoney/config/images.dart';
 import 'package:folomoney/layout/device.dart';
 import 'package:folomoney/models/cr_response.dart';
 import 'package:folomoney/reactive/blocs/tu/tu_bloc.dart';
-import 'package:folomoney/utilities/get_tejas.dart';
+import 'package:folomoney/utilities/get_folo.dart';
 import 'package:folomoney/widgets/folo_button.dart';
 import 'package:geekyants_flutter_gauges/geekyants_flutter_gauges.dart';
 import 'package:get/get.dart';
 import 'package:strings/strings.dart';
 
 import '../../../config/colors.dart';
+import '../../../models/user.dart';
 import '../../../utilities/credit_info.dart';
+import '../../../utilities/preferences.dart';
+import '../../../widgets/bottom_sheet.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -30,9 +33,20 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
   Offset offset = Offset.zero;
   late AnimationController _controller;
   late Animation<double> _animation;
+  User? _user;
 
   @override
   void initState() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        _user = GetFolo.user();
+        if (_user?.gender == null || _user?.address == null || _user!.documents.length <= 1) {
+          _completeKycSheet();
+        }
+      } catch (e) {
+        print('user Details doesn\'t exist');
+      }
+    });
     BlocProvider.of<TuBloc>(context).add(GetCreditScoreEvent());
     _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
     _animation = Tween<double>(begin: 0, end: 400.0).animate(_controller);
@@ -102,7 +116,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   RichText(
                       text: TextSpan(text: 'Dear ', style: TextStyle(fontSize: 12, height: 1.83, color: Color(0xff475569)), children: <TextSpan>[
-                    TextSpan(text: camelize(GetFolo.user().firstName), style: TextStyle(fontWeight: FontWeight.bold)),
+                    TextSpan(text: camelize(_user?.firstName ?? ''), style: TextStyle(fontWeight: FontWeight.bold)),
                     TextSpan(text: ',')
                   ])),
                   Text('your credit score is', style: TextStyle(fontSize: 12, height: 1.83, color: Color(0xff475569)))
@@ -193,8 +207,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text('Personal Credit Accounts',
-                  style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xff0F172A)))),
+              child: Text('Personal Credit Accounts', style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xff0F172A)))),
           Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: Text('Factors that effect your credit score limits',
@@ -211,7 +224,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                     trailingIcon: Icon(Icons.pending_outlined, color: Colors.yellow, size: 18)),
                 AccountsArguments(
                     icon: Icons.account_balance,
-                    subTitle: data?.tol == null ? 'Amount: --' :'Amount: Kshs ${data?.totalPa.toInt()}',
+                    subTitle: data?.tol == null ? 'Amount: --' : 'Amount: Kshs ${data?.totalPa.toInt()}',
                     title: 'Total Performing Accounts',
                     trailingIcon: Icon(Icons.check_circle_outlined, color: Colors.green, size: 18)),
                 AccountsArguments(
@@ -238,13 +251,13 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                         _creditFactors.length,
                         (index) => Card(
                             elevation: 0,
-                            color: Color(0xffFFF6E7),
+                            color: Color(0xffe7efff),
                             child: Container(
                                 padding: EdgeInsets.all(12),
                                 width: Device.column(context) * 2.4,
                                 height: Device.column(context) * 1.9,
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Icon(Icons.lock_outline, color: Color(0xffE9AF40)),
+                                  Icon(Icons.lock_outline, color: Color(0xff4067e9)),
                                   SizedBox(height: 8),
                                   Text(
                                     _creditFactors[index],
@@ -263,6 +276,27 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
                     icon: Icon(Icons.arrow_back_rounded, size: 18)))
         ]));
   }
+
+  Future<void> _completeKycSheet() => foloBottomSheet(context, isDismissible: true,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Image.asset(Images.money, height: 200),
+        SizedBox(height: Device.margin(context)),
+        Text('Get a Quick Loan', style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xff0F172A))),
+        Padding(
+            padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+            child: Text(
+                "Complete your KYC for instant access",
+                style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 13, color: Color(0xff94A3B8)),
+                textAlign: TextAlign.center)),
+        Container(
+            padding: EdgeInsets.all(Device.margin(context)),
+            width: double.infinity,
+            child: FoloButton(
+                onPressed: () async {
+                  Get.toNamed(AppRouter.signUpPageRoute);
+                },
+                child: const Text('Proceed')))
+      ]));
 }
 
 class AccountsArguments {

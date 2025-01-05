@@ -3,7 +3,7 @@ class Endpoint {
 
   static const website = 'https://folomoney.com';
 
-  static const baseUrl = 'https://api.folo.money';
+  static const baseUrl = 'https://dev-api.folo.money';
 
   //Auth
   static const sendOtp = '/api/v1/auth/send_otp/';
@@ -11,7 +11,10 @@ class Endpoint {
 
   //User
   static const me = '/api/v1/users/me/';
-  static const register = '/api/v1/users/register/';
+  static const registerUser = '/api/v1/users/register/';
+  static const updateUser = '/api/v1/users/:id/';
+  static const userDocumentUpload = '/api/v1/user/upload-document/';
+  static const finaliseRegistrationWithDtb = '/api/v1/wallet/finalize-registration/';
 
   //TU
   static const getCreditScore = '/api/v1/tu/check_credit_risk/';
@@ -22,4 +25,6 @@ class Endpoint {
   static const getPaymentStatus = '/api/v1/transactions/:id/';
   static const getPaymentPlans = '/api/v1/payment-plans/';
   static const initiateTransaction = '/api/v1/initiate-transaction/';
+
+//Wallet
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:folomoney/config/images.dart';
-import 'package:folomoney/utilities/get_tejas.dart';
+import 'package:folomoney/utilities/get_folo.dart';
 import 'package:folomoney/utilities/helper.dart';
 import 'package:folomoney/widgets/folo_button.dart';
 import 'package:get/get.dart';

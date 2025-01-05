@@ -6,7 +6,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:folomoney/app_router.dart';
 import 'package:folomoney/layout/device.dart';
 import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
-import 'package:folomoney/utilities/get_tejas.dart';
+import 'package:folomoney/utilities/get_folo.dart';
 import 'package:folomoney/utilities/preferences.dart';
 import 'package:get/get.dart';
 

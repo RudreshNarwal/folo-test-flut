@@ -59,7 +59,7 @@ class _PaymentHistoryState extends State<PaymentHistory> {
           margin: EdgeInsets.zero,
           elevation: 0,
           color: Color(0xffF8FAFC),
-          child: Container(height: 45, width: 45, child: Icon(Icons.verified_outlined, color: kPrimaryLight)));
+          child: Container(height: 45, width: 45, child: Icon(Icons.verified_outlined, color: Colors.green)));
     } else if (status == 'Failed') {
       return Card(
           margin: EdgeInsets.zero,

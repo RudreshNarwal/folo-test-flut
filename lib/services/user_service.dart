@@ -7,6 +7,7 @@ import '../config/endpoint.dart';
 import '../config/keys.dart';
 import '../models/api_exception.dart';
 import '../models/user.dart';
+import '../utilities/get_folo.dart';
 import '../utilities/preferences.dart';
 import 'api_client.dart';
 
@@ -26,7 +27,7 @@ class UserService {
 
   Future<User> register({required Map<String, dynamic> userData}) async {
     try {
-      final response = await _client.post(Endpoint.register, data: userData);
+      final response = await _client.post(Endpoint.registerUser, data: userData);
       final data = (response.data as Map<String, dynamic>)['user'];
       await Preferences.setString(Keys.user, jsonEncode(data));
       return User.fromJson(data);
@@ -35,4 +36,32 @@ class UserService {
     }
   }
 
+  Future<User> update({required Map<String, dynamic> userData}) async {
+    try {
+      final response = await _client.patch(Endpoint.updateUser.replaceAll(':id', GetFolo.user().pkid.toString()), data: userData);
+      final data = response.data as Map<String, dynamic>;
+      await Preferences.setString(Keys.user, jsonEncode(data));
+      return User.fromJson(data);
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<String> documentUpload({required Map<String, dynamic> userData}) async {
+    try {
+      final response = await _client.post(Endpoint.userDocumentUpload, data: userData);
+      final url = (response.data as Map<String, dynamic>)['data']['signed_s3_url'];
+      return url;
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future finaliseRegistrationWithDtb() async {
+    try {
+      await _client.post(Endpoint.finaliseRegistrationWithDtb, data: {});
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
 }

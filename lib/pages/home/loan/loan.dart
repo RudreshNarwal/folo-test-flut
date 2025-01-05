@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/config/lottie.dart';
-import 'package:folomoney/utilities/get_tejas.dart';
+import 'package:folomoney/utilities/get_folo.dart';
 import 'package:folomoney/widgets/folo_button.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
@@ -28,52 +28,22 @@ class _LoanState extends State<Loan> {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(padding: EdgeInsets.all(Device.margin(context)), children: [
-      Stack(children: [
-        Center(child: Lottie.asset(LottieLocal.instantLoan, height: 170)),
-        Row(mainAxisAlignment: MainAxisAlignment.end, children: [Image.asset(Images.dtb, height: 48, width: 95)])
-      ]),
-      SizedBox(height: Device.margin(context) * 0.7),
-      Center(
-          child: RichText(
-              text: TextSpan(children: [
-        TextSpan(text: 'Get '),
-        TextSpan(text: 'Instant Loan\n', style: TextStyle(color: kPrimaryDark)),
-        TextSpan(text: 'upto Ksh'),
-        TextSpan(text: ' 500,000', style: TextStyle(color: kPrimaryDark)),
-      ], style: Theme.of(context).textTheme.headlineSmall))),
-      SizedBox(height: Device.margin(context)),
-      Divider(endIndent: 20, indent: 20),
-      SizedBox(height: Device.margin(context)),
-      Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-        Column(children: [
-          Text(
-            'Monthly Repayments upto',
-          ),
-          Text('60 months', style: TextStyle(fontSize: 16, color: kPrimaryLight))
-        ]),
-        Column(children: [Text('Foreclosure Fee'), Text('Zero', style: TextStyle(fontSize: 16, color: kPrimaryLight))])
-      ]),
-      SizedBox(height: Device.margin(context) * 1.5),
-      Divider(endIndent: 20, indent: 20),
-      SizedBox(height: Device.margin(context)),
-      ...List.generate(
-          _details.length,
-          (index) => Card(
-                  child: ListTile(
-                leading: Icon(_details[index][Keys.icon] as IconData, color: kPrimaryLight),
-                title: Text(_details[index][Keys.title] as String, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
-                subtitle: Text(_details[index][Keys.subTitle] as String, style: Theme.of(context).textTheme.bodySmall),
-              ))),
-      SizedBox(height: Device.column(context)),
-      FoloElevatedButtonWithGradient(
-          onPressed: () {
-            final db = FirebaseFirestore.instance;
-            final user = GetFolo.user().toJson();
-            db.collection("users").add(user).then((DocumentReference doc) => _showSuccessDialog());
-          },
-          child: Text('Check your Personalised Offers'))
-    ]);
+    return Container(
+        decoration: BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [
+          Color(0xFF007BFF), // Bottom color
+          Color(0xFF2E3192) // Top color
+        ])),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Image.asset(Images.loanAgreement, height: 181),
+          SizedBox(height: Device.margin(context)),
+          Text('Your spot on the waitlist', style: TextStyle(fontSize: 16, color: Colors.white)),
+          Text('6,81,645', style: TextStyle(fontSize: 28, color: Colors.white, fontWeight: FontWeight.bold)),
+          Padding(
+              padding: EdgeInsets.all(Device.margin(context)),
+              child: Text('Folo Quick Boost is now live. Keep an eye out, we’ll update your spot on the waitlist',
+                  textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: Colors.white))),
+        ]));
   }
 
   void _showSuccessDialog() {

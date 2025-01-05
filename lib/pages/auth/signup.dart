@@ -1,16 +1,18 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
-import 'package:folomoney/app_router.dart';
 import 'package:folomoney/layout/device.dart';
+import 'package:folomoney/pages/auth/signup/additional_details.dart';
+import 'package:folomoney/pages/auth/signup/create_account.dart';
+import 'package:folomoney/pages/auth/signup/document_upload.dart';
+import 'package:folomoney/pages/auth/signup/user_address.dart';
 import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
-import 'package:folomoney/utilities/preferences.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 
-import '../../config/keys.dart';
-import '../../widgets/folo_button.dart';
+import '../../models/user.dart';
+import '../../utilities/get_folo.dart';
 
 class SignUp extends StatefulWidget {
   const SignUp({super.key});
@@ -20,73 +22,71 @@ class SignUp extends StatefulWidget {
 }
 
 class _SignUpState extends State<SignUp> {
-  GlobalKey<FormBuilderState> _formKey = GlobalKey<FormBuilderState>();
+  late List<GlobalKey<FormBuilderState>> _formKey;
+  PageController? _pageController;
+  int _currentPageIndex = 0;
+  List<Widget> _pages = [];
+
+  @override
+  void initState() {
+    _pageController = PageController(initialPage: 0);
+    _pages = [
+      CreateAccount(pageController: _pageController),
+      AdditionalDetails(pageController: _pageController),
+      DocumentUpload(pageController: _pageController),
+      UserAddress(pageController: _pageController)
+    ];
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-        child: Scaffold(
-            appBar: AppBar(leading: BackButton()),
-            body: SingleChildScrollView(
-                padding: EdgeInsets.all(Device.margin(context)),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  SizedBox(height: Device.margin(context)),
-                  Text('Create account', style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xff0F172A))),
-                  Text('Moving toward to boost wallet', style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 12, color: Color(0xff94A3B8))),
-                  SizedBox(height: 38),
-                  FormBuilder(
-                      key: _formKey,
-                      child: Column(children: [
-                        FormBuilderTextField(
-                            name: Keys.firstName,
-                            decoration: InputDecoration(labelText: 'First Name*'),
-                            keyboardType: TextInputType.name,
-                            validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
-                        SizedBox(height: 16),
-                        // FormBuilderTextField(name: Keys.middleName, decoration: InputDecoration(labelText: 'Middle Name'), keyboardType: TextInputType.name),
-                        // SizedBox(height: 16),
-                        FormBuilderTextField(
-                            name: Keys.lastName,
-                            decoration: InputDecoration(labelText: 'Last Name*'),
-                            keyboardType: TextInputType.name,
-                            validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
-                        SizedBox(height: 16),
-                        FormBuilderDateTimePicker(
-                            name: Keys.dob,
-                            inputType: InputType.date,
-                            format: DateFormat('yyyy-MM-dd'),
-                            decoration: InputDecoration(
-                                labelText: 'Date of Birth*', hintText: 'yyyy-MM-dd', suffixIcon: const Icon(Icons.calendar_month, color: Colors.grey))),
-                        SizedBox(height: 16),
-                        FormBuilderTextField(
-                            name: Keys.nationId,
-                            decoration: InputDecoration(labelText: 'National ID*'),
-                            validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
-                        SizedBox(height: 16),
-                        FormBuilderTextField(
-                            name: Keys.email,
-                            keyboardType: TextInputType.emailAddress,
-                            decoration: InputDecoration(labelText: 'Email ID*'),
-                            validator: FormBuilderValidators.compose([FormBuilderValidators.required(), FormBuilderValidators.email()]))
-                      ]))
-                ])),
-            bottomNavigationBar: Container(
-                padding: EdgeInsets.all(Device.margin(context)),
-                width: double.infinity,
-                child: BlocConsumer<UserBloc, UserState>(
-                    listener: (context, state) async {
-                      if (state is UserRegisteredState) {
-                        await Preferences.setBool(Keys.isRegistered, true);
-                        Get.offAllNamed(AppRouter.homePageRoute);
-                      }
-                    },
-                    builder: (context, state) => FoloButton(
-                        onPressed: () {
-                          if (state is! RegisteringUserState && _formKey.currentState!.saveAndValidate()) {
-                            final data = {..._formKey.currentState!.value, Keys.dob: DateFormat('yyyy-MM-dd').format(_formKey.currentState!.value[Keys.dob])};
-                            BlocProvider.of<UserBloc>(context).add(RegisterUserEvent(data: data));
-                          }
-                        },
-                        child: state is RegisteringUserState ? CircularProgressIndicator(color: Colors.white) : Text('Sign Up'))))));
+    return WillPopScope(
+        onWillPop: _onWillPopScope,
+        child: SafeArea(
+            child: BlocConsumer<UserBloc, UserState>(listener: (context, state) {
+          // if (state is UserUpdatedState) {
+          //   _pageController?.nextPage(duration: const Duration(milliseconds: 600), curve: Curves.easeOut);
+          //   // await Preferences.setBool(Keys.isRegistered, true);
+          //   // Get.offAllNamed(AppRouter.homePageRoute);
+          // }
+        }, builder: (context, state) {
+          return Scaffold(
+              appBar: AppBar(
+                  leading: BackButton(),
+                  bottom: PreferredSize(
+                      preferredSize: const Size(double.infinity, 2),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+                        child: LinearProgressIndicator(value: (_currentPageIndex + .5) / (_pages.length)),
+                      ))),
+              body: _pageView(state: state));
+        })));
+  }
+
+  Widget _pageView({required UserState state}) {
+    return PageView.builder(
+        controller: _pageController,
+        onPageChanged: (pageIndex) {
+          setState(() {
+            _currentPageIndex = pageIndex;
+          });
+        },
+        pageSnapping: false,
+        allowImplicitScrolling: false,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: _pages.length,
+        itemBuilder: (context, pageIndex) {
+          return _pages[pageIndex];
+        });
+  }
+
+  Future<bool> _onWillPopScope() async {
+    if (_currentPageIndex != 0) {
+      _pageController?.previousPage(duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    } else if (_currentPageIndex == 0) {
+      Get.back();
+    }
+    return false;
   }
 }
