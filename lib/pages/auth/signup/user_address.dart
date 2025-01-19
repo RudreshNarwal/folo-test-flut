@@ -158,7 +158,7 @@ class _UserAddressState extends State<UserAddress> {
         Container(
             padding: EdgeInsets.all(Device.margin(context)),
             width: double.infinity,
-            child: FoloButton(
+            child: FilledButton(
                 onPressed: () async {
                   await Preferences.setBool(Keys.isRegistered, true);
                   Get.offAllNamed(AppRouter.homePageRoute);
@@ -180,7 +180,7 @@ class _UserAddressState extends State<UserAddress> {
         Container(
             padding: EdgeInsets.all(Device.margin(context)),
             width: double.infinity,
-            child: FoloButton(
+            child: FilledButton(
                 onPressed: () {
                   Get.back();
                 },
