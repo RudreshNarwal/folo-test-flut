@@ -7,6 +7,7 @@ import 'package:folomoney/pages/home/profile/about.dart';
 import 'package:folomoney/pages/home/profile/credit_builder.dart';
 import 'package:folomoney/pages/home/profile/faq.dart';
 import 'package:folomoney/pages/home/profile/payment_history.dart';
+import 'package:folomoney/pages/home/profile/profile.dart';
 import 'package:folomoney/pages/home/profile/profileDetail.dart';
 import 'package:folomoney/pages/home/profile/refer.dart';
 import 'package:folomoney/pages/intro_and_splash/intro.dart';
@@ -45,6 +46,7 @@ class AppRouter {
   static const creditScoreTipsPageRoute = '/credit-score-tips';
   static const noInternetPageRoute = '/no-internet';
   static const youngCreditPageRoute = '/young-credit';
+  static const profilePageRoute = '/profile';
 }
 
 Route<dynamic> generateRoute(RouteSettings settings) {
@@ -100,6 +102,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(const ProfileDetail(), settings);
     case AppRouter.youngCreditPageRoute:
       return _getPageRoute(const YoungCredit(), settings);
+    case AppRouter.profilePageRoute:
+      return _getPageRoute(const ProfilePage(), settings);
     default:
       return generateRoute(const RouteSettings(name: AppRouter.introPageRoute));
   }

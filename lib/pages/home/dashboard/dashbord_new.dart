@@ -83,23 +83,27 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
                 // Profile Picture and Greeting
                 Padding(
-                  padding: EdgeInsets.all(Device.margin(context)),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Row(children: [
-                      CircleAvatar(radius: 22, backgroundImage: AssetImage(Images.profilePicture)),
-                      SizedBox(width: Device.margin(context) * 0.5),
-                      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Hello,', style: TextStyle(color: Colors.white, fontSize: 12)),
-                        Text('${GetFolo.user().firstName}!', style: TextStyle(color: Colors.white, fontSize: 14)),
-                      ]),
-                    ]),
-                    IconButton(
-                        onPressed: () {
-                          GetFolo.snackBar(context, content: 'Your wallet creation is under review. You\'ll have full access to all features once approved');
-                        },
-                        icon: Icon(Icons.settings, color: Colors.white))
-                  ]),
-                ),
+                    padding: EdgeInsets.all(Device.margin(context)),
+                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      GestureDetector(
+                          onTap: () {
+                            Get.toNamed(AppRouter.profilePageRoute);
+                          },
+                          child: Row(children: [
+                            CircleAvatar(radius: 22, backgroundImage: AssetImage(Images.profilePicture)),
+                            SizedBox(width: Device.margin(context) * 0.5),
+                            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text('Hello,', style: TextStyle(color: Colors.white, fontSize: 12)),
+                              Text('${GetFolo.user().firstName}!', style: TextStyle(color: Colors.white, fontSize: 14))
+                            ])
+                          ])),
+                      IconButton(
+                          onPressed: () {
+                            Get.toNamed(AppRouter.profilePageRoute);
+                            // GetFolo.snackBar(context, content: 'Your wallet creation is under review. You\'ll have full access to all features once approved');
+                          },
+                          icon: Icon(Icons.settings, color: Colors.white))
+                    ])),
                 SizedBox(height: 27),
                 // Available Balance
                 Text('Available Balance', style: TextStyle(color: Colors.white, fontSize: 14)),
@@ -132,7 +136,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
         SizedBox(height: Device.margin(context)),
         _peopleSection(),
         _payBillsSection(),
-        SizedBox(height: Device.margin(context)*2),
+        SizedBox(height: Device.margin(context) * 2),
         _quickBoostSection(),
         // _creditScoreSection(),
         SizedBox(height: 80)
@@ -195,16 +199,23 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
             // Text('No bills due. Try again these!', style: TextStyle(fontSize: 12, letterSpacing: 0.4))
           ])),
       SizedBox(height: Device.margin(context)),
-      GridView.count(padding: EdgeInsets.symmetric(horizontal: 8),physics: NeverScrollableScrollPhysics(), shrinkWrap: true, crossAxisCount: 4, mainAxisSpacing: 16, crossAxisSpacing: 16, children: [
-        _buildPerson(name: 'Hank'),
-        _buildPerson(name: 'Harleen'),
-        _buildPerson(name: 'Alina'),
-        _buildPerson(name: 'Joe'),
-        _buildPerson(name: 'Hank'),
-        _buildPerson(name: 'Kevin'),
-        _buildPerson(name: 'Rudresh'),
-        _buildMoreButton()
-      ])
+      GridView.count(
+          padding: EdgeInsets.symmetric(horizontal: 8),
+          physics: NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
+          crossAxisCount: 4,
+          mainAxisSpacing: 16,
+          crossAxisSpacing: 16,
+          children: [
+            _buildPerson(name: 'Hank'),
+            _buildPerson(name: 'Harleen'),
+            _buildPerson(name: 'Alina'),
+            _buildPerson(name: 'Joe'),
+            _buildPerson(name: 'Hank'),
+            _buildPerson(name: 'Kevin'),
+            _buildPerson(name: 'Rudresh'),
+            _buildMoreButton()
+          ])
     ]);
   }
 
