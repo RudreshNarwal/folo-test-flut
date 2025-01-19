@@ -7,6 +7,7 @@ import 'package:folomoney/config/keys.dart';
 import 'package:folomoney/layout/device.dart';
 import 'package:folomoney/reactive/blocs/auth/auth_bloc.dart';
 import 'package:folomoney/utilities/helper.dart';
+import 'package:folomoney/widgets/loader.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 
@@ -69,13 +70,13 @@ class _SignInState extends State<SignIn> {
                           Get.toNamed(AppRouter.verifyPageRoute);
                         }
                       },
-                      builder: (context, state) => FoloButton(
+                      builder: (context, state) => FilledButton(
                           onPressed: () {
                             if (_formKey.currentState!.saveAndValidate() && state is! SendingOtpState) {
                               BlocProvider.of<AuthBloc>(context).add(SendOtpEvent(mobile: _formKey.currentState!.value[Keys.mobile]));
                             }
                           },
-                          child: state is SendingOtpState ? CircularProgressIndicator(color: Colors.white) : Text('Continue'))))
+                          child: state is SendingOtpState ? FoloLoader() : Text('Continue'))))
             ])));
   }
 }

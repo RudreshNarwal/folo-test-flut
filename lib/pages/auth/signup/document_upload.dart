@@ -51,7 +51,7 @@ class _DocumentUploadState extends State<DocumentUpload> {
             bottomNavigationBar: Container(
                 padding: EdgeInsets.all(Device.margin(context)),
                 width: double.infinity,
-                child: FoloButton(
+                child: FilledButton(
                     onPressed:
                         _userDocs.isNotEmpty && _userDocs.length == 2 && _userDocs.values.elementAt(0).isNotEmpty && _userDocs.values.elementAt(1).isNotEmpty
                             ? () {

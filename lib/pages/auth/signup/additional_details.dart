@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:folomoney/widgets/heading_subHeading.dart';
+import 'package:folomoney/widgets/loader.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 
 import '../../../config/color_schemes.g.dart';
@@ -42,7 +43,7 @@ class _AdditionalDetailsState extends State<AdditionalDetails> {
                 builder: (context, state) => Container(
                     padding: EdgeInsets.all(Device.margin(context)),
                     width: double.infinity,
-                    child: FoloButton(
+                    child: FilledButton(
                         onPressed: () {
                           if (state is! UpdatingUserState && _additionalDetailsFormKey.currentState!.saveAndValidate()) {
                             final data = {
@@ -51,7 +52,7 @@ class _AdditionalDetailsState extends State<AdditionalDetails> {
                             BlocProvider.of<UserBloc>(context).add(UpdateUserEvent(data: data));
                           }
                         },
-                        child: state is UpdatingUserState ? CircularProgressIndicator(color: Colors.white) : const Text('Next'))))));
+                        child: state is UpdatingUserState ? FoloLoader() : const Text('Next'))))));
   }
 
   Widget _body() => SingleChildScrollView(

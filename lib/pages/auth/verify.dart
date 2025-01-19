@@ -8,6 +8,7 @@ import 'package:folomoney/layout/device.dart';
 import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
 import 'package:folomoney/utilities/get_folo.dart';
 import 'package:folomoney/utilities/preferences.dart';
+import 'package:folomoney/widgets/loader.dart';
 import 'package:get/get.dart';
 
 import '../../config/keys.dart';
@@ -120,13 +121,13 @@ class _VerifyPageState extends State<VerifyPage> {
               bottomNavigationBar: Container(
                   padding: EdgeInsets.all(Device.margin(context)),
                   width: double.infinity,
-                  child: FoloButton(
+                  child: FilledButton(
                       onPressed: () {
                         if ((state is! VerifyingOtpState || userState is! RetrievingUserState ) && _formKey.currentState!.saveAndValidate()) {
                           BlocProvider.of<AuthBloc>(context).add(VerifyOtpEvent(otp: _formKey.currentState!.value[Keys.otp]));
                         }
                       },
-                      child: state is VerifyingOtpState || userState is RetrievingUserState ? CircularProgressIndicator(color: Colors.white) : Text('Verify'))))),
+                      child: state is VerifyingOtpState || userState is RetrievingUserState ? FoloLoader() : Text('Verify'))))),
     ));
   }
 }

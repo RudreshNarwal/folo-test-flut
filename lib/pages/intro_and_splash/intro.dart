@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:folomoney/app_router.dart';
 import 'package:folomoney/config/colors.dart';
@@ -10,8 +11,7 @@ import '../../config/keys.dart';
 import '../../layout/device.dart';
 
 class IntroPageArguments {
-  IntroPageArguments(
-      {required this.image, required this.title, required this.description});
+  IntroPageArguments({required this.image, required this.title, required this.description});
 
   final String image;
   final String title;
@@ -38,18 +38,14 @@ class _IntroPageState extends State<IntroPage> {
   final _introPages = [
     IntroPageArguments(
         image: Images.intro1,
-        title: 'Digital Banking\nPersonalized Services',
-        description: 'Send and Receive money from anywhere, anytime'),
+        title: 'FoloMoney\nYour Money, Your Way',
+        description: 'Send money for free, access credit instantly, and manage your bills with ease.'),
     IntroPageArguments(
-        image: Images.intro2,
-        title: 'Genuine score\nImprovement tips',
-        description:
-            'We offer more than just Credit Scores.\nKnow your worth and Conquer your financial goals'),
+        image: Images.intro2, title: 'Say Goodbye\nto Transfer Fees!', description: 'Send and receive money instantly with zero transaction charges'),
     IntroPageArguments(
         image: Images.intro3,
-        title: 'Always\nStay Protected',
-        description:
-            '100% Safe & Secure\nThe easiest way to save more and borrow for less everyday all in one app')
+        title: 'Quick Boost for\nYour Needs',
+        description: 'Access a flexible credit line or get your salary early, right from your phone')
   ];
 
   @override
@@ -57,88 +53,60 @@ class _IntroPageState extends State<IntroPage> {
     return SafeArea(
         child: Scaffold(
             body: Container(
-              decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                      begin: Alignment.centerLeft,
-                      end: Alignment.centerRight,
-                      colors: kFoloBlueGradient)),
-              child: PageView(
-                  controller: _pageController,
-                  onPageChanged: (int index) {
-                    setState(() {
-                      _currentPage = index;
-                    });
-                  },
-                  children: [
-                    _page(introData: _introPages[0], showDtb: true),
-                    _page(introData: _introPages[1]),
-                    _page(introData: _introPages[2])
-                  ]),
-            ),
-            bottomNavigationBar: Padding(
-                padding: EdgeInsets.fromLTRB(24, 16, 24, 24),
-                child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildIndicator,
-                      FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: kSecondaryLight,
-                            foregroundColor: Colors.white,
-                            disabledBackgroundColor: Colors.grey,
-                            disabledForegroundColor: Colors.black,
-                            // other arguments
-                          ),
-                          onPressed: () async {
-                            if (_currentPage == 2) {
-                              await Preferences.setBool(
-                                  Keys.introCompleted, true);
-                              Get.toNamed(AppRouter.signInPageRoute);
-                            } else {
-                              _pageController.nextPage(
-                                  duration: Duration(milliseconds: 400),
-                                  curve: Curves.easeOutCubic);
-                            }
-                          },
-                          child: Text(_currentPage == 2 ? 'Sign In' : 'Next'))
-                    ]))));
+      decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: kFoloBlueGradient)),
+      child: PageView(
+          controller: _pageController,
+          onPageChanged: (int index) {
+            setState(() {
+              _currentPage = index;
+            });
+          },
+          children: [_page(introData: _introPages[0], showDtb: true), _page(introData: _introPages[1]), _page(introData: _introPages[2])]),
+    )));
   }
 
-  Widget _page({required IntroPageArguments introData, bool showDtb = false}) =>
-      Column(children: [
+  Widget _page({required IntroPageArguments introData, bool showDtb = true}) => Column(children: [
+        Column(children: [
+          Padding(
+              padding: EdgeInsets.all(Device.margin(context)),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                if (showDtb) Image.asset(Images.dtb, height: 55, width: 110) else SizedBox(),
+                if (_currentPage == 2)
+                  SizedBox()
+                else
+                  TextButton(
+                      onPressed: () {
+                        _skip();
+                      },
+                      child: Text('Skip', style: TextStyle(color: Colors.white)))
+              ])),
+          Padding(padding: EdgeInsets.all(Device.margin(context)), child: Image.asset(introData.image, height: 264)),
+        ]),
+        Spacer(),
         Container(
+            margin: EdgeInsets.all(Device.margin(context)),
             padding: EdgeInsets.all(Device.margin(context)),
-            width: double.infinity,
-            color: Color(0xffF8FAFC),
-            child: Column(children: [
-              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                Image.asset(showDtb ? Images.dtb : Images.tu,
-                    height: 55, width: 110)
-              ]),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              SizedBox(
+                  width: double.infinity,
+                  child: Text(introData.title,
+                      style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 24, color: kSecondaryLight), textAlign: TextAlign.center)),
               SizedBox(height: Device.margin(context)),
-              Padding(
-                  padding: EdgeInsets.all(Device.margin(context)),
-                  child: Image.asset(introData.image, height: 264)),
-              SizedBox(height: Device.margin(context) * 2),
+              Text(introData.description, style: TextStyle(fontWeight: FontWeight.normal, fontSize: 14, color: kSecondaryLight), textAlign: TextAlign.center),
+              Padding(padding: EdgeInsets.symmetric(vertical: Device.margin(context) * 2), child: _buildIndicator),
+              FilledButton(
+                  onPressed: () async {
+                    if (_currentPage == 2) {
+                      _skip();
+                    } else {
+                      _pageController.nextPage(duration: Duration(milliseconds: 400), curve: Curves.easeOutCubic);
+                    }
+                  },
+                  child: Text(_currentPage == 2 ? 'Sign In' : 'Next')),
+              SizedBox(height: Device.margin(context))
             ])),
-        Padding(
-          padding: EdgeInsets.fromLTRB(24, 40, 48, 48),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(introData.title,
-                style: TextStyle(
-                    height: 1.45,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 22,
-                    color: Color(0xff0F172A))),
-            Text(introData.description,
-                style: TextStyle(
-                    height: 1.83,
-                    fontWeight: FontWeight.normal,
-                    fontSize: 12,
-                    color: Color(0xff94A3B8)))
-          ]),
-        )
+        SizedBox(height: Device.grid(context)*0.8)
       ]);
 
   Widget get _buildIndicator => SizedBox(
@@ -147,16 +115,21 @@ class _IntroPageState extends State<IntroPage> {
           currentItem: _currentPage,
           count: _introPages.length,
           unselectedColor: Color(0xffF6F4F6),
-          selectedColor: kSecondaryLight,
-          size: const Size(28, 8),
-          unselectedSize: const Size(12, 6),
+          selectedColor: kPrimaryLight,
+          size: const Size(6, 18),
+          unselectedSize: const Size(4, 14),
           duration: const Duration(milliseconds: 200),
           margin: const EdgeInsets.symmetric(horizontal: 4),
           padding: EdgeInsets.zero,
-          alignment: Alignment.centerLeft,
+          alignment: Alignment.center,
           fadeEdges: false,
           boxShape: BoxShape.rectangle,
           borderRadius: BorderRadius.circular(4),
         ),
       );
+
+  Future<void> _skip() async {
+    await Preferences.setBool(Keys.introCompleted, true);
+    Get.toNamed(AppRouter.signInPageRoute);
+  }
 }

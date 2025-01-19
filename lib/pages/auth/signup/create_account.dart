@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:folomoney/widgets/heading_subHeading.dart';
+import 'package:folomoney/widgets/loader.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:intl/intl.dart';
 
@@ -57,7 +58,7 @@ class _CreateAccountState extends State<CreateAccount> {
                 builder: (context, state) => Container(
                     padding: EdgeInsets.all(Device.margin(context)),
                     width: double.infinity,
-                    child: FoloButton(
+                    child: FilledButton(
                         onPressed: () {
                           if ((state is! UpdatingUserState || state is! RegisteringUserState) && _createAccountFormKey.currentState!.saveAndValidate()) {
                             final data = {
@@ -71,7 +72,7 @@ class _CreateAccountState extends State<CreateAccount> {
                           }
                         },
                         child: state is UpdatingUserState || state is RegisteringUserState
-                            ? CircularProgressIndicator(color: Colors.white)
+                            ? FoloLoader()
                             : const Text('Next'))))));
   }
 

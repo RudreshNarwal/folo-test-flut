@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:folomoney/widgets/bottom_sheet.dart';
 import 'package:folomoney/widgets/heading_subHeading.dart';
+import 'package:folomoney/widgets/loader.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 import '../../../app_router.dart';
@@ -52,7 +53,7 @@ class _UserAddressState extends State<UserAddress> {
                 builder: (context, state) => Container(
                     padding: EdgeInsets.all(Device.margin(context)),
                     width: double.infinity,
-                    child: FoloButton(
+                    child: FilledButton(
                         onPressed: () {
                           if ((state is! UpdatingUserState || state is! RegisteringUserWithDtbState) && _addressDetailsFormKey.currentState!.saveAndValidate()) {
                             final data = {
@@ -62,7 +63,7 @@ class _UserAddressState extends State<UserAddress> {
                           }
                         },
                         child: state is UpdatingUserState || state is RegisteringUserState
-                            ? CircularProgressIndicator(color: Colors.white)
+                            ? FoloLoader()
                             : const Text('Next'))))));
   }
 

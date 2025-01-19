@@ -22,7 +22,7 @@ ThemeData _buildLightTheme() {
           isDense: true),
       elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-        minimumSize: const Size(130, 46.0),
+        minimumSize: const Size(128, 44.0),
       ).copyWith(backgroundColor: MaterialStateProperty.resolveWith<Color?>((states) {
         if (states.contains(MaterialState.disabled)) {
           return Color(0xFF444444);
@@ -30,7 +30,7 @@ ThemeData _buildLightTheme() {
       }))),
       filledButtonTheme: FilledButtonThemeData(
           style: FilledButton.styleFrom(
-                  backgroundColor: kPrimaryLight, foregroundColor: Colors.white, minimumSize: const Size(110, 46.0))
+                  backgroundColor: kPrimaryLight, foregroundColor: Colors.white, minimumSize: const Size(110, 44.0))
               .copyWith(backgroundColor: MaterialStateProperty.resolveWith<Color?>((states) {
         if (states.contains(MaterialState.disabled)) {
           return Color(0xFF444444);
