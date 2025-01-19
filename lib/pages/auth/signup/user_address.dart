@@ -47,7 +47,7 @@ class _UserAddressState extends State<UserAddress> {
                     _completedSheet();
                   }
                   if (state is RegisteringUserWithDtbErrorState) {
-                    _completedSheet();
+                    _errorSheet(msg: state.message);
                   }
                 },
                 builder: (context, state) => Container(
@@ -69,85 +69,80 @@ class _UserAddressState extends State<UserAddress> {
 
   Widget _body() => SingleChildScrollView(
       padding: EdgeInsets.all(Device.margin(context)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(height: Device.margin(context)),
-        HeadingSubHeading(heading: 'More About You', subHeading: 'Help us get to know you better'),
-        SizedBox(height: 38),
-        FormBuilder(
-            key: _addressDetailsFormKey,
-            initialValue: {
-              Keys.addressType: GetFolo.user().address?.addressType, // Accessing nested AddressResponse
-              Keys.line1: GetFolo.user().address?.line1,
-              Keys.line2: GetFolo.user().address?.line2,
-              Keys.country: GetFolo.user().address?.country,
-              Keys.city: GetFolo.user().address?.city,
-              Keys.state: GetFolo.user().address?.state,
-              Keys.code: GetFolo.user().address?.code,
-            },
-            child: Column(children: [
-              Card(
-                  margin: EdgeInsets.zero,
-                  child: Padding(
-                      padding: EdgeInsets.all(Device.margin(context)),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Address Type', style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: lightColorScheme.onSurface)),
-                        SizedBox(height: Device.margin(context) * 0.5),
-                        FormBuilderChoiceChip(
-                            name: Keys.addressType,
-                            spacing: Device.chipSpacing(context),
-                            validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
-                            runSpacing: Device.chipRunSpacing(context),
-                            decoration: const InputDecoration(
-                                border: OutlineInputBorder(borderSide: BorderSide.none),
-                                enabledBorder: OutlineInputBorder(borderSide: BorderSide.none),
-                                focusedBorder: OutlineInputBorder(borderSide: BorderSide.none),
-                                errorBorder: OutlineInputBorder(borderSide: BorderSide.none),
-                                contentPadding: EdgeInsets.fromLTRB(0, 8, 8, 8)),
-                            options: const [
-                              FormBuilderChipOption(value: 'PRIMARY', child: Text('Primary')),
-                              FormBuilderChipOption(value: 'PHYSICAL', child: Text('Physical')),
-                              FormBuilderChipOption(value: 'POSTAL', child: Text('Postal')),
-                              FormBuilderChipOption(value: 'HEADQUARTERS', child: Text('Headquarters')),
-                              FormBuilderChipOption(value: 'OPERATING', child: Text('Operating')),
-                              FormBuilderChipOption(value: 'BRANCH', child: Text('Branch')),
-                              FormBuilderChipOption(value: 'REGISTERED', child: Text('Registered')),
-                            ])
-                      ]))),
-              SizedBox(height: 16),
-              FormBuilderTextField(
-                  name: Keys.line1,
-                  decoration: InputDecoration(labelText: 'Address Line 1'),
-                  keyboardType: TextInputType.name,
-                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
-              SizedBox(height: 16),
-              FormBuilderTextField(name: Keys.line2, decoration: InputDecoration(labelText: 'Address Line 2'), keyboardType: TextInputType.name),
-              SizedBox(height: 16),
-              CountryField(
-                  fbKey: _addressDetailsFormKey,
-                  name: Keys.country,
-                  labelText: 'Country',
-                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
-              SizedBox(height: 16),
-              FormBuilderTextField(
-                  name: Keys.state,
-                  decoration: InputDecoration(labelText: 'State'),
-                  keyboardType: TextInputType.name,
-                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
-              SizedBox(height: 16),
-              FormBuilderTextField(
-                  name: Keys.city,
-                  decoration: InputDecoration(labelText: 'City'),
-                  keyboardType: TextInputType.name,
-                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
-              SizedBox(height: 16),
-              FormBuilderTextField(
-                  name: Keys.code,
-                  decoration: InputDecoration(labelText: 'Code'),
-                  keyboardType: TextInputType.numberWithOptions(),
-                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
-              SizedBox(height: 16),
-            ]))
-      ]));
+      child: FormBuilder(
+          key: _addressDetailsFormKey,
+          initialValue: {
+            Keys.addressType: GetFolo.user().address?.addressType,
+            Keys.line1: GetFolo.user().address?.line1,
+            Keys.line2: GetFolo.user().address?.line2,
+            Keys.country: GetFolo.user().address?.country,
+            Keys.city: GetFolo.user().address?.city,
+            Keys.state: GetFolo.user().address?.state,
+            Keys.code: GetFolo.user().address?.code,
+          },
+          child: Column(children: [
+            Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                    padding: EdgeInsets.all(Device.margin(context)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Address Type', style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: lightColorScheme.onSurface)),
+                      SizedBox(height: Device.margin(context) * 0.5),
+                      FormBuilderChoiceChip(
+                          name: Keys.addressType,
+                          spacing: Device.chipSpacing(context),
+                          validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
+                          runSpacing: Device.chipRunSpacing(context),
+                          decoration: const InputDecoration(
+                              border: OutlineInputBorder(borderSide: BorderSide.none),
+                              enabledBorder: OutlineInputBorder(borderSide: BorderSide.none),
+                              focusedBorder: OutlineInputBorder(borderSide: BorderSide.none),
+                              errorBorder: OutlineInputBorder(borderSide: BorderSide.none),
+                              contentPadding: EdgeInsets.fromLTRB(0, 8, 8, 8)),
+                          options: const [
+                            FormBuilderChipOption(value: 'PRIMARY', child: Text('Primary')),
+                            FormBuilderChipOption(value: 'PHYSICAL', child: Text('Physical')),
+                            FormBuilderChipOption(value: 'POSTAL', child: Text('Postal')),
+                            FormBuilderChipOption(value: 'HEADQUARTERS', child: Text('Headquarters')),
+                            FormBuilderChipOption(value: 'OPERATING', child: Text('Operating')),
+                            FormBuilderChipOption(value: 'BRANCH', child: Text('Branch')),
+                            FormBuilderChipOption(value: 'REGISTERED', child: Text('Registered')),
+                          ])
+                    ]))),
+            SizedBox(height: 16),
+            FormBuilderTextField(
+                name: Keys.line1,
+                decoration: InputDecoration(labelText: 'Address Line 1'),
+                keyboardType: TextInputType.name,
+                validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+            SizedBox(height: 16),
+            FormBuilderTextField(name: Keys.line2, decoration: InputDecoration(labelText: 'Address Line 2'), keyboardType: TextInputType.name),
+            SizedBox(height: 16),
+            CountryField(
+                fbKey: _addressDetailsFormKey,
+                name: Keys.country,
+                labelText: 'Country',
+                validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+            SizedBox(height: 16),
+            FormBuilderTextField(
+                name: Keys.state,
+                decoration: InputDecoration(labelText: 'State'),
+                keyboardType: TextInputType.name,
+                validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+            SizedBox(height: 16),
+            FormBuilderTextField(
+                name: Keys.city,
+                decoration: InputDecoration(labelText: 'City'),
+                keyboardType: TextInputType.name,
+                validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+            SizedBox(height: 16),
+            FormBuilderTextField(
+                name: Keys.code,
+                decoration: InputDecoration(labelText: 'Code'),
+                keyboardType: TextInputType.numberWithOptions(),
+                validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+            SizedBox(height: 16),
+          ])));
 
   Future<void> _completedSheet() => foloBottomSheet(context,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -169,5 +164,26 @@ class _UserAddressState extends State<UserAddress> {
                   Get.offAllNamed(AppRouter.homePageRoute);
                 },
                 child: const Text('Explore App')))
+      ]));
+
+  Future<void> _errorSheet({required String msg}) => foloBottomSheet(context,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.error, size: 200, color: lightColorScheme.error),
+        SizedBox(height: Device.margin(context)),
+        Text('Error', style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xff0F172A))),
+        Padding(
+            padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+            child: Text(
+                "$msg",
+                style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 13, color: Color(0xff94A3B8)),
+                textAlign: TextAlign.center)),
+        Container(
+            padding: EdgeInsets.all(Device.margin(context)),
+            width: double.infinity,
+            child: FoloButton(
+                onPressed: () {
+                  Get.back();
+                },
+                child: const Text('Retry')))
       ]));
 }

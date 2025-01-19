@@ -78,66 +78,61 @@ class _CreateAccountState extends State<CreateAccount> {
 
   Widget _body() => SingleChildScrollView(
       padding: EdgeInsets.all(Device.margin(context)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(height: Device.margin(context)),
-        HeadingSubHeading(heading: 'Create account', subHeading: 'Moving toward to boost wallet'),
-        SizedBox(height: 38),
-        FormBuilder(
-            key: _createAccountFormKey,
-            initialValue: {
-              if (_user != null) ...{
-                Keys.firstName: GetFolo.user().firstName,
-                Keys.middleName: GetFolo.user().middleName,
-                Keys.lastName: GetFolo.user().lastName,
-                Keys.dob: GetFolo.user().dob,
-                Keys.nationId: GetFolo.user().nationId,
-                Keys.email: GetFolo.user().email,
-              }
-            },
-            child: Column(children: [
-              FormBuilderTextField(
-                  name: Keys.firstName,
-                  decoration: InputDecoration(labelText: 'First Name'),
-                  keyboardType: TextInputType.name,
-                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
-              SizedBox(height: 16),
-              // FormBuilderTextField(name: Keys.middleName, decoration: InputDecoration(labelText: 'Middle Name'), keyboardType: TextInputType.name),
-              // SizedBox(height: 16),
-              FormBuilderTextField(
-                  name: Keys.lastName,
-                  decoration: InputDecoration(labelText: 'Last Name'),
-                  keyboardType: TextInputType.name,
-                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
-              SizedBox(height: 16),
-              FormBuilderDateTimePicker(
-                  name: Keys.dob,
-                  inputType: InputType.date,
-                  format: DateFormat('yyyy-MM-dd'),
-                  decoration:
-                      InputDecoration(labelText: 'Date of Birth', hintText: 'yyyy-MM-dd', suffixIcon: const Icon(Icons.calendar_month, color: Colors.grey)),
-                  valueTransformer: (value) {
-                    if (value is DateTime) {
-                      return DateFormat('yyyy-MM-dd').format(value);
-                    }
-                    return value;
-                  }),
-              // FormBuilderDateTimePicker(
-              //     name: Keys.dob,
-              //     inputType: InputType.date,
-              //     format: DateFormat('yyyy-MM-dd'),
-              //     decoration:
-              //         InputDecoration(labelText: 'Date of Birth', hintText: 'yyyy-MM-dd', suffixIcon: const Icon(Icons.calendar_month, color: Colors.grey))),
-              SizedBox(height: 16),
-              FormBuilderTextField(
-                  name: Keys.nationId,
-                  decoration: InputDecoration(labelText: 'National ID'),
-                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
-              SizedBox(height: 16),
-              FormBuilderTextField(
-                  name: Keys.email,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(labelText: 'Email ID'),
-                  validator: FormBuilderValidators.compose([FormBuilderValidators.required(), FormBuilderValidators.email()]))
-            ]))
-      ]));
+      child: FormBuilder(
+          key: _createAccountFormKey,
+          initialValue: {
+            if (_user != null) ...{
+              Keys.firstName: GetFolo.user().firstName,
+              Keys.middleName: GetFolo.user().middleName,
+              Keys.lastName: GetFolo.user().lastName,
+              Keys.dob: GetFolo.user().dob,
+              Keys.nationId: GetFolo.user().nationId,
+              Keys.email: GetFolo.user().email,
+            }
+          },
+          child: Column(children: [
+            FormBuilderTextField(
+                name: Keys.firstName,
+                decoration: InputDecoration(labelText: 'First Name'),
+                keyboardType: TextInputType.name,
+                validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+            SizedBox(height: 16),
+            // FormBuilderTextField(name: Keys.middleName, decoration: InputDecoration(labelText: 'Middle Name'), keyboardType: TextInputType.name),
+            // SizedBox(height: 16),
+            FormBuilderTextField(
+                name: Keys.lastName,
+                decoration: InputDecoration(labelText: 'Last Name'),
+                keyboardType: TextInputType.name,
+                validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+            SizedBox(height: 16),
+            FormBuilderDateTimePicker(
+                name: Keys.dob,
+                inputType: InputType.date,
+                format: DateFormat('yyyy-MM-dd'),
+                decoration:
+                    InputDecoration(labelText: 'Date of Birth', hintText: 'yyyy-MM-dd', suffixIcon: const Icon(Icons.calendar_month, color: Colors.grey)),
+                valueTransformer: (value) {
+                  if (value is DateTime) {
+                    return DateFormat('yyyy-MM-dd').format(value);
+                  }
+                  return value;
+                }),
+            // FormBuilderDateTimePicker(
+            //     name: Keys.dob,
+            //     inputType: InputType.date,
+            //     format: DateFormat('yyyy-MM-dd'),
+            //     decoration:
+            //         InputDecoration(labelText: 'Date of Birth', hintText: 'yyyy-MM-dd', suffixIcon: const Icon(Icons.calendar_month, color: Colors.grey))),
+            SizedBox(height: 16),
+            FormBuilderTextField(
+                name: Keys.nationId,
+                decoration: InputDecoration(labelText: 'National ID'),
+                validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+            SizedBox(height: 16),
+            FormBuilderTextField(
+                name: Keys.email,
+                keyboardType: TextInputType.emailAddress,
+                decoration: InputDecoration(labelText: 'Email ID'),
+                validator: FormBuilderValidators.compose([FormBuilderValidators.required(), FormBuilderValidators.email()]))
+          ])));
 }

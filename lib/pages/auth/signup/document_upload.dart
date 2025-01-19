@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/widgets/heading_subHeading.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
@@ -48,17 +49,17 @@ class _DocumentUploadState extends State<DocumentUpload> {
         child: Scaffold(
             resizeToAvoidBottomInset: false,
             body: _body(),
-            bottomNavigationBar: Container(
-                padding: EdgeInsets.all(Device.margin(context)),
-                width: double.infinity,
-                child: FilledButton(
-                    onPressed:
-                        _userDocs.isNotEmpty && _userDocs.length == 2 && _userDocs.values.elementAt(0).isNotEmpty && _userDocs.values.elementAt(1).isNotEmpty
-                            ? () {
-                                widget.pageController?.nextPage(duration: const Duration(milliseconds: 200), curve: Curves.easeIn);
-                              }
-                            : null,
-                    child: const Text('Next')))));
+            bottomNavigationBar:
+                _userDocs.isNotEmpty && _userDocs.length == 2 && _userDocs.values.elementAt(0).isNotEmpty && _userDocs.values.elementAt(1).isNotEmpty
+                    ? Container(
+                        padding: EdgeInsets.all(Device.margin(context)),
+                        width: double.infinity,
+                        child: FilledButton(
+                            onPressed: () {
+                              widget.pageController?.nextPage(duration: const Duration(milliseconds: 200), curve: Curves.easeIn);
+                            },
+                            child: const Text('Next')))
+                    : null));
   }
 
   Widget _body() => BlocConsumer<UserBloc, UserState>(
@@ -75,9 +76,6 @@ class _DocumentUploadState extends State<DocumentUpload> {
       builder: (context, state) => Padding(
           padding: EdgeInsets.all(Device.margin(context)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(height: Device.margin(context)),
-            HeadingSubHeading(heading: 'Verification', subHeading: 'Securely Upload Your Documents'),
-            SizedBox(height: 38),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [_buildUploadBox(state: state, label: Keys.nationId), _buildUploadBox(state: state, label: Keys.facialPhoto)],
@@ -102,7 +100,7 @@ class _DocumentUploadState extends State<DocumentUpload> {
                 width: 150,
                 height: 150,
                 decoration: BoxDecoration(
-                  border: Border.all(color: Colors.teal),
+                  border: Border.all(color: kPrimaryLight),
                   color: Colors.grey[200],
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -111,7 +109,7 @@ class _DocumentUploadState extends State<DocumentUpload> {
                         if (loadingProgress == null) return child;
                         return Center(
                             child: CircularProgressIndicator(
-                                color: Colors.teal,
+                                color: kPrimaryLight,
                                 value: loadingProgress.expectedTotalBytes != null
                                     ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
                                     : null));
@@ -121,7 +119,7 @@ class _DocumentUploadState extends State<DocumentUpload> {
                     : (state is UploadingUserDocumentState && (state.type == label))
                         ? Center(child: CircularProgressIndicator())
                         : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                            const Icon(Icons.add_circle, size: 40, color: Colors.teal),
+                            const Icon(Icons.add_circle, size: 40, color: kPrimaryLight),
                             const SizedBox(height: 10),
                             Text(label == Keys.nationId ? "National Id" : "Facial Photo", textAlign: TextAlign.center, style: const TextStyle(fontSize: 16))
                           ])),

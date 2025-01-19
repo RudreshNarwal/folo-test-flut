@@ -57,81 +57,76 @@ class _AdditionalDetailsState extends State<AdditionalDetails> {
 
   Widget _body() => SingleChildScrollView(
       padding: EdgeInsets.all(Device.margin(context)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(height: Device.margin(context)),
-        HeadingSubHeading(heading: 'More About You', subHeading: 'Help us get to know you better'),
-        SizedBox(height: 38),
-        FormBuilder(
-            key: _additionalDetailsFormKey,
-            initialValue: {
-                Keys.gender: GetFolo.user().gender,
-                Keys.maritalStatus: GetFolo.user().maritalStatus,
-                Keys.country: GetFolo.user().country,
-                Keys.city: GetFolo.user().city,
-            },
-            child: Column(children: [
-              Card(
-                  margin: EdgeInsets.zero,
-                  child: Padding(
-                      padding: EdgeInsets.all(Device.margin(context)),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Gender', style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: lightColorScheme.onSurface)),
-                        SizedBox(height: Device.margin(context) * 0.5),
-                        FormBuilderChoiceChip(
-                            name: Keys.gender,
-                            spacing: Device.chipSpacing(context),
-                            validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
-                            runSpacing: Device.chipRunSpacing(context),
-                            decoration: const InputDecoration(
-                                border: OutlineInputBorder(borderSide: BorderSide.none),
-                                enabledBorder: OutlineInputBorder(borderSide: BorderSide.none),
-                                focusedBorder: OutlineInputBorder(borderSide: BorderSide.none),
-                                errorBorder: OutlineInputBorder(borderSide: BorderSide.none),
-                                contentPadding: EdgeInsets.fromLTRB(0, 8, 8, 8)),
-                            options: const [
-                              FormBuilderChipOption(value: 'Male'),
-                              FormBuilderChipOption(value: 'Female'),
-                            ])
-                      ]))),
-              SizedBox(height: 16),
-              Card(
-                  margin: EdgeInsets.zero,
-                  child: Padding(
-                      padding: EdgeInsets.all(Device.margin(context)),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('Marital Status', style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: lightColorScheme.onSurface)),
-                        SizedBox(height: Device.margin(context) * 0.5),
-                        FormBuilderChoiceChip(
-                            name: Keys.maritalStatus,
-                            spacing: Device.chipSpacing(context),
-                            validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
-                            runSpacing: Device.chipRunSpacing(context),
-                            decoration: const InputDecoration(
-                                border: OutlineInputBorder(borderSide: BorderSide.none),
-                                enabledBorder: OutlineInputBorder(borderSide: BorderSide.none),
-                                focusedBorder: OutlineInputBorder(borderSide: BorderSide.none),
-                                errorBorder: OutlineInputBorder(borderSide: BorderSide.none),
-                                contentPadding: EdgeInsets.fromLTRB(0, 8, 8, 8)),
-                            options: const [
-                              FormBuilderChipOption(value: 'Single'),
-                              FormBuilderChipOption(value: 'Married'),
-                              FormBuilderChipOption(value: 'Divorced'),
-                              FormBuilderChipOption(value: 'Widowed'),
-                            ])
-                      ]))),
-              SizedBox(height: 16),
-              CountryField(
-                  fbKey: _additionalDetailsFormKey,
-                  name: Keys.country,
-                  labelText: 'Birth Country',
-                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
-              SizedBox(height: 16),
-              FormBuilderTextField(
-                  name: Keys.city,
-                  decoration: InputDecoration(labelText: 'Birth City'),
-                  keyboardType: TextInputType.name,
-                  validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
-              SizedBox(height: 16),
-            ]))
-      ]));
+      child: FormBuilder(
+          key: _additionalDetailsFormKey,
+          initialValue: {
+              Keys.gender: GetFolo.user().gender,
+              Keys.maritalStatus: GetFolo.user().maritalStatus,
+              Keys.country: GetFolo.user().country,
+              Keys.city: GetFolo.user().city,
+          },
+          child: Column(children: [
+            Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                    padding: EdgeInsets.all(Device.margin(context)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Gender', style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: lightColorScheme.onSurface)),
+                      SizedBox(height: Device.margin(context) * 0.5),
+                      FormBuilderChoiceChip(
+                          name: Keys.gender,
+                          spacing: Device.chipSpacing(context),
+                          validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
+                          runSpacing: Device.chipRunSpacing(context),
+                          decoration: const InputDecoration(
+                              border: OutlineInputBorder(borderSide: BorderSide.none),
+                              enabledBorder: OutlineInputBorder(borderSide: BorderSide.none),
+                              focusedBorder: OutlineInputBorder(borderSide: BorderSide.none),
+                              errorBorder: OutlineInputBorder(borderSide: BorderSide.none),
+                              contentPadding: EdgeInsets.fromLTRB(0, 8, 8, 8)),
+                          options: const [
+                            FormBuilderChipOption(value: 'Male'),
+                            FormBuilderChipOption(value: 'Female'),
+                          ])
+                    ]))),
+            SizedBox(height: 16),
+            Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                    padding: EdgeInsets.all(Device.margin(context)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Marital Status', style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: lightColorScheme.onSurface)),
+                      SizedBox(height: Device.margin(context) * 0.5),
+                      FormBuilderChoiceChip(
+                          name: Keys.maritalStatus,
+                          spacing: Device.chipSpacing(context),
+                          validator: FormBuilderValidators.compose([FormBuilderValidators.required()]),
+                          runSpacing: Device.chipRunSpacing(context),
+                          decoration: const InputDecoration(
+                              border: OutlineInputBorder(borderSide: BorderSide.none),
+                              enabledBorder: OutlineInputBorder(borderSide: BorderSide.none),
+                              focusedBorder: OutlineInputBorder(borderSide: BorderSide.none),
+                              errorBorder: OutlineInputBorder(borderSide: BorderSide.none),
+                              contentPadding: EdgeInsets.fromLTRB(0, 8, 8, 8)),
+                          options: const [
+                            FormBuilderChipOption(value: 'Single'),
+                            FormBuilderChipOption(value: 'Married'),
+                            FormBuilderChipOption(value: 'Divorced'),
+                            FormBuilderChipOption(value: 'Widowed'),
+                          ])
+                    ]))),
+            SizedBox(height: 16),
+            CountryField(
+                fbKey: _additionalDetailsFormKey,
+                name: Keys.country,
+                labelText: 'Birth Country',
+                validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+            SizedBox(height: 16),
+            FormBuilderTextField(
+                name: Keys.city,
+                decoration: InputDecoration(labelText: 'Birth City'),
+                keyboardType: TextInputType.name,
+                validator: FormBuilderValidators.compose([FormBuilderValidators.required()])),
+            SizedBox(height: 16),
+          ])));
 }

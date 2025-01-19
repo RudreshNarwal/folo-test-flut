@@ -29,4 +29,5 @@ class Images {
   static const quickBoost = 'assets/images/quickBoost.png';
   static const profilePicture = 'assets/images/profilePicture.png';
   static const loanAgreement = 'assets/images/loanAgreement.png';
+  static const signupbg = 'assets/images/signupbg.png';
 }

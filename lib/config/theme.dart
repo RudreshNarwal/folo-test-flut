@@ -10,7 +10,7 @@ final ThemeData kDarkTheme = _buildDarkTheme();
 
 ThemeData _buildLightTheme() {
   final base =
-      ThemeData.light().copyWith(colorScheme: lightColorScheme, textTheme: GoogleFonts.interTextTheme());
+      ThemeData.light().copyWith(colorScheme: lightColorScheme, textTheme: GoogleFonts.openSansTextTheme());
   return base.copyWith(
       scaffoldBackgroundColor: Colors.white,
       appBarTheme: base.appBarTheme.copyWith(color: Colors.transparent, elevation: 0),
@@ -55,11 +55,11 @@ ThemeData _buildLightTheme() {
         })),
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
       ),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: kSecondaryLight, refreshBackgroundColor: Color(0xffF5F2F5)),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: kPrimaryLight, refreshBackgroundColor: Color(0xffeff0f8)),
       floatingActionButtonTheme: base.floatingActionButtonTheme
           .copyWith(elevation: 2, focusElevation: 0, hoverElevation: 0, highlightElevation: 0, disabledElevation: 0, backgroundColor: Color(0xff007bff)));
 }
 
 ThemeData _buildDarkTheme() {
-  return ThemeData(colorScheme: darkColorScheme, textTheme: GoogleFonts.interTextTheme());
+  return ThemeData(colorScheme: darkColorScheme, textTheme: GoogleFonts.openSansTextTheme());
 }

@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:folomoney/layout/device.dart';
@@ -11,8 +13,8 @@ import 'package:folomoney/pages/auth/signup/user_address.dart';
 import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
 import 'package:get/get.dart';
 
-import '../../models/user.dart';
-import '../../utilities/get_folo.dart';
+import '../../config/images.dart';
+import '../../widgets/heading_subHeading.dart';
 
 class SignUp extends StatefulWidget {
   const SignUp({super.key});
@@ -23,18 +25,23 @@ class SignUp extends StatefulWidget {
 
 class _SignUpState extends State<SignUp> {
   late List<GlobalKey<FormBuilderState>> _formKey;
-  PageController? _pageController;
+  PageController _pageController = PageController(initialPage: 0);
   int _currentPageIndex = 0;
   List<Widget> _pages = [];
+  Map<String, String> _headingAndSubHeading = {
+    'Personal Information': 'Please Enter Details here for KYC',
+    'More About You': 'Help us get to know you better',
+    'Verification': 'Securely Upload your documents',
+    'Your Location': 'Where we can reach you'
+  };
 
   @override
   void initState() {
-    _pageController = PageController(initialPage: 0);
     _pages = [
       CreateAccount(pageController: _pageController),
       AdditionalDetails(pageController: _pageController),
       DocumentUpload(pageController: _pageController),
-      UserAddress(pageController: _pageController)
+      UserAddress(pageController: _pageController),
     ];
     super.initState();
   }
@@ -44,24 +51,51 @@ class _SignUpState extends State<SignUp> {
     return WillPopScope(
         onWillPop: _onWillPopScope,
         child: SafeArea(
-            child: BlocConsumer<UserBloc, UserState>(listener: (context, state) {
-          // if (state is UserUpdatedState) {
-          //   _pageController?.nextPage(duration: const Duration(milliseconds: 600), curve: Curves.easeOut);
-          //   // await Preferences.setBool(Keys.isRegistered, true);
-          //   // Get.offAllNamed(AppRouter.homePageRoute);
-          // }
-        }, builder: (context, state) {
-          return Scaffold(
-              appBar: AppBar(
-                  leading: BackButton(),
-                  bottom: PreferredSize(
-                      preferredSize: const Size(double.infinity, 2),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
-                        child: LinearProgressIndicator(value: (_currentPageIndex + .5) / (_pages.length)),
-                      ))),
-              body: _pageView(state: state));
-        })));
+            child: BlocConsumer<UserBloc, UserState>(
+                listener: (context, state) {},
+                builder: (context, state) {
+                  return Scaffold(
+                      body: Column(children: [
+                    ConstrainedBox(
+                        constraints: BoxConstraints(maxHeight: 160),
+                        child: Stack(children: [Image.asset(Images.signupbg, height: 140, width: double.infinity, fit: BoxFit.cover), _appbarView()])),
+                    Flexible(child: _pageView(state: state))
+                  ]));
+                })));
+  }
+
+  Widget _appbarView() {
+    return SafeArea(
+        child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                IconButton(
+                  icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  onPressed: () {
+                    if (_currentPageIndex == 0) {
+                      Get.back();
+                    } else {
+                      _pageController.previousPage(duration: Duration(milliseconds: 400), curve: Curves.easeInCubic);
+                    }
+                  },
+                ),
+                const SizedBox(width: 16),
+                Text('Step ${_currentPageIndex + 1}/4', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold))
+              ]),
+              PreferredSize(
+                  preferredSize: const Size(double.infinity, 2),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+                    child: LinearProgressIndicator(value: (_currentPageIndex + .5) / (_pages.length)),
+                  )),
+              SizedBox(height: Device.margin(context) * 2),
+              Padding(
+                padding: const EdgeInsets.only(left: 8.0),
+                child: HeadingSubHeading(
+                    heading: _headingAndSubHeading.keys.elementAt(_currentPageIndex), subHeading: _headingAndSubHeading.values.elementAt(_currentPageIndex)),
+              )
+            ])));
   }
 
   Widget _pageView({required UserState state}) {
