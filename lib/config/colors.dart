@@ -9,4 +9,4 @@ const kSecondaryDark = Color(0xFFEBB2FF);
 const kTertiaryDark = Color(0xFFFFBA4B);
 
 final kFoloYellowGradient = [const Color(0xFFE39B10), const Color(0xFFFEE063)];
-final kFoloBlueGradient = [const Color(0xFF007BFF), const Color(0xFF4D3DAB)];
+final kFoloBlueGradient = [const Color(0xFF0F61CE), Color(0xFF142B82)];

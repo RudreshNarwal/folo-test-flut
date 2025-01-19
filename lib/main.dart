@@ -4,7 +4,7 @@ import 'package:folomoney/reactive/blocs/auth/auth_bloc.dart';
 import 'package:folomoney/reactive/blocs/payment/payment_bloc.dart';
 import 'package:folomoney/reactive/blocs/tu/tu_bloc.dart';
 import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
-import 'package:folomoney/utilities/connection_handler.dart';
+// import 'package:folomoney/utilities/connection_handler.dart';
 import 'package:form_builder_validators/localization/l10n.dart';
 import 'package:get/get.dart';
 import 'package:keyboard_dismisser/keyboard_dismisser.dart';

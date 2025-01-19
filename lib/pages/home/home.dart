@@ -16,14 +16,24 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-
-  List<Widget> _body = [DashboardNewPage(), Loan(), DashboardPage(), ProfilePage()];
+  final List<Widget> _pages = [
+    DashboardNewPage(),
+    Loan(),
+    DashboardPage(),
+    ProfilePage(),
+  ];
+  final _pageController = PageController();
 
   @override
   Widget build(BuildContext context) {
+    final selectedIndex = context.watch<AppProvider>().selectedNavigationRailIndex;
     return SafeArea(
         child: Scaffold(
-            body: _body.elementAt(context.watch<AppProvider>().selectedNavigationRailIndex),
+            body: PageView(
+              controller: _pageController,
+              children: _pages,
+              physics: const NeverScrollableScrollPhysics(), // Disable swipe
+            ),
             floatingActionButton: FloatingActionButton(
                 onPressed: () {
                   GetFolo.snackBar(context, content: 'Your wallet creation is under review. You\'ll have full access to all features once approved');
@@ -42,10 +52,12 @@ class _HomePageState extends State<HomePage> {
                       NavigationDestination(icon: Icon(Icons.speed), label: 'Credit Score', selectedIcon: Icon(Icons.speed, color: Colors.white)),
                       NavigationDestination(icon: Icon(Icons.person), label: 'Profile', selectedIcon: Icon(Icons.person, color: Colors.white))
                     ],
-                    selectedIndex: context.watch<AppProvider>().selectedNavigationRailIndex,
-                    // indicatorColor: Colors.blueAccent,
+                    selectedIndex: selectedIndex,
                     onDestinationSelected: (index) {
+                      setState(() {
                       context.read<AppProvider>().selectedNavigationRailIndex = index;
+                        _pageController.jumpToPage(index); // Navigate using PageController
+                      });
                     }))));
   }
 }
