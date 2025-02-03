@@ -1,6 +1,3 @@
-import 'dart:convert';
-
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,7 +5,8 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:folomoney/layout/device.dart';
 import 'package:folomoney/pages/auth/signup/additional_details.dart';
 import 'package:folomoney/pages/auth/signup/create_account.dart';
-import 'package:folomoney/pages/auth/signup/document_upload.dart';
+import 'package:folomoney/pages/auth/signup/photo_upload.dart';
+import 'package:folomoney/pages/auth/signup/upload_national_id.dart';
 import 'package:folomoney/pages/auth/signup/user_address.dart';
 import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
 import 'package:get/get.dart';
@@ -29,19 +27,20 @@ class _SignUpState extends State<SignUp> {
   int _currentPageIndex = 0;
   List<Widget> _pages = [];
   Map<String, String> _headingAndSubHeading = {
-    'Personal Information': 'Please Enter Details here for KYC',
-    'More About You': 'Help us get to know you better',
-    'Verification': 'Securely Upload your documents',
-    'Your Location': 'Where we can reach you'
+    'Identity Verification': 'Upload a clear photo of National Id',
+    'Liveness Check': 'Take a selfie to verify your identity',
+    'Account Setup': 'Confirm your email address & Verify your personal details',
+    // 'Your Location': 'Where we can reach you'
   };
 
   @override
   void initState() {
     _pages = [
+      UploadNationalId(pageController: _pageController),
+      PhotoUpload(pageController: _pageController),
       CreateAccount(pageController: _pageController),
-      AdditionalDetails(pageController: _pageController),
-      DocumentUpload(pageController: _pageController),
-      UserAddress(pageController: _pageController),
+      // AdditionalDetails(pageController: _pageController),
+      // UserAddress(pageController: _pageController),
     ];
     super.initState();
   }
@@ -81,13 +80,13 @@ class _SignUpState extends State<SignUp> {
                   },
                 ),
                 const SizedBox(width: 16),
-                Text('Step ${_currentPageIndex + 1}/4', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold))
+                Text('Step ${_currentPageIndex + 1}/${_pages.length}', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold))
               ]),
               PreferredSize(
                   preferredSize: const Size(double.infinity, 2),
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
-                    child: LinearProgressIndicator(value: (_currentPageIndex + .5) / (_pages.length)),
+                    child: LinearProgressIndicator(value: (_currentPageIndex + .8) / (_pages.length)),
                   )),
               SizedBox(height: Device.margin(context) * 2),
               Padding(

@@ -15,10 +15,10 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
       firstName: json['first_name'] as String,
       middleName: json['middle_name'] as String? ?? '',
       lastName: json['last_name'] as String,
-      email: json['email'] as String,
-      dob: DateTime.parse(json['dob'] as String),
-      nationId: json['nation_id'] as String,
-      countryCode: json['country_code'] as String,
+      email: json['email'] as String? ?? '',
+      dob: json['dob'] == null ? null : DateTime.parse(json['dob'] as String),
+      nationId: json['nation_id'] as String? ?? '',
+      countryCode: json['country_code'] as String? ?? '',
       isMobileVerified: json['is_mobile_verified'] as bool,
       isEmailVerified: json['is_email_verified'] as bool,
       mobile: json['mobile'] as String,
@@ -36,6 +36,7 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
       address: json['address'] == null
           ? null
           : AddressResponse.fromJson(json['address'] as Map<String, dynamic>),
+      districtOfBirth: json['district_of_birth'] as String?,
     );
 
 Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
@@ -46,7 +47,7 @@ Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
       'middle_name': instance.middleName,
       'last_name': instance.lastName,
       'email': instance.email,
-      'dob': instance.dob.toIso8601String(),
+      'dob': instance.dob?.toIso8601String(),
       'mobile': instance.mobile,
       'is_mobile_verified': instance.isMobileVerified,
       'is_email_verified': instance.isEmailVerified,
@@ -56,6 +57,7 @@ Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
       'marital_status': instance.maritalStatus,
       'country': instance.country,
       'city': instance.city,
+      'district_of_birth': instance.districtOfBirth,
       'title': instance.title,
       'documents': instance.documents,
       'address': instance.address,

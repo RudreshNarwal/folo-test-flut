@@ -5,40 +5,43 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/config/colors.dart';
+import 'package:folomoney/config/images.dart';
 import 'package:folomoney/widgets/heading_subHeading.dart';
+import 'package:folomoney/widgets/loader.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
 
 import '../../../config/keys.dart';
 import '../../../layout/device.dart';
+import '../../../models/user.dart';
 import '../../../reactive/blocs/user/user_bloc.dart';
 import '../../../utilities/get_folo.dart';
 import '../../../utilities/helper.dart';
 import '../../../widgets/folo_button.dart';
 
-class DocumentUpload extends StatefulWidget {
-  const DocumentUpload({super.key, this.pageController});
+class PhotoUpload extends StatefulWidget {
+  const PhotoUpload({super.key, this.pageController});
 
   final PageController? pageController;
 
   @override
-  State<DocumentUpload> createState() => _DocumentUploadState();
+  State<PhotoUpload> createState() => _PhotoUploadState();
 }
 
-class _DocumentUploadState extends State<DocumentUpload> {
+class _PhotoUploadState extends State<PhotoUpload> {
   final _picker = ImagePicker();
   final _userDocs = <String, String>{};
+  User? _user;
+  late UserBloc _userBloc;
 
   @override
   void initState() {
     try {
-      final nationId = GetFolo.user().documents.firstWhere((element) => element?.documentType == 'NATIONAL_IDENTITY');
-      _userDocs.addAll({Keys.nationId: GetFolo.user().documents.isNotEmpty ? (nationId?.signedS3Url ?? '') : ''});
-    } catch (e) {}
-    try {
-      final facialPhoto = GetFolo.user().documents.firstWhere((element) => element?.documentType == 'FACIAL_PHOTO');
-      _userDocs.addAll({Keys.facialPhoto: GetFolo.user().documents.isNotEmpty ? (facialPhoto?.signedS3Url ?? '') : ''});
+      _userBloc = UserBloc();
+      _user = GetFolo.user();
+      final facialPhoto = _user?.documents.firstWhere((element) => element?.documentType == 'FACIAL_PHOTO');
+      _userDocs.addAll({Keys.facialPhoto: _user != null && _user!.documents.isNotEmpty ? (facialPhoto?.signedS3Url ?? '') : ''});
     } catch (e) {}
     super.initState();
   }
@@ -46,46 +49,71 @@ class _DocumentUploadState extends State<DocumentUpload> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-        child: Scaffold(
-            resizeToAvoidBottomInset: false,
-            body: _body(),
-            bottomNavigationBar:
-                _userDocs.isNotEmpty && _userDocs.length == 2 && _userDocs.values.elementAt(0).isNotEmpty && _userDocs.values.elementAt(1).isNotEmpty
+        child: BlocConsumer<UserBloc, UserState>(
+          bloc: _userBloc,
+            listener: (context, state) {
+              if (state is UserDocumentUploadedState) {
+                setState(() {
+                  _userDocs.addAll({state.type: state.url});
+                });
+              }
+              if (state is UploadingUserDocumentErrorState) {
+                GetFolo.snackBar(context, content: state.message);
+              }
+              if(state is UserRetrievedState) {
+                widget.pageController?.nextPage(duration: const Duration(milliseconds: 200), curve: Curves.easeIn);
+              }
+              if (state is RetrievingUserErrorState) {
+                GetFolo.snackBar(context, content: state.message);
+              }
+            },
+            builder: (context, state) => Scaffold(
+                resizeToAvoidBottomInset: false,
+                body: _body(state: state),
+                bottomNavigationBar: _userDocs.isNotEmpty && _userDocs.length == 1 && _userDocs.values.elementAt(0).isNotEmpty
                     ? Container(
                         padding: EdgeInsets.all(Device.margin(context)),
                         width: double.infinity,
                         child: FilledButton(
                             onPressed: () {
-                              widget.pageController?.nextPage(duration: const Duration(milliseconds: 200), curve: Curves.easeIn);
+                              if(state is! RetrievingUserState) {
+                                _userBloc.add(RetrieveUserEvent());
+                              }
                             },
-                            child: const Text('Next')))
-                    : null));
+                            child: state is RetrievingUserState ? FoloLoader() : const Text('Next')))
+                    : null)));
   }
 
-  Widget _body() => BlocConsumer<UserBloc, UserState>(
-      listener: (context, state) {
-        if (state is UserDocumentUploadedState) {
-          setState(() {
-            _userDocs.addAll({state.type: state.url});
-          });
-        }
-        if (state is UploadingUserDocumentErrorState) {
-          GetFolo.snackBar(context, content: state.message);
-        }
-      },
-      builder: (context, state) => Padding(
-          padding: EdgeInsets.all(Device.margin(context)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [_buildUploadBox(state: state, label: Keys.nationId), _buildUploadBox(state: state, label: Keys.facialPhoto)],
-            )
-          ])));
+  Widget _body({required UserState state}) => Padding(
+      padding: EdgeInsets.all(Device.margin(context)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          _buildUploadBox(state: state, label: Keys.facialPhoto),
+        ]),
+        SizedBox(height: Device.column(context)),
+        Card(
+            child: Column(children: [
+          ListTile(
+              leading: Icon(Icons.info_outline, color: Colors.black),
+              title: RichText(
+                  text: TextSpan(
+                      style: TextStyle(color: Colors.black, fontSize: 16.0), // Default text style
+                      children: <TextSpan>[
+                    TextSpan(text: 'Photo must show your face and a '),
+                    TextSpan(
+                      text: 'thumbs-up',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    TextSpan(text: ' in front of a plain, light wall.')
+                  ]))),
+          Padding(
+              padding: EdgeInsets.symmetric(vertical: Device.margin(context)),
+              child: Image.asset(Images.selfieImageExample, height: 250, width: double.infinity))
+        ]))
+      ]));
 
   Widget _buildUploadBox({required String label, required UserState state}) {
     final img = _userDocs.containsKey(label) ? _userDocs[label] ?? '' : '';
-    print(_userDocs);
-    print('$label $img');
     return GestureDetector(
         onTap: (state is UploadingUserDocumentState && (state.type == label))
             ? null
@@ -121,7 +149,7 @@ class _DocumentUploadState extends State<DocumentUpload> {
                         : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                             const Icon(Icons.add_circle, size: 40, color: kPrimaryLight),
                             const SizedBox(height: 10),
-                            Text(label == Keys.nationId ? "National Id" : "Facial Photo", textAlign: TextAlign.center, style: const TextStyle(fontSize: 16))
+                            Text("Take Selfie with Thumbs Up", textAlign: TextAlign.center, style: const TextStyle(fontSize: 16))
                           ])),
             if (img.isNotEmpty)
               Positioned(
@@ -179,7 +207,7 @@ class _DocumentUploadState extends State<DocumentUpload> {
     final base64EncodedDocument = 'data:${mimeType};base64,${base64Encode(bytes)}';
     print(lookupMimeType(file.path));
     Get.back();
-    BlocProvider.of<UserBloc>(context).add(UploadUserDocumentEvent(type: type, data: {
+    _userBloc.add(UploadUserDocumentEvent(type: type, data: {
       "document_type": type == Keys.nationId ? "NATIONAL_IDENTITY" : "FACIAL_PHOTO",
       "media_type": mimeType,
       "base64_encoded_document": base64EncodedDocument,

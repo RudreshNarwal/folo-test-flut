@@ -38,7 +38,7 @@ class _LoanState extends State<Loan> {
           Image.asset(Images.loanAgreement, height: 181),
           SizedBox(height: Device.margin(context)),
           Text('Your spot on the waitlist', style: TextStyle(fontSize: 16, color: Colors.white)),
-          Text('6,81,645', style: TextStyle(fontSize: 28, color: Colors.white, fontWeight: FontWeight.bold)),
+          Text('681,645', style: TextStyle(fontSize: 28, color: Colors.white, fontWeight: FontWeight.bold)),
           Padding(
               padding: EdgeInsets.all(Device.margin(context)),
               child: Text('Folo Quick Boost is now live. Keep an eye out, we’ll update your spot on the waitlist',

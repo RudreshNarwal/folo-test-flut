@@ -93,7 +93,7 @@ class _IntroPageState extends State<IntroPage> {
     )));
   }
 
-  Widget _image({required IntroPageArguments introData, bool showDtb = true}) => Column(children: [
+  Widget _image({required IntroPageArguments introData, bool showDtb = false}) => Column(children: [
         Column(children: [
           Padding(
               padding: EdgeInsets.all(Device.margin(context)),

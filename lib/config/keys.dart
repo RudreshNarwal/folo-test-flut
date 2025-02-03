@@ -58,6 +58,7 @@ class Keys {
   static const isMobileVerified = 'is_mobile_verified';
   static const isEmailVerified = 'is_email_verified';
   static const nationId = 'nation_id';
+  static const nationIdBack = 'nation_id_back';
   static const countryCode = 'country_code';
   static const maritalStatus = 'marital_status';
   static const createdOn = 'created_on';
@@ -75,6 +76,7 @@ class Keys {
   static const gender = 'gender';
   static const country = 'country';
   static const city = 'city';
+  static const districtOfBirth = 'district_of_birth';
   static const code = 'code';
   static const state = 'state';
   static const profilePhoto = 'profile_photo';

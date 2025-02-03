@@ -162,7 +162,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
       Padding(
           padding: EdgeInsets.only(left: 16.0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Bills & AirTime', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text('Bills & Airtime', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             Text('No bills due. Try again these!', style: TextStyle(fontSize: 12, letterSpacing: 0.4))
           ])),
       SizedBox(height: Device.margin(context)),
@@ -419,7 +419,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Image.asset(Images.money, height: 200),
         SizedBox(height: Device.margin(context)),
-        Text('Get a Quick Loan', style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xff0F172A))),
+        Text('Get a Quick Boost', style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xff0F172A))),
         Padding(
             padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
             child: Text("Complete your KYC for instant access",
@@ -427,7 +427,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
         Container(
             padding: EdgeInsets.all(Device.margin(context)),
             width: double.infinity,
-            child: FoloButton(
+            child: FilledButton(
                 onPressed: () async {
                   Get.toNamed(AppRouter.signUpPageRoute);
                 },

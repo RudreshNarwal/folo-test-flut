@@ -30,4 +30,6 @@ class Images {
   static const profilePicture = 'assets/images/profilePicture.png';
   static const loanAgreement = 'assets/images/loanAgreement.png';
   static const signupbg = 'assets/images/signupbg.png';
+  static const selfieImageExample = 'assets/images/selfieImageExample.jpg';
+
 }

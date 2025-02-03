@@ -68,7 +68,11 @@ class _VerifyPageState extends State<VerifyPage> {
         child: BlocConsumer<UserBloc, UserState>(
       listener: (context, state) {
         if (state is UserRetrievedState) {
-          Get.offAllNamed(AppRouter.homePageRoute);
+          if (Preferences.getBool(Keys.isRegistered) ?? false) {
+            Get.offAllNamed(AppRouter.homePageRoute);
+          } else {
+            Get.toNamed(AppRouter.signUpPageRoute);
+          }
         }
       },
       builder: (context, userState) => BlocConsumer<AuthBloc, AuthState>(
@@ -77,11 +81,7 @@ class _VerifyPageState extends State<VerifyPage> {
               _startTimer();
             }
             if (state is OtpVerifiedState) {
-              if (Preferences.getBool(Keys.isRegistered) ?? false) {
-                BlocProvider.of<UserBloc>(context).add(RetrieveUserEvent());
-              } else {
-                Get.toNamed(AppRouter.signUpPageRoute);
-              }
+              BlocProvider.of<UserBloc>(context).add(RetrieveUserEvent());
             }
             if (state is VerifyingOtpErrorState) {
               GetFolo.snackBar(context, content: state.message);

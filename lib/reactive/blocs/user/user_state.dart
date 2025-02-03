@@ -78,3 +78,15 @@ class RegisteringUserWithDtbErrorState extends UserState {
 
   List<Object> get props => [message];
 }
+
+class AnalyzingIdState extends UserState {}
+
+class AnalyzedIdState extends UserState {}
+
+class AnalyzingIdErrorState extends UserState {
+  const AnalyzingIdErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}

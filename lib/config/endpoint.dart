@@ -15,6 +15,7 @@ class Endpoint {
   static const updateUser = '/api/v1/users/:id/';
   static const userDocumentUpload = '/api/v1/user/upload-document/';
   static const finaliseRegistrationWithDtb = '/api/v1/wallet/finalize-registration/';
+  static const analyzeNationalId = '/api/v1/user/analyze-id/';
 
   //TU
   static const getCreditScore = '/api/v1/tu/check_credit_risk/';
@@ -26,5 +27,7 @@ class Endpoint {
   static const getPaymentPlans = '/api/v1/payment-plans/';
   static const initiateTransaction = '/api/v1/initiate-transaction/';
 
-//Wallet
+  //Wallet
+  static const createWallet = '/api/v1/wallet/create-wallet/';
+
 }

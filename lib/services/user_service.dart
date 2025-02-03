@@ -64,4 +64,13 @@ class UserService {
       throw ApiException(e.message);
     }
   }
+
+  Future<void> analyzeId() async {
+    try {
+      await _client.post(Endpoint.analyzeNationalId);
+      me();
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
 }

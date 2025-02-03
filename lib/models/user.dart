@@ -15,10 +15,10 @@ class User {
     required this.firstName,
     this.middleName = '',
     required this.lastName,
-    required this.email,
-    required this.dob,
-    required this.nationId,
-    required this.countryCode,
+    this.email = '',
+    this.dob,
+    this.nationId = '',
+    this.countryCode = '',
     required this.isMobileVerified,
     required this.isEmailVerified,
     required this.mobile,
@@ -29,6 +29,7 @@ class User {
     this.title,
     this.documents = const [],
     this.address,
+    this.districtOfBirth
   });
 
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
@@ -44,7 +45,7 @@ class User {
   @JsonKey(name: Keys.lastName)
   final String lastName;
   final String email;
-  final DateTime dob;
+  final DateTime? dob;
   final String mobile;
   @JsonKey(name: Keys.isMobileVerified)
   final bool isMobileVerified;
@@ -59,6 +60,8 @@ class User {
   final String? maritalStatus;
   final String? country;
   final String? city;
+  @JsonKey(name: Keys.districtOfBirth)
+  final String? districtOfBirth;
   final String? title;
   final List<DocumentResponse?> documents;
   final AddressResponse? address;
