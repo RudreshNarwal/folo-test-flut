@@ -42,7 +42,7 @@ class _UploadNationalIdState extends State<UploadNationalId> {
       _userDocs.addAll({Keys.nationId: _user != null && _user!.documents.isNotEmpty ? (nationId?.signedS3Url ?? '') : ''});
     } catch (e) {}
     try {
-      final nationIdBack = _user?.documents.firstWhere((element) => element?.documentType == 'NATIONAL_IDENTITY_BACK');
+      final nationIdBack = _user?.documents.firstWhere((element) => element?.documentType == 'BACK_OF_NATIONAL_IDENTITY');
       _userDocs.addAll({Keys.nationIdBack: _user != null && _user!.documents.isNotEmpty ? (nationIdBack?.signedS3Url ?? '') : ''});
     } catch (e) {}
     _userBloc = UserBloc();
@@ -192,7 +192,7 @@ class _UploadNationalIdState extends State<UploadNationalId> {
     print(lookupMimeType(file.path));
     Get.back();
     _userBloc.add(UploadUserDocumentEvent(type: type, data: {
-      "document_type": type == Keys.nationId ? "NATIONAL_IDENTITY" : "NATIONAL_IDENTITY_BACK",
+      "document_type": type == Keys.nationId ? "NATIONAL_IDENTITY" : "BACK_OF_NATIONAL_IDENTITY",
       "media_type": mimeType,
       "base64_encoded_document": base64EncodedDocument,
     }));
@@ -206,7 +206,7 @@ class _UploadNationalIdState extends State<UploadNationalId> {
     final base64EncodedDocument = 'data:${mimeType};base64,${base64Encode(bytes)}';
     Get.back();
     _userBloc.add(UploadUserDocumentEvent(type: type, data: {
-      "document_type": type == Keys.nationId ? "NATIONAL_IDENTITY" : "NATIONAL_IDENTITY_BACK",
+      "document_type": type == Keys.nationId ? "NATIONAL_IDENTITY" : "BACK_OF_NATIONAL_IDENTITY",
       "media_type": mimeType,
       "base64_encoded_document": base64EncodedDocument,
     }));
