@@ -78,6 +78,8 @@ class Keys {
   static const city = 'city';
   static const districtOfBirth = 'district_of_birth';
   static const code = 'code';
+  static const amount = 'amount';
+  static const amountChips = 'amount_chips';
   static const state = 'state';
   static const profilePhoto = 'profile_photo';
   static const addressType = 'address_type';

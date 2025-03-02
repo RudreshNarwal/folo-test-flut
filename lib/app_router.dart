@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:folomoney/config/keys.dart';
+import 'package:folomoney/pages/home/add_money/add_money.dart';
 import 'package:folomoney/pages/home/dashboard/cs_tips.dart';
 import 'package:folomoney/pages/home/dashboard/yuong_credit.dart';
 import 'package:folomoney/pages/home/home.dart';
@@ -18,6 +19,7 @@ import 'package:folomoney/pages/payment/select_payment_method.dart';
 import 'package:folomoney/pages/auth/signin.dart';
 import 'package:folomoney/pages/auth/signup.dart';
 import 'package:folomoney/pages/auth/verify.dart';
+import 'package:folomoney/pages/receiveMoney/receive_money.dart';
 import 'package:folomoney/utilities/preferences.dart';
 import 'package:folomoney/widgets/no_internet.dart';
 
@@ -47,6 +49,8 @@ class AppRouter {
   static const noInternetPageRoute = '/no-internet';
   static const youngCreditPageRoute = '/young-credit';
   static const profilePageRoute = '/profile';
+  static const receiveMoneyPageRoute = '/receive-money';
+  static const addMoneyPageRoute = '/add-money';
 }
 
 Route<dynamic> generateRoute(RouteSettings settings) {
@@ -55,12 +59,12 @@ Route<dynamic> generateRoute(RouteSettings settings) {
   switch (uriData.path) {
     case AppRouter.landingPageRoute:
       if (Helper.isAuthenticated()) {
-        if(Preferences.getBool(Keys.isRegistered) ?? false) {
+        if (Preferences.getBool(Keys.isRegistered) ?? false) {
           return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
         }
         return generateRoute(const RouteSettings(name: AppRouter.signUpPageRoute));
       }
-      if(Preferences.getBool(Keys.introCompleted) ?? false) {
+      if (Preferences.getBool(Keys.introCompleted) ?? false) {
         return generateRoute(const RouteSettings(name: AppRouter.signInPageRoute));
       }
       return _getPageRoute(const IntroPage(), settings);
@@ -80,9 +84,13 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(const PremiumPage(), settings);
     case AppRouter.selectPaymentPageRoute:
       final selectedPlan = settings.arguments as PlanResponse;
-      return _getPageRoute(SelectPaymentMethod(selectedPlan: selectedPlan,), settings);
+      return _getPageRoute(
+          SelectPaymentMethod(
+            selectedPlan: selectedPlan,
+          ),
+          settings);
     case AppRouter.paymentStatusPageRoute:
-      final transactionId =  queryParams[Keys.transaction_id]; 
+      final transactionId = queryParams[Keys.transaction_id];
       return _getPageRoute(PaymentStatus(transactionId: Helper.toInt(transactionId)), settings);
     case AppRouter.creditBuilderPageRoute:
       return _getPageRoute(const CreditBuilderPage(), settings);
@@ -104,6 +112,10 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(const YoungCredit(), settings);
     case AppRouter.profilePageRoute:
       return _getPageRoute(const ProfilePage(), settings);
+    case AppRouter.receiveMoneyPageRoute:
+      return _getPageRoute(ReceiveMoneyPage(), settings);
+    case AppRouter.addMoneyPageRoute:
+      return _getPageRoute(AddMoneyPage(), settings);
     default:
       return generateRoute(const RouteSettings(name: AppRouter.introPageRoute));
   }

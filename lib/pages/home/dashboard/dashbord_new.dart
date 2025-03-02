@@ -120,17 +120,17 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
             padding: EdgeInsets.symmetric(horizontal: Device.margin(context) * 2),
             child: Column(children: [
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                _buildNavItem(Icons.qr_code_scanner, 'Scan\n& Pay'),
-                _buildNavItem(Icons.contacts_outlined, 'To Contact\nor Number'),
-                _buildNavItem(Icons.account_balance, 'To Account\nBank'),
-                _buildNavItem(Icons.payments_outlined, 'Receive\nMoney')
+                _buildNavItem(Icons.qr_code_scanner, 'Scan\n& Pay', null),
+                _buildNavItem(Icons.contacts_outlined, 'To Contact\nor Number', null),
+                _buildNavItem(Icons.account_balance, 'To Account\nBank', null),
+                _buildNavItem(Icons.payments_outlined, 'Receive\nMoney', AppRouter.receiveMoneyPageRoute)
               ]),
               SizedBox(height: Device.margin(context)),
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                _buildNavItem(Icons.add_circle_outline, 'Add\nMoney'),
-                _buildNavItem(Icons.receipt_long, 'Pay\nBills'),
-                _buildNavItem(Icons.person_pin_outlined, 'Self\nTransfer'),
-                _buildNavItem(Icons.history, 'History')
+                _buildNavItem(Icons.add_circle_outline, 'Add\nMoney', AppRouter.addMoneyPageRoute),
+                _buildNavItem(Icons.receipt_long, 'Pay\nBills', null),
+                _buildNavItem(Icons.person_pin_outlined, 'Self\nTransfer', null),
+                _buildNavItem(Icons.history, 'History', null)
               ])
             ])),
         SizedBox(height: Device.margin(context)),
@@ -144,10 +144,14 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
     ));
   }
 
-  Widget _buildNavItem(IconData icon, String label) {
+  Widget _buildNavItem(IconData icon, String label, String? route) {
     return InkWell(
         onTap: () {
-          GetFolo.snackBar(context, content: 'Your wallet creation is under review. You\'ll have full access to all features once approved');
+          if(route!=null) {
+            Get.toNamed(AppRouter.receiveMoneyPageRoute);
+          } else {
+            GetFolo.snackBar(context, content: 'Your wallet creation is under review. You\'ll have full access to all features once approved');
+          }
         },
         child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
           Icon(icon, color: Color(0xff007BFF), size: 30),
