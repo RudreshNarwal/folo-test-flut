@@ -68,11 +68,11 @@ class _VerifyPageState extends State<VerifyPage> {
         child: BlocConsumer<UserBloc, UserState>(
       listener: (context, state) {
         if (state is UserRetrievedState) {
-          if (Preferences.getBool(Keys.isRegistered) ?? false) {
+          // if (Preferences.getBool(Keys.isRegistered) ?? false) {
             Get.offAllNamed(AppRouter.homePageRoute);
-          } else {
-            Get.toNamed(AppRouter.signUpPageRoute);
-          }
+          // } else {
+          //   Get.toNamed(AppRouter.signUpPageRoute);
+          // }
         }
       },
       builder: (context, userState) => BlocConsumer<AuthBloc, AuthState>(

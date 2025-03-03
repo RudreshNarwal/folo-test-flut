@@ -31,5 +31,6 @@ class Images {
   static const loanAgreement = 'assets/images/loanAgreement.png';
   static const signupbg = 'assets/images/signupbg.png';
   static const selfieImageExample = 'assets/images/selfieImageExample.jpg';
+  static const kenyaFlag= 'assets/images/flagKenya.png';
 
 }

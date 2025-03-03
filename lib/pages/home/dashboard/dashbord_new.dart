@@ -46,7 +46,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
       try {
         _user = GetFolo.user();
         if (_user?.gender == null || _user!.documents.length <= 1) {
-          _completeKycSheet();
+          // _completeKycSheet();
         }
       } catch (e) {
         print('user Details doesn\'t exist');
@@ -107,7 +107,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
                 SizedBox(height: 27),
                 // Available Balance
                 Text('Available Balance', style: TextStyle(color: Colors.white, fontSize: 14)),
-                Text('Ksh 0', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold)),
+                Text('Ksh 0.00', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold)),
                 SizedBox(height: 36),
                 Container(
                     padding: EdgeInsets.symmetric(horizontal: 20),
@@ -147,10 +147,14 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
   Widget _buildNavItem(IconData icon, String label, String? route) {
     return InkWell(
         onTap: () {
-          if (route != null) {
-            Get.toNamed(route);
+          if (_user?.gender == null || _user!.documents.length <= 1) {
+            Get.toNamed(AppRouter.signUpPageRoute);
           } else {
-            GetFolo.snackBar(context, content: 'Your wallet creation is under review. You\'ll have full access to all features once approved');
+            if (route != null) {
+              Get.toNamed(route);
+            } else {
+              GetFolo.snackBar(context, content: 'Your wallet creation is under review. You\'ll have full access to all features once approved');
+            }
           }
         },
         child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
@@ -199,7 +203,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
       Padding(
           padding: EdgeInsets.only(left: 16.0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('People', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Row(children: [Text('People', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)), SizedBox(width: 8.0),Image.asset(Images.kenyaFlag, height: 12)])
             // Text('No bills due. Try again these!', style: TextStyle(fontSize: 12, letterSpacing: 0.4))
           ])),
       SizedBox(height: Device.margin(context), width: double.infinity),
