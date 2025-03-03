@@ -58,61 +58,67 @@ class _CreateAccountState extends State<CreateAccount> {
             resizeToAvoidBottomInset: false,
             body: _body(),
             bottomNavigationBar: BlocConsumer(
-              bloc: _walletBloc,
-              listener: (context, walletState) {
-                if(walletState is WalletCreatedState) {
-                  _completedSheet();
-                }
-                if(walletState is CreatingWalletErrorState) {
-                  _errorSheet(msg: walletState.message);
-                }
-              },
-              builder: (context, walletState) {
-                return BlocConsumer<UserBloc, UserState>(
-                    listener: (context, state) {
-                      if (state is UserRegisteredState) {
-                        _user = GetFolo.user();
-                        BlocProvider.of<UserBloc>(context).add(RegisterUserWithDtbEvent());
-                        // widget.pageController?.nextPage(duration: const Duration(milliseconds: 200), curve: Curves.easeIn);
-                      }
-                      if (state is UserUpdatedState) {
-                        BlocProvider.of<UserBloc>(context).add(RegisterUserWithDtbEvent());
-                        // widget.pageController?.nextPage(duration: const Duration(milliseconds: 200), curve: Curves.easeIn);
-                      }
-                      if (state is UpdatingUserErrorState) {
-                        GetFolo.snackBar(context, content: state.message);
-                      }
-                      if(state is RetrievingUserErrorState) {
-                        GetFolo.snackBar(context, content: state.message);
-                      }
-                      if (state is UserRegisteredWithDtbState) {
-                        _walletBloc.add(CreateWalletEvent());
-                      }
-                      if (state is RegisteringUserWithDtbErrorState) {
-                        _errorSheet(msg: state.message);
-                      }
-                    },
-                    builder: (context, state) => Container(
-                        padding: EdgeInsets.all(Device.margin(context)),
-                        width: double.infinity,
-                        child: FilledButton(
-                            onPressed: () {
-                              if ((state is! UpdatingUserState || state is! RegisteringUserState || state is! RegisteringUserWithDtbState || walletState is! CreatingWalletState) && _createAccountFormKey.currentState!.saveAndValidate()) {
-                                final data = {
-                                  ..._createAccountFormKey.currentState!.value,
-                                };
-                                if (_user != null) {
-                                  BlocProvider.of<UserBloc>(context).add(UpdateUserEvent(data: data));
-                                } else {
-                                  BlocProvider.of<UserBloc>(context).add(RegisterUserEvent(data: data));
+                bloc: _walletBloc,
+                listener: (context, walletState) {
+                  if (walletState is WalletCreatedState) {
+                    _completedSheet();
+                  }
+                  if (walletState is CreatingWalletErrorState) {
+                    _errorSheet(msg: walletState.message);
+                  }
+                },
+                builder: (context, walletState) {
+                  return BlocConsumer<UserBloc, UserState>(
+                      listener: (context, state) {
+                        if (state is UserRegisteredState) {
+                          _user = GetFolo.user();
+                          BlocProvider.of<UserBloc>(context).add(RegisterUserWithDtbEvent());
+                          // widget.pageController?.nextPage(duration: const Duration(milliseconds: 200), curve: Curves.easeIn);
+                        }
+                        if (state is UserUpdatedState) {
+                          BlocProvider.of<UserBloc>(context).add(RegisterUserWithDtbEvent());
+                          // widget.pageController?.nextPage(duration: const Duration(milliseconds: 200), curve: Curves.easeIn);
+                        }
+                        if (state is UpdatingUserErrorState) {
+                          GetFolo.snackBar(context, content: state.message);
+                        }
+                        if (state is RetrievingUserErrorState) {
+                          GetFolo.snackBar(context, content: state.message);
+                        }
+                        if (state is UserRegisteredWithDtbState) {
+                          _walletBloc.add(CreateWalletEvent());
+                        }
+                        if (state is RegisteringUserWithDtbErrorState) {
+                          _errorSheet(msg: state.message);
+                        }
+                      },
+                      builder: (context, state) => Container(
+                          padding: EdgeInsets.all(Device.margin(context)),
+                          width: double.infinity,
+                          child: FilledButton(
+                              onPressed: () {
+                                if ((state is! UpdatingUserState ||
+                                        state is! RegisteringUserState ||
+                                        state is! RegisteringUserWithDtbState ||
+                                        walletState is! CreatingWalletState) &&
+                                    _createAccountFormKey.currentState!.saveAndValidate()) {
+                                  final data = {
+                                    ..._createAccountFormKey.currentState!.value,
+                                  };
+                                  if (_user != null) {
+                                    BlocProvider.of<UserBloc>(context).add(UpdateUserEvent(data: data));
+                                  } else {
+                                    BlocProvider.of<UserBloc>(context).add(RegisterUserEvent(data: data));
+                                  }
                                 }
-                              }
-                            },
-                            child: state is UpdatingUserState || state is RegisteringUserState || state is RegisteringUserWithDtbState || walletState is CreatingWalletState
-                                ? FoloLoader()
-                                : const Text('Next'))));
-              }
-            )));
+                              },
+                              child: state is UpdatingUserState ||
+                                      state is RegisteringUserState ||
+                                      state is RegisteringUserWithDtbState ||
+                                      walletState is CreatingWalletState
+                                  ? FoloLoader()
+                                  : const Text('Next'))));
+                })));
   }
 
   Widget _body() => SingleChildScrollView(
@@ -229,26 +235,46 @@ class _CreateAccountState extends State<CreateAccount> {
                 child: const Text('Explore App')))
       ]));
 
+  // Future<void> _errorSheet({required String msg}) => foloBottomSheet(context,
+  //     isDismissible: true,
+  //     child: Column(mainAxisSize: MainAxisSize.min, children: [
+  //       Icon(Icons.error, size: 200, color: lightColorScheme.error),
+  //       SizedBox(height: Device.margin(context)),
+  //       Text('Error', style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xff0F172A))),
+  //       Padding(
+  //           padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+  //           child: Text(
+  //               "$msg",
+  //               style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 13, color: Color(0xff94A3B8)),
+  //               textAlign: TextAlign.center)),
+  //       Container(
+  //           padding: EdgeInsets.all(Device.margin(context)),
+  //           width: double.infinity,
+  //           child: FilledButton(
+  //               onPressed: () {
+  //                 Get.back();
+  //               },
+  //               child: const Text('Retry')))
+  //     ]));
+
   Future<void> _errorSheet({required String msg}) => foloBottomSheet(context,
       isDismissible: true,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.error, size: 200, color: lightColorScheme.error),
+        Image.asset(Images.almostCompleted, height: 200),
         SizedBox(height: Device.margin(context)),
-        Text('Error', style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xff0F172A))),
+        Text('Unlock Full Access Soon!', style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xff0F172A))),
         Padding(
             padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
-            child: Text(
-                "$msg",
-                style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 13, color: Color(0xff94A3B8)),
-                textAlign: TextAlign.center)),
+            child: Text("You're almost there! Your application is being reviewed. Your wallet will be activated in 24-48 hours",
+                style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 13, color: Color(0xff94A3B8)), textAlign: TextAlign.center)),
         Container(
             padding: EdgeInsets.all(Device.margin(context)),
             width: double.infinity,
             child: FilledButton(
-                onPressed: () {
-                  Get.back();
+                onPressed: () async {
+                  await Preferences.setBool(Keys.isRegistered, true);
+                  Get.offAllNamed(AppRouter.homePageRoute);
                 },
-                child: const Text('Retry')))
+                child: const Text('Explore App')))
       ]));
-
 }

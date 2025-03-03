@@ -24,6 +24,7 @@ import 'package:folomoney/utilities/preferences.dart';
 import 'package:folomoney/widgets/no_internet.dart';
 
 import 'models/plan_response.dart';
+import 'pages/home/loan/loan.dart';
 import 'utilities/helper.dart';
 
 class AppRouter {
@@ -51,6 +52,7 @@ class AppRouter {
   static const profilePageRoute = '/profile';
   static const receiveMoneyPageRoute = '/receive-money';
   static const addMoneyPageRoute = '/add-money';
+  static const loanPageRoute = '/loan';
 }
 
 Route<dynamic> generateRoute(RouteSettings settings) {
@@ -59,10 +61,10 @@ Route<dynamic> generateRoute(RouteSettings settings) {
   switch (uriData.path) {
     case AppRouter.landingPageRoute:
       if (Helper.isAuthenticated()) {
-        if (Preferences.getBool(Keys.isRegistered) ?? false) {
+        // if (Preferences.getBool(Keys.isRegistered) ?? false) {
           return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
-        }
-        return generateRoute(const RouteSettings(name: AppRouter.signUpPageRoute));
+        // }
+        // return generateRoute(const RouteSettings(name: AppRouter.signUpPageRoute));
       }
       if (Preferences.getBool(Keys.introCompleted) ?? false) {
         return generateRoute(const RouteSettings(name: AppRouter.signInPageRoute));
@@ -116,6 +118,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(ReceiveMoneyPage(), settings);
     case AppRouter.addMoneyPageRoute:
       return _getPageRoute(AddMoneyPage(), settings);
+    case AppRouter.loanPageRoute:
+      return _getPageRoute(Loan(), settings);
     default:
       return generateRoute(const RouteSettings(name: AppRouter.introPageRoute));
   }

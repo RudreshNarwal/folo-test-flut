@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:folomoney/utilities/get_folo.dart';
 import 'package:get/get.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -6,11 +7,11 @@ import '../../config/colors.dart';
 import '../../config/images.dart';
 
 class ReceiveMoneyPage extends StatelessWidget {
-  final String userName = 'Melody Njoroge';
-  final String accountNumber = '8000010011022';
+  final String userName = GetFolo.user().firstName + " " + GetFolo.user().lastName;
+  final String accountNumber = '8001'+GetFolo.user().mobile;
   final String bankCode = '031';
   final String branchCode = '019';
-  final String qrData = '8000010011022'; // Replace with actual QR data
+  final String qrData = GetFolo.user().mobile; // Replace with actual QR data
 
   @override
   Widget build(BuildContext context) {

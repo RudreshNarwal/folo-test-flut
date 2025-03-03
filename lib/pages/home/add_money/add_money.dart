@@ -32,7 +32,7 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             SizedBox(width: double.infinity),
                             Text('Balance', style: Theme.of(context).textTheme.bodySmall),
-                            Text('Ksh 12000', style: Theme.of(context).textTheme.titleMedium)
+                            Text('Ksh 0', style: Theme.of(context).textTheme.titleMedium)
                           ]))),
                   SizedBox(height: Device.grid(context)),
                   FormBuilder(

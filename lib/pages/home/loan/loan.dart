@@ -28,22 +28,26 @@ class _LoanState extends State<Loan> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-        decoration: BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [
-          Color(0xFF007BFF), // Bottom color
-          Color(0xFF2E3192) // Top color
-        ])),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Image.asset(Images.loanAgreement, height: 181),
-          SizedBox(height: Device.margin(context)),
-          Text('Your spot on the waitlist', style: TextStyle(fontSize: 16, color: Colors.white)),
-          Text('681,645', style: TextStyle(fontSize: 28, color: Colors.white, fontWeight: FontWeight.bold)),
-          Padding(
-              padding: EdgeInsets.all(Device.margin(context)),
-              child: Text('Folo Quick Boost is now live. Keep an eye out, we’ll update your spot on the waitlist',
-                  textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: Colors.white))),
-        ]));
+    return Scaffold(
+      body: Container(
+          decoration: BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [
+            Color(0xFF007BFF), // Bottom color
+            Color(0xFF2E3192) // Top color
+          ])),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Image.asset(Images.loanAgreement, height: 181),
+            SizedBox(height: Device.margin(context)),
+            Text('Your spot on the waitlist', style: TextStyle(fontSize: 16, color: Colors.white)),
+            Text('681,645', style: TextStyle(fontSize: 28, color: Colors.white, fontWeight: FontWeight.bold)),
+            Padding(
+                padding: EdgeInsets.all(Device.margin(context)),
+                child: Text('Folo Quick Boost is now live. Keep an eye out, we’ll update your spot on the waitlist',
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: Colors.white))),
+            OutlinedButton(style: Theme.of(context).elevatedButtonTheme.style?.copyWith(
+                foregroundColor: MaterialStateProperty.all(Colors.white)), onPressed: (){Get.back();}, child: Text('Back'))
+          ])),
+    );
   }
 
   void _showSuccessDialog() {

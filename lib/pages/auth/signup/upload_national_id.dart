@@ -133,7 +133,7 @@ class _UploadNationalIdState extends State<UploadNationalId> {
                     : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   const Icon(Icons.add_circle, size: 40, color: kPrimaryLight),
                   const SizedBox(height: 10),
-                  Text(label == Keys.nationId ? "National Id Front" : "National Id Back", textAlign: TextAlign.center, style: const TextStyle(fontSize: 16))
+                  Text(label == Keys.nationId ? "National ID Front" : "National ID Back", textAlign: TextAlign.center, style: const TextStyle(fontSize: 16))
                 ])),
             if (img.isNotEmpty)
               Positioned(

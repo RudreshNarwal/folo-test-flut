@@ -100,14 +100,13 @@ class _IntroPageState extends State<IntroPage> {
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 if (showDtb) Image.asset(Images.dtb, height: 30) else SizedBox(),
                 Spacer(),
-                if (_currentPage == 2)
-                  SizedBox()
-                else
                   TextButton(
                       onPressed: () {
-                        _skip();
+                        if (_currentPage != 2) {
+                          _skip();
+                        }
                       },
-                      child: Text('Skip', style: TextStyle(color: Colors.white)))
+                      child: Text(_currentPage != 2 ? 'Skip': '', style: TextStyle(color: Colors.white)))
               ])),
           Padding(padding: EdgeInsets.all(Device.margin(context)), child: Image.asset(introData.image, height: 264)),
         ]),

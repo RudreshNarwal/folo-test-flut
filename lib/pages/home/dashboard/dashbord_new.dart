@@ -45,7 +45,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
     WidgetsBinding.instance.addPostFrameCallback((_) {
       try {
         _user = GetFolo.user();
-        if (_user?.gender == null || _user?.address == null || _user!.documents.length <= 1) {
+        if (_user?.gender == null || _user!.documents.length <= 1) {
           _completeKycSheet();
         }
       } catch (e) {
@@ -107,7 +107,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
                 SizedBox(height: 27),
                 // Available Balance
                 Text('Available Balance', style: TextStyle(color: Colors.white, fontSize: 14)),
-                Text('----', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold)),
+                Text('Ksh 0', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold)),
                 SizedBox(height: 36),
                 Container(
                     padding: EdgeInsets.symmetric(horizontal: 20),
@@ -147,8 +147,8 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
   Widget _buildNavItem(IconData icon, String label, String? route) {
     return InkWell(
         onTap: () {
-          if(route!=null) {
-            Get.toNamed(AppRouter.receiveMoneyPageRoute);
+          if (route != null) {
+            Get.toNamed(route);
           } else {
             GetFolo.snackBar(context, content: 'Your wallet creation is under review. You\'ll have full access to all features once approved');
           }
@@ -202,24 +202,27 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
             Text('People', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             // Text('No bills due. Try again these!', style: TextStyle(fontSize: 12, letterSpacing: 0.4))
           ])),
-      SizedBox(height: Device.margin(context)),
-      GridView.count(
-          padding: EdgeInsets.symmetric(horizontal: 8),
-          physics: NeverScrollableScrollPhysics(),
-          shrinkWrap: true,
-          crossAxisCount: 4,
-          mainAxisSpacing: 16,
-          crossAxisSpacing: 16,
-          children: [
-            _buildPerson(name: 'Hank'),
-            _buildPerson(name: 'Harleen'),
-            _buildPerson(name: 'Alina'),
-            _buildPerson(name: 'Joe'),
-            _buildPerson(name: 'Hank'),
-            _buildPerson(name: 'Kevin'),
-            _buildPerson(name: 'Rudresh'),
-            _buildMoreButton()
-          ])
+      SizedBox(height: Device.margin(context), width: double.infinity),
+      if (true)
+        Padding(padding: EdgeInsets.only(left: 16.0), child: Text('People you\'ve recently paid will show up here.'))
+      else
+        GridView.count(
+            padding: EdgeInsets.symmetric(horizontal: 8),
+            physics: NeverScrollableScrollPhysics(),
+            shrinkWrap: true,
+            crossAxisCount: 4,
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 16,
+            children: [
+              _buildPerson(name: 'Hank'),
+              _buildPerson(name: 'Harleen'),
+              _buildPerson(name: 'Alina'),
+              _buildPerson(name: 'Joe'),
+              _buildPerson(name: 'Hank'),
+              _buildPerson(name: 'Kevin'),
+              _buildPerson(name: 'Rudresh'),
+              _buildMoreButton()
+            ])
     ]);
   }
 
@@ -253,7 +256,8 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
 
   Widget _quickBoostSection() => GestureDetector(
       onTap: () {
-        context.read<AppProvider>().selectedNavigationRailIndex = 1;
+        // context.read<AppProvider>().selectedNavigationRailIndex = 1;
+        Get.toNamed(AppRouter.loanPageRoute);
       },
       child: Padding(padding: EdgeInsets.all(Device.margin(context)), child: Image.asset(Images.quickBoost)));
 
