@@ -10,7 +10,7 @@ TransactionResponse _$TransactionResponseFromJson(Map<String, dynamic> json) =>
     TransactionResponse(
       paymentId: json['payment_id'] as int,
       status: json['status'] as String,
-      amount: json['amount'] as String,
+      amount: Helper.toDouble(json['amount']),
       currency: json['currency'] as String,
       createdAt: json['created_at'] as String? ?? '',
       description: json['description'] as String? ?? '',

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:folomoney/config/keys.dart';
 import 'package:folomoney/pages/home/add_money/add_money.dart';
+import 'package:folomoney/pages/home/add_money/add_money_status.dart';
 import 'package:folomoney/pages/home/dashboard/cs_tips.dart';
 import 'package:folomoney/pages/home/dashboard/yuong_credit.dart';
 import 'package:folomoney/pages/home/home.dart';
@@ -52,6 +53,7 @@ class AppRouter {
   static const profilePageRoute = '/profile';
   static const receiveMoneyPageRoute = '/receive-money';
   static const addMoneyPageRoute = '/add-money';
+  static const addMoneyStatusPageRoute = '/add-money/status';
   static const loanPageRoute = '/loan';
 }
 
@@ -118,6 +120,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(ReceiveMoneyPage(), settings);
     case AppRouter.addMoneyPageRoute:
       return _getPageRoute(AddMoneyPage(), settings);
+      case AppRouter.addMoneyStatusPageRoute:
+      return _getPageRoute(AddMoneyStatusPage(), settings);
     case AppRouter.loanPageRoute:
       return _getPageRoute(Loan(), settings);
     default:

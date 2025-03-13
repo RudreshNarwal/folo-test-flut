@@ -1,3 +1,4 @@
+import 'package:folomoney/utilities/helper.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'transaction_response.g.dart';
@@ -20,7 +21,8 @@ class TransactionResponse {
 
   final String status;
 
-  final String amount;
+  @JsonKey(fromJson: Helper.toDouble)
+  final double amount;
 
   final String currency;
 

@@ -1,7 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:folomoney/app_router.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
+import 'package:get/get.dart';
 
 import '../../../config/keys.dart';
 import '../../../layout/device.dart';
@@ -177,13 +180,18 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
                         SizedBox(height: 12),
 
                         // Use theme-styled chip widgets
-                        Wrap(spacing: 10, runSpacing: 10, children: [
+                        SingleChildScrollView(scrollDirection: Axis.horizontal ,child: Row(children: [
                           _buildAmountChip(context, '500'),
+                          SizedBox(width: 8),
                           _buildAmountChip(context, '1,000'),
+                          SizedBox(width: 8),
                           _buildAmountChip(context, '2,000'),
+                          SizedBox(width: 8),
                           _buildAmountChip(context, '5,000'),
-                          _buildAmountChip(context, '10,000')
-                        ])
+                          SizedBox(width: 8),
+                          _buildAmountChip(context, '10,000'),
+                          SizedBox(width: 8)
+                        ]))
                       ]))
                 ]))),
 
@@ -206,7 +214,7 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
                   child: BlocConsumer<WalletBloc, WalletState>(listener: (context, state) {
                     if (state is MoneyAddedState) {
                       GetFolo.successSnackBar(context, content: state.topUpResponse.message);
-                      Navigator.of(context).pop();
+                      Get.toNamed(AppRouter.addMoneyStatusPageRoute);
                     } else if (state is AddingMoneyErrorState) {
                       GetFolo.errorSnackBar(context, content: state.message);
                     }
@@ -278,7 +286,7 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
               borderRadius: BorderRadius.circular(8),
             ),
             child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 child: Text('Ksh $amount',
                     style: Theme.of(context)
                         .textTheme
