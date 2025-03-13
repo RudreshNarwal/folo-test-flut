@@ -8,23 +8,21 @@ part of 'transaction_response.dart';
 
 TransactionResponse _$TransactionResponseFromJson(Map<String, dynamic> json) =>
     TransactionResponse(
-      pkid: json['pkid'] as int,
-      createdOn: DateTime.parse(json['created_on'] as String),
-      type: json['type'] as String,
-      isActive: json['is_active'] as bool? ?? false,
+      paymentId: json['payment_id'] as int,
       status: json['status'] as String,
-      amount: Helper.toInt(json['amount']),
-      updatedOn: DateTime.parse(json['updated_on'] as String),
+      amount: json['amount'] as String,
+      currency: json['currency'] as String,
+      createdAt: json['created_at'] as String? ?? '',
+      description: json['description'] as String? ?? '',
     );
 
 Map<String, dynamic> _$TransactionResponseToJson(
         TransactionResponse instance) =>
     <String, dynamic>{
-      'pkid': instance.pkid,
-      'created_on': instance.createdOn.toIso8601String(),
-      'updated_on': instance.updatedOn.toIso8601String(),
-      'is_active': instance.isActive,
-      'type': instance.type,
+      'payment_id': instance.paymentId,
       'status': instance.status,
       'amount': instance.amount,
+      'currency': instance.currency,
+      'created_at': instance.createdAt,
+      'description': instance.description,
     };

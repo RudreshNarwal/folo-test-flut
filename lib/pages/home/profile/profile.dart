@@ -57,22 +57,30 @@ class _ProfilePageState extends State<ProfilePage> {
                 // Profile Picture and Greeting
                 Padding(
                     padding: EdgeInsets.all(Device.margin(context)),
-                    child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [BackButton(color: Colors.white), GestureDetector(onTap: () {}, child: Text('Edit Profile', style: TextStyle(color: Colors.white)))])),
+                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      BackButton(color: Colors.white),
+                      GestureDetector(
+                          onTap: () {
+                            Get.toNamed(AppRouter.profileDetailPageRoute);
+                          },
+                          child: Text('Edit Profile', style: TextStyle(color: Colors.white)))
+                    ])),
                 SizedBox(height: 8),
                 // Available Balance
-                ListTile(
-                    onTap: () {
-                      Get.toNamed(AppRouter.profileDetailPageRoute);
-                    },
-                    leading: CircleAvatar(radius: 22, backgroundImage: AssetImage(Images.profilePicture)),
-                    title: GetFolo.user().firstName.isEmpty
-                        ? Text('Welcome!', style: TextStyle(color: Colors.white))
-                        : Text('${camelize(GetFolo.user().firstName)} ${camelize(GetFolo.user().lastName)}',
-                            style: TextStyle(fontSize: 12, height: 2, color: Colors.white)),
-                    subtitle: Text('${GetFolo.user().countryCode.replaceAll('+', '')}${GetFolo.user().mobile}',
-                        style: TextStyle(fontSize: 12, height: 1.82, color: Colors.white))),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: ListTile(
+                      onTap: () {
+                        Get.toNamed(AppRouter.profileDetailPageRoute);
+                      },
+                      leading: CircleAvatar(radius: 22, backgroundImage: AssetImage(Images.profilePicture)),
+                      title: GetFolo.user().firstName.isEmpty
+                          ? Text('Welcome!', style: TextStyle(color: Colors.white))
+                          : Text('${camelize(GetFolo.user().firstName)} ${camelize(GetFolo.user().lastName)}',
+                              style: TextStyle(fontSize: 12, height: 2, color: Colors.white)),
+                      subtitle: Text('${GetFolo.user().countryCode.replaceAll('+', '')}${GetFolo.user().mobile}',
+                          style: TextStyle(fontSize: 12, height: 1.82, color: Colors.white))),
+                ),
                 SizedBox(height: 14),
                 Container(
                     padding: EdgeInsets.symmetric(horizontal: 20),

@@ -11,7 +11,7 @@ class GettingPaymentHistoryState extends PaymentState {}
 class PaymentHistoryReceivedState extends PaymentState {
   const PaymentHistoryReceivedState({required this.transactions});
 
-  final List<TransactionResponse> transactions;
+  final List<TransactionResponseOld> transactions;
 
   List<Object> get props => [transactions];
 }
@@ -65,7 +65,7 @@ class GettingPaymentStatusState extends PaymentState {}
 class PaymentStatusReceivedState extends PaymentState {
   const PaymentStatusReceivedState({required this.transaction});
 
-  final TransactionResponse transaction;
+  final TransactionResponseOld transaction;
 
   List<Object> get props => [transaction];
 }

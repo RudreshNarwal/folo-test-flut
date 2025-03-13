@@ -153,7 +153,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
             if (route != null) {
               Get.toNamed(route);
             } else {
-              GetFolo.snackBar(context, content: 'Your wallet creation is under review. You\'ll have full access to all features once approved');
+              GetFolo.snackBar(context, content: 'Full access is on the way! Please allow 24-48 hours for activation');
             }
           }
         },
@@ -185,7 +185,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
 
   Widget _billButton({required IconData icon, required String label}) => InkWell(
         onTap: () {
-          GetFolo.snackBar(context, content: 'Your wallet creation is under review. You\'ll have full access to all features once approved');
+          GetFolo.snackBar(context, content: 'Full access is on the way! Please allow 24-48 hours for activation');
         },
         child: Column(children: [
           Container(

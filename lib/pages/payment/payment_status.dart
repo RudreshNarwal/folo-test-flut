@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/app_router.dart';
 import 'package:folomoney/config/colors.dart';
-import 'package:folomoney/models/transaction_response.dart';
+import 'package:folomoney/models/transaction_response_old.dart';
 import 'package:folomoney/utilities/get_folo.dart';
 import 'package:folomoney/widgets/folo_button.dart';
 import 'package:get/get.dart';
@@ -160,7 +160,7 @@ class _PaymentStatusState extends State<PaymentStatus> {
     }
   }
 
-  Widget _getActionable({required String status, required TransactionResponse response}) {
+  Widget _getActionable({required String status, required TransactionResponseOld response}) {
     if (status == 'Failed') {
       return Padding(
           padding: const EdgeInsets.all(16.0),

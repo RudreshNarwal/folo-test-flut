@@ -23,4 +23,50 @@ class GetFolo {
   static void snackBar(BuildContext context, {required String content}) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(content), behavior: SnackBarBehavior.floating, showCloseIcon: true));
   }
+
+  static void errorSnackBar(BuildContext context, {required String content}) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Row(
+          children: [Icon(Icons.error_outline, color: Colors.white), SizedBox(width: 8), Expanded(child: Text(content))],
+        ),
+        backgroundColor: Colors.red.shade700,
+        behavior: SnackBarBehavior.floating,
+        showCloseIcon: true));
+  }
+
+  static void successSnackBar(BuildContext context, {required String content}) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Row(
+          children: [Icon(Icons.check_circle_outline, color: Colors.white), SizedBox(width: 8), Expanded(child: Text(content))],
+        ),
+        backgroundColor: Colors.green.shade600,
+        behavior: SnackBarBehavior.floating,
+        showCloseIcon: true));
+  }
+
+  static void loadingSnackBar(BuildContext context, {required String content}) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Row(
+          children: [
+            SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            ),
+            SizedBox(width: 16),
+            Expanded(child: Text(content))
+          ],
+        ),
+        duration: const Duration(seconds: 30),
+        backgroundColor: Colors.blue.shade700,
+        behavior: SnackBarBehavior.floating,
+        showCloseIcon: false));
+  }
+
+  static void dismissSnackBar(BuildContext context) {
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+  }
 }

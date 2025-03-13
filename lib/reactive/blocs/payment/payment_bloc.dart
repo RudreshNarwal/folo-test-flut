@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:folomoney/models/plan_response.dart';
-import '../../../models/transaction_response.dart';
+import '../../../models/transaction_response_old.dart';
 import '../../../services/payment_service.dart';
 
 part 'payment_event.dart';

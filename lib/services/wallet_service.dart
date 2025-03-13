@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 
 import '../config/endpoint.dart';
 import '../models/api_exception.dart';
+import '../models/top_up_response.dart';
+import '../models/wallet_response.dart';
 import 'api_client.dart';
 
 class WalletService {
@@ -14,4 +16,22 @@ class WalletService {
       throw ApiException(e.message);
     }
   }
-} 
+
+  Future<WalletResponse> getWallet() async {
+    try {
+      final response = await _client.get(Endpoint.myWallet);
+      return WalletResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<TopUpResponse> addMoney(Map<String, dynamic> data) async {
+    try {
+      final response = await _client.post(Endpoint.topUp, data: data);
+      return TopUpResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+}
