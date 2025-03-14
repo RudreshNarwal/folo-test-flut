@@ -58,6 +58,12 @@ class _AddMoneyStatusPageState extends State<AddMoneyStatusPage> {
           subHeading: 'Don’t worry. Amount will not be deducted.',
           lottie: LottieLocal.failed,
           headingColor: Colors.red);
+    } else if (_transactionStatus == TransactionStatus.pending) {
+      return const LoadingScreen(
+          heading: 'Transaction Pending!',
+          subHeading: 'We will Update the status in 1-2 business working hours',
+          lottie: LottieLocal.failed,
+          headingColor: Colors.red);
     }
     return const LoadingScreen(
         heading: 'Transaction in Progress',
