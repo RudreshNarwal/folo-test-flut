@@ -22,6 +22,7 @@ class AddMoneyPage extends StatefulWidget {
 class _AddMoneyPageState extends State<AddMoneyPage> {
   final GlobalKey<FormBuilderState> _formKey = GlobalKey<FormBuilderState>();
   final ValueNotifier<String?> _amountNotifier = ValueNotifier(null);
+  int? walletId;
   final FocusNode _amountFocusNode = FocusNode();
 
   @override
@@ -180,18 +181,20 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
                         SizedBox(height: 12),
 
                         // Use theme-styled chip widgets
-                        SingleChildScrollView(scrollDirection: Axis.horizontal ,child: Row(children: [
-                          _buildAmountChip(context, '500'),
-                          SizedBox(width: 8),
-                          _buildAmountChip(context, '1,000'),
-                          SizedBox(width: 8),
-                          _buildAmountChip(context, '2,000'),
-                          SizedBox(width: 8),
-                          _buildAmountChip(context, '5,000'),
-                          SizedBox(width: 8),
-                          _buildAmountChip(context, '10,000'),
-                          SizedBox(width: 8)
-                        ]))
+                        SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(children: [
+                              _buildAmountChip(context, '500'),
+                              SizedBox(width: 8),
+                              _buildAmountChip(context, '1,000'),
+                              SizedBox(width: 8),
+                              _buildAmountChip(context, '2,000'),
+                              SizedBox(width: 8),
+                              _buildAmountChip(context, '5,000'),
+                              SizedBox(width: 8),
+                              _buildAmountChip(context, '10,000'),
+                              SizedBox(width: 8)
+                            ]))
                       ]))
                 ]))),
 
@@ -212,9 +215,13 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
                   padding: EdgeInsets.all(Device.margin(context)),
                   width: double.infinity,
                   child: BlocConsumer<WalletBloc, WalletState>(listener: (context, state) {
+                    if (state is WalletRetrievedState) {
+                      walletId = state.wallet.walletId;
+                    }
                     if (state is MoneyAddedState) {
                       GetFolo.successSnackBar(context, content: state.topUpResponse.message);
-                      Get.toNamed(AppRouter.addMoneyStatusPageRoute);
+                      Get.toNamed(AppRouter.addMoneyStatusPageRoute,
+                          parameters: {Keys.walletId: walletId.toString(), Keys.paymentId: state.topUpResponse.transaction.paymentId.toString()});
                     } else if (state is AddingMoneyErrorState) {
                       GetFolo.errorSnackBar(context, content: state.message);
                     }
@@ -246,6 +253,8 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
                                     GetFolo.errorSnackBar(context, content: 'Minimum amount is Ksh 10');
                                   } else if (int.parse(amountValue.replaceAll(',', '')) > 100000) {
                                     GetFolo.errorSnackBar(context, content: 'Maximum amount is Ksh 100,000');
+                                  } else if (walletId == null) {
+                                    GetFolo.errorSnackBar(context, content: 'Retrieving your current balance. Please wait briefly');
                                   }
                                 }
                               },

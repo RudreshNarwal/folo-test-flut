@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../config/endpoint.dart';
 import '../models/api_exception.dart';
 import '../models/top_up_response.dart';
+import '../models/topup_status_response.dart';
 import '../models/wallet_response.dart';
 import 'api_client.dart';
 
@@ -34,4 +35,15 @@ class WalletService {
       throw ApiException(e.message);
     }
   }
+
+  Future<TopupStatusResponse> getTopUpStatus({required int walletId, required int paymentId}) async {
+    try {
+      final response = await _client.get(Endpoint.topUpStatus.replaceAll(':walletId', walletId.toString()).replaceAll(':paymentId', paymentId.toString()));
+      return TopupStatusResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+
 }

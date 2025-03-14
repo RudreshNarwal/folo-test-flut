@@ -31,5 +31,6 @@ class Endpoint {
   static const createWallet = '/api/v1/wallet/create-wallet/';
   static const myWallet = '/api/v1/wallet/';
   static const topUp = '/api/v1/wallet/top-up/';
+  static const topUpStatus = '/api/v1/wallet/:walletId/topups/:paymentId/status/';
 
 }

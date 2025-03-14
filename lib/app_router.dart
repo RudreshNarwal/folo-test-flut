@@ -64,7 +64,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case AppRouter.landingPageRoute:
       if (Helper.isAuthenticated()) {
         // if (Preferences.getBool(Keys.isRegistered) ?? false) {
-          return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
+        return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
         // }
         // return generateRoute(const RouteSettings(name: AppRouter.signUpPageRoute));
       }
@@ -120,8 +120,10 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(ReceiveMoneyPage(), settings);
     case AppRouter.addMoneyPageRoute:
       return _getPageRoute(AddMoneyPage(), settings);
-      case AppRouter.addMoneyStatusPageRoute:
-      return _getPageRoute(AddMoneyStatusPage(), settings);
+    case AppRouter.addMoneyStatusPageRoute:
+      final paymentId = queryParams[Keys.paymentId];
+      final walletId = queryParams[Keys.walletId];
+      return _getPageRoute(AddMoneyStatusPage(paymentId: Helper.toInt(paymentId), walletId: Helper.toInt(walletId)), settings);
     case AppRouter.loanPageRoute:
       return _getPageRoute(Loan(), settings);
     default:

@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import '../../../models/top_up_response.dart';
+import '../../../models/topup_status_response.dart';
 import '../../../services/wallet_service.dart';
 import '../../../models/wallet_response.dart';
 
 part 'wallet_event.dart';
+
 part 'wallet_state.dart';
 
 class WalletBloc extends Bloc<WalletEvent, WalletState> {
@@ -12,9 +14,11 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
     on<CreateWalletEvent>(_onCreateWalletEvent);
     on<RetrieveWalletEvent>(_onRetrieveWalletEvent);
     on<AddMoneyEvent>(_onAddMoneyEvent);
+    on<GetTopUpStatusEvent>(_onGetTopUpStatusEvent);
   }
 
   final _walletService = WalletService();
+  Timer? _statusPollingTimer;
 
   Future<void> _onCreateWalletEvent(CreateWalletEvent event, Emitter<WalletState> emit) async {
     emit(CreatingWalletState());
@@ -25,7 +29,6 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
       emit(CreatingWalletErrorState(message: e.toString()));
     }
   }
-
 
   Future<void> _onRetrieveWalletEvent(RetrieveWalletEvent event, Emitter<WalletState> emit) async {
     emit(RetrievingWalletState());
@@ -47,5 +50,14 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
     }
   }
 
+  Future<void> _onGetTopUpStatusEvent(GetTopUpStatusEvent event, Emitter<WalletState> emit) async {
+    emit(GettingTopUpStatusState());
+    try {
+      final response = await _walletService.getTopUpStatus(walletId: event.walletId, paymentId: event.paymentId);
+      emit(TopUpStatusReceivedState(statusResponse: response));
+    } on Exception catch (e) {
+      emit(GettingTopUpStatusErrorState(message: e.toString()));
+    }
+  }
 
-} 
+}

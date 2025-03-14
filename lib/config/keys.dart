@@ -44,6 +44,7 @@ class Keys {
   static const endDate = 'end_date';
   static const isMonthly = 'is_monthly';
   static const paymentId = 'payment_id';
+  static const walletId = 'wallet_id';
   static const isRegistered = 'is_registered';
   static const introCompleted = 'intro_completed';
   static const signature = 'signature';

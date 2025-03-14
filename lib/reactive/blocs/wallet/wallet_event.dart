@@ -13,3 +13,12 @@ class AddMoneyEvent extends WalletEvent {
 
   List<Object> get props => [data];
 }
+
+class GetTopUpStatusEvent extends WalletEvent {
+  final int paymentId;
+  final int walletId;
+
+  GetTopUpStatusEvent({required this.paymentId, required this.walletId});
+
+  List<Object> get props => [paymentId, walletId];
+}

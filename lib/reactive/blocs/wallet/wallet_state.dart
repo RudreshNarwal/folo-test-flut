@@ -55,4 +55,24 @@ class AddingMoneyErrorState extends WalletState {
   List<Object> get props => [message];
 }
 
+// TopUp Status states
+class GettingTopUpStatusState extends WalletState {}
+
+class TopUpStatusReceivedState extends WalletState {
+  final TopupStatusResponse statusResponse;
+
+  TopUpStatusReceivedState({required this.statusResponse});
+
+  List<Object> get props => [statusResponse];
+}
+
+class GettingTopUpStatusErrorState extends WalletState {
+  final String message;
+
+  GettingTopUpStatusErrorState({required this.message});
+
+  List<Object> get props => [message];
+}
+
+
 
