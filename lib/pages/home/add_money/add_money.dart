@@ -52,12 +52,16 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
         PopupMenuButton<String>(
             icon: Icon(Icons.more_vert),
             onSelected: (value) {
-              if (value == 'support') {
+              if (value == 'history') {
+                Get.toNamed(AppRouter.addMoneyHistoryPageRoute);
                 // Handle support action
                 // For example: Navigate to support page or show support dialog
               }
             },
             itemBuilder: (context) => [
+                  PopupMenuItem<String>(
+                      value: 'history',
+                      child: Row(children: [Icon(Icons.history, color: Theme.of(context).colorScheme.primary), SizedBox(width: 8), Text('History')])),
                   PopupMenuItem<String>(
                       value: 'support',
                       child: Row(children: [Icon(Icons.support_agent, color: Theme.of(context).colorScheme.primary), SizedBox(width: 8), Text('Support')]))

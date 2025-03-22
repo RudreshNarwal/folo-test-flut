@@ -240,7 +240,7 @@ class _AddMoneyStatusPageState extends State<AddMoneyStatusPage> {
                       style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
                       onPressed: () {
                         // Navigate to transaction history
-                        // Get.toNamed(AppRouter.historyRoute);
+                        Get.toNamed(AppRouter.addMoneyHistoryPageRoute);
                       },
                       child: const Text('View History')))
             ])

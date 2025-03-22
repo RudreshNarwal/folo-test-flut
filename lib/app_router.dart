@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:folomoney/config/keys.dart';
 import 'package:folomoney/pages/home/add_money/add_money.dart';
 import 'package:folomoney/pages/home/add_money/add_money_status.dart';
+import 'package:folomoney/pages/home/add_money/add_money_history.dart';
 import 'package:folomoney/pages/home/dashboard/cs_tips.dart';
 import 'package:folomoney/pages/home/dashboard/yuong_credit.dart';
 import 'package:folomoney/pages/home/home.dart';
@@ -55,6 +56,7 @@ class AppRouter {
   static const addMoneyPageRoute = '/add-money';
   static const addMoneyStatusPageRoute = '/add-money/status';
   static const loanPageRoute = '/loan';
+  static const addMoneyHistoryPageRoute = '/add-money/history';
 }
 
 Route<dynamic> generateRoute(RouteSettings settings) {
@@ -126,6 +128,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(AddMoneyStatusPage(paymentId: Helper.toInt(paymentId), walletId: Helper.toInt(walletId)), settings);
     case AppRouter.loanPageRoute:
       return _getPageRoute(Loan(), settings);
+    case AppRouter.addMoneyHistoryPageRoute:
+      return _getPageRoute(const TransactionHistoryPage(), settings);
     default:
       return generateRoute(const RouteSettings(name: AppRouter.introPageRoute));
   }
