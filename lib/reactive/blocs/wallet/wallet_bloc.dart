@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
+import 'package:folomoney/models/transaction_response.dart';
 import '../../../models/top_up_response.dart';
 import '../../../models/topup_status_response.dart';
 import '../../../services/wallet_service.dart';
@@ -15,6 +16,7 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
     on<RetrieveWalletEvent>(_onRetrieveWalletEvent);
     on<AddMoneyEvent>(_onAddMoneyEvent);
     on<GetTopUpStatusEvent>(_onGetTopUpStatusEvent);
+    on<RetrieveTopUpHistoryEvent>(_onRetrieveTopUpHistoryEvent);
   }
 
   final _walletService = WalletService();
@@ -57,6 +59,16 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
       emit(TopUpStatusReceivedState(statusResponse: response));
     } on Exception catch (e) {
       emit(GettingTopUpStatusErrorState(message: e.toString()));
+    }
+  }
+
+    Future<void> _onRetrieveTopUpHistoryEvent(RetrieveTopUpHistoryEvent event, Emitter<WalletState> emit) async {
+    emit(RetrievingTopUpHistoryState());
+    try {
+      final response = await _walletService.getTopUpHistory();
+      emit(TopUpHistoryRetrievedState(response: response));
+    } on Exception catch (e) {
+      emit(RetrievingTopUpHistoryErrorState(message: e.toString()));
     }
   }
 

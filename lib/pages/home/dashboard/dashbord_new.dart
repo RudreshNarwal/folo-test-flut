@@ -130,7 +130,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
                 _buildNavItem(Icons.add_circle_outline, 'Add\nMoney', AppRouter.addMoneyPageRoute),
                 _buildNavItem(Icons.receipt_long, 'Pay\nBills', null),
                 _buildNavItem(Icons.person_pin_outlined, 'Self\nTransfer', null),
-                _buildNavItem(Icons.history, 'History', null)
+                _buildNavItem(Icons.history, 'History', AppRouter.addMoneyHistoryPageRoute)
               ])
             ])),
         SizedBox(height: Device.margin(context)),

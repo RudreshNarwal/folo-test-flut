@@ -32,5 +32,6 @@ class Endpoint {
   static const myWallet = '/api/v1/wallet/';
   static const topUp = '/api/v1/wallet/top-up/';
   static const topUpStatus = '/api/v1/wallet/:walletId/topups/:paymentId/status/';
+  static const topUpHistory = '/api/v1/wallet/transactions/?page=1&page_size=100';
 
 }

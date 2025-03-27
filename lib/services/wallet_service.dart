@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:folomoney/models/transaction_response.dart';
 
 import '../config/endpoint.dart';
 import '../models/api_exception.dart';
@@ -40,6 +41,16 @@ class WalletService {
     try {
       final response = await _client.get(Endpoint.topUpStatus.replaceAll(':walletId', walletId.toString()).replaceAll(':paymentId', paymentId.toString()));
       return TopupStatusResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<List<TransactionResponse>> getTopUpHistory() async {
+    try {
+      final response = await _client.get(Endpoint.topUpHistory);
+      final data = response.data['results'] as List;
+      return data.map((e) => TransactionResponse.fromJson(e)).toList() ;
     } on DioException catch (e) {
       throw ApiException(e.message);
     }

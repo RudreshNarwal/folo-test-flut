@@ -77,7 +77,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       title: GetFolo.user().firstName.isEmpty
                           ? Text('Welcome!', style: TextStyle(color: Colors.white))
                           : Text('${camelize(GetFolo.user().firstName)} ${camelize(GetFolo.user().lastName)}',
-                              style: TextStyle(fontSize: 12, height: 2, color: Colors.white)),
+                              style: TextStyle(fontSize: 16, height: 2, color: Colors.white)),
                       subtitle: Text('${GetFolo.user().countryCode.replaceAll('+', '')}${GetFolo.user().mobile}',
                           style: TextStyle(fontSize: 12, height: 1.82, color: Colors.white))),
                 ),

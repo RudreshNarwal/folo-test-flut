@@ -74,5 +74,24 @@ class GettingTopUpStatusErrorState extends WalletState {
   List<Object> get props => [message];
 }
 
+// Retrieve wallet top-up history
+class RetrievingTopUpHistoryState extends WalletState {}
+
+class TopUpHistoryRetrievedState extends WalletState {
+  final List<TransactionResponse> response;
+
+  TopUpHistoryRetrievedState({required this.response});
+
+  List<Object> get props => [response];
+}
+
+class RetrievingTopUpHistoryErrorState extends WalletState {
+  final String message;
+
+  RetrievingTopUpHistoryErrorState({required this.message});
+
+  List<Object> get props => [message];
+}
+
 
 

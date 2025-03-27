@@ -22,3 +22,5 @@ class GetTopUpStatusEvent extends WalletEvent {
 
   List<Object> get props => [paymentId, walletId];
 }
+
+class RetrieveTopUpHistoryEvent extends WalletEvent {}
