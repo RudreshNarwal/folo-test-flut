@@ -58,7 +58,6 @@ class _TopUpHistoryPageState extends State<TopUpHistoryPage> {
               backgroundColor: theme.colorScheme.surface,
               elevation: 0,
               title: Text('History'),
-              centerTitle: true,
               leading: BackButton(color: theme.colorScheme.onSurface),
             ),
             body: BlocBuilder<WalletBloc, WalletState>(
