@@ -58,7 +58,7 @@ class _CountryFieldState extends State<CountryField> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(widget.labelText, style: Theme.of(context).textTheme.subtitle1),
+            Text(widget.labelText, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8.0),
             GestureDetector(
                 onTap: widget.readonly ? null : () => _selectCountrySheet(field: field),

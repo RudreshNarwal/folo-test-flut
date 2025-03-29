@@ -67,7 +67,8 @@ ThemeData _buildLightTheme() {
         })),
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
       ),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: kPrimaryLight, refreshBackgroundColor: Color(0xffeff0f8)),
+      progressIndicatorTheme:
+          ProgressIndicatorThemeData(color: kPrimaryLight, linearTrackColor: lightColorScheme.surfaceVariant, refreshBackgroundColor: Color(0xffeff0f8)),
       floatingActionButtonTheme: base.floatingActionButtonTheme
           .copyWith(elevation: 2, focusElevation: 0, hoverElevation: 0, highlightElevation: 0, disabledElevation: 0, backgroundColor: Color(0xff007bff)));
 }

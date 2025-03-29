@@ -45,7 +45,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
     WidgetsBinding.instance.addPostFrameCallback((_) {
       try {
         _user = GetFolo.user();
-        if (_user?.gender == null || _user!.documents.length <= 1) {
+        if (_user?.gender == null || _user?.email == null || _user!.documents.length <= 1) {
           // _completeKycSheet();
         }
       } catch (e) {
@@ -94,7 +94,8 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
                             SizedBox(width: Device.margin(context) * 0.5),
                             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text('Hello,', style: TextStyle(color: Colors.white, fontSize: 12)),
-                              Text('${GetFolo.user().firstName}!', style: TextStyle(color: Colors.white, fontSize: 14))
+                              Text('${GetFolo.user().firstName.isEmpty ? 'Guest' : GetFolo.user().firstName}!',
+                                  style: TextStyle(color: Colors.white, fontSize: 14))
                             ])
                           ])),
                       IconButton(
@@ -107,7 +108,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
                 SizedBox(height: 27),
                 // Available Balance
                 Text('Available Balance', style: TextStyle(color: Colors.white, fontSize: 14)),
-                Text('Ksh 0.00', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold)),
+                Text('KES 0.00', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold)),
                 SizedBox(height: 36),
                 Container(
                     padding: EdgeInsets.symmetric(horizontal: 20),
@@ -147,7 +148,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
   Widget _buildNavItem(IconData icon, String label, String? route) {
     return InkWell(
         onTap: () {
-          if (_user?.gender == null || _user!.documents.length <= 1) {
+          if (_user?.gender == null || _user!.email.isEmpty || _user!.documents.length <= 1) {
             Get.toNamed(AppRouter.signUpPageRoute);
           } else {
             if (route != null) {
@@ -203,7 +204,11 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
       Padding(
           padding: EdgeInsets.only(left: 16.0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [Text('People', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)), SizedBox(width: 8.0),Image.asset(Images.kenyaFlag, height: 12)])
+            Row(children: [
+              Text('People', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              SizedBox(width: 8.0),
+              Image.asset(Images.kenyaFlag, height: 12)
+            ])
             // Text('No bills due. Try again these!', style: TextStyle(fontSize: 12, letterSpacing: 0.4))
           ])),
       SizedBox(height: Device.margin(context), width: double.infinity),

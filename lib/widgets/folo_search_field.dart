@@ -15,7 +15,7 @@ class FoloSearchField extends StatelessWidget {
     return FormBuilderTextField(
         name: Keys.search,
         onChanged: onChanged,
-        style: Theme.of(context).textTheme.bodyText1,
+        style: Theme.of(context).textTheme.bodyMedium,
         decoration: InputDecoration(
           prefixIcon: const Icon(Icons.search, size: 20, color: Colors.grey),
           suffixIcon: _suffixIcon(),

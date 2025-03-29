@@ -50,7 +50,7 @@ class _PhotoUploadState extends State<PhotoUpload> {
   Widget build(BuildContext context) {
     return SafeArea(
         child: BlocConsumer<UserBloc, UserState>(
-          bloc: _userBloc,
+            bloc: _userBloc,
             listener: (context, state) {
               if (state is UserDocumentUploadedState) {
                 setState(() {
@@ -60,7 +60,7 @@ class _PhotoUploadState extends State<PhotoUpload> {
               if (state is UploadingUserDocumentErrorState) {
                 GetFolo.snackBar(context, content: state.message);
               }
-              if(state is UserRetrievedState) {
+              if (state is UserRetrievedState) {
                 widget.pageController?.nextPage(duration: const Duration(milliseconds: 200), curve: Curves.easeIn);
               }
               if (state is RetrievingUserErrorState) {
@@ -68,7 +68,7 @@ class _PhotoUploadState extends State<PhotoUpload> {
               }
             },
             builder: (context, state) => Scaffold(
-                resizeToAvoidBottomInset: false,
+                // resizeToAvoidBottomInset: false,
                 body: _body(state: state),
                 bottomNavigationBar: _userDocs.isNotEmpty && _userDocs.length == 1 && _userDocs.values.elementAt(0).isNotEmpty
                     ? Container(
@@ -76,12 +76,23 @@ class _PhotoUploadState extends State<PhotoUpload> {
                         width: double.infinity,
                         child: FilledButton(
                             onPressed: () {
-                              if(state is! RetrievingUserState) {
+                              if (state is! RetrievingUserState) {
                                 _userBloc.add(RetrieveUserEvent());
                               }
                             },
                             child: state is RetrievingUserState ? FoloLoader() : const Text('Next')))
-                    : null)));
+                    : Container(
+                        padding: EdgeInsets.all(Device.margin(context)),
+                        width: double.infinity,
+                        child: FilledButton(
+                            onPressed: () {
+                              try {
+                                _uploadSheet(type: Keys.facialPhoto);
+                              } catch (e) {
+                                print(e);
+                              }
+                            },
+                            child: Text('Upload Selfie'))))));
   }
 
   Widget _body({required UserState state}) => Padding(
