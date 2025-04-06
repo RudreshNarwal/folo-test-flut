@@ -8,7 +8,7 @@ part of 'transaction_response.dart';
 
 TransactionResponse _$TransactionResponseFromJson(Map<String, dynamic> json) =>
     TransactionResponse(
-      paymentId: json['payment_id'] as int,
+      paymentId: (json['payment_id'] as num).toInt(),
       status: json['status'] as String,
       amount: Helper.toDouble(json['amount']),
       currency: json['currency'] as String,

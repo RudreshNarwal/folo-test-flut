@@ -9,7 +9,7 @@ part of 'transaction_response_old.dart';
 TransactionResponseOld _$TransactionResponseOldFromJson(
         Map<String, dynamic> json) =>
     TransactionResponseOld(
-      pkid: json['pkid'] as int,
+      pkid: (json['pkid'] as num).toInt(),
       createdOn: DateTime.parse(json['created_on'] as String),
       type: json['type'] as String,
       isActive: json['is_active'] as bool? ?? false,

@@ -8,7 +8,7 @@ part of 'topup_status_response.dart';
 
 TopupStatusResponse _$TopupStatusResponseFromJson(Map<String, dynamic> json) =>
     TopupStatusResponse(
-      topupId: json['topupId'] as int,
+      topupId: (json['topupId'] as num).toInt(),
       externalUniqueId: json['externalUniqueId'] as String,
       status: json['status'] as String,
       amount: (json['amount'] as num).toDouble(),
@@ -16,7 +16,7 @@ TopupStatusResponse _$TopupStatusResponseFromJson(Map<String, dynamic> json) =>
       description: json['description'] as String,
       type: json['type'] as String,
       gateway: json['gateway'] as String,
-      walletId: json['walletId'] as int,
+      walletId: (json['walletId'] as num).toInt(),
       created: json['created'] as String,
       additionalFields: (json['additionalFields'] as List<dynamic>)
           .map((e) => AdditionalField.fromJson(e as Map<String, dynamic>))

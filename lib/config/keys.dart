@@ -85,4 +85,7 @@ class Keys {
   static const profilePhoto = 'profile_photo';
   static const addressType = 'address_type';
   static const facialPhoto = 'facial_photo';
+  static const accountNumber = 'account_number';
+  static const currentBalance = 'current_balance';
+  static const availableBalance = 'available_balance';
 }

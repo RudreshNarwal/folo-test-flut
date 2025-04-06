@@ -7,7 +7,7 @@ part of 'user.dart';
 // **************************************************************************
 
 User _$UserFromJson(Map<String, dynamic> json) => User(
-      pkid: json['pkid'] as int,
+      pkid: (json['pkid'] as num).toInt(),
       id: json['id'] as String,
       lastLogin: json['last_login'] == null
           ? null

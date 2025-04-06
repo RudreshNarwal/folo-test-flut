@@ -1,5 +1,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
+import '../config/keys.dart';
+
 part 'wallet_response.g.dart';
 
 @JsonSerializable()
@@ -12,11 +14,12 @@ class WalletResponse {
     required this.currency,
     required this.availableBalance,
     required this.currentBalance,
+    required this.accountNumber
   });
 
   factory WalletResponse.fromJson(Map<String, dynamic> json) => _$WalletResponseFromJson(json);
 
-  @JsonKey(name: 'wallet_id')
+  @JsonKey(name: Keys.walletId)
   final int walletId;
   
   final String name;
@@ -27,11 +30,15 @@ class WalletResponse {
   
   final String currency;
   
-  @JsonKey(name: 'available_balance')
+  @JsonKey(name: Keys.availableBalance)
   final String availableBalance;
   
-  @JsonKey(name: 'current_balance')
+  @JsonKey(name: Keys.currentBalance)
   final String currentBalance;
+
+  @JsonKey(name: Keys.accountNumber)
+  final String? accountNumber;
+
 
   Map<String, dynamic> toJson() => _$WalletResponseToJson(this);
 }

@@ -7,8 +7,8 @@ part of 'plan_response.dart';
 // **************************************************************************
 
 PlanResponse _$PlanResponseFromJson(Map<String, dynamic> json) => PlanResponse(
-      id: json['id'] as int,
-      durationDays: json['duration_days'] as int,
+      id: (json['id'] as num).toInt(),
+      durationDays: (json['duration_days'] as num).toInt(),
       createdOn: DateTime.parse(json['created_on'] as String),
       price: Helper.toInt(json['price']),
       isActive: json['is_active'] as bool? ?? false,
