@@ -146,7 +146,7 @@ class _ReceiveMoneyPageState extends State<ReceiveMoneyPage> {
                               color: Colors.black
                           ),
                           embeddedImage: AssetImage(Images.qrFolo),
-                          embeddedImageStyle: QrEmbeddedImageStyle(size: Size(60, 60))
+                          embeddedImageStyle: QrEmbeddedImageStyle(size: Size(70, 70))
                       );
                     } else {
                       return Text("Failed to generate QR code");
