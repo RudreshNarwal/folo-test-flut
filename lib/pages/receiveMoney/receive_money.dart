@@ -131,7 +131,7 @@ class _ReceiveMoneyPageState extends State<ReceiveMoneyPage> {
                         height: 260,
                         child: Center(child: CircularProgressIndicator()),
                       );
-                    } else if (snapshot.hasData) {
+                    } else if (snapshot.connectionState == ConnectionState.active && snapshot.hasData) {
                       return QrImageView(
                           data: snapshot.data!,
                           version: QrVersions.auto,
@@ -149,7 +149,22 @@ class _ReceiveMoneyPageState extends State<ReceiveMoneyPage> {
                           embeddedImageStyle: QrEmbeddedImageStyle(size: Size(70, 70))
                       );
                     } else {
-                      return Text("Failed to generate QR code");
+                      return QrImageView(
+                          data: base64Encode(utf8.encode(jsonEncode(walletDetails))),
+                          version: QrVersions.auto,
+                          size: 260,
+                          gapless: true,
+                          eyeStyle: QrEyeStyle(
+                              eyeShape: QrEyeShape.square,
+                              color: Colors.black
+                          ),
+                          dataModuleStyle: QrDataModuleStyle(
+                              dataModuleShape: QrDataModuleShape.square,
+                              color: Colors.black
+                          ),
+                          embeddedImage: AssetImage(Images.qrFolo),
+                          embeddedImageStyle: QrEmbeddedImageStyle(size: Size(70, 70))
+                      );
                     }
                   },
                 ),

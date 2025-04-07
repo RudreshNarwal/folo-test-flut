@@ -23,7 +23,7 @@ class ConnectionStatusListener {
 
   Stream get connectionChange => connectionChangeController.stream;
 
-  void _connectionChange(ConnectivityResult result) {
+  void _connectionChange(List<ConnectivityResult> result) {
     checkConnection();
   }
 

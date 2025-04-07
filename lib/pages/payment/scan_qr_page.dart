@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:folomoney/app_router.dart';
+import 'package:folomoney/utilities/get_folo.dart';
 import 'package:get/get.dart';
 import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
 import 'package:image_picker/image_picker.dart';
@@ -65,13 +66,40 @@ class _ScanQrPageState extends State<ScanQrPage> {
     }
   }
 
-  Future<void> _scanFromGallery() async {
-    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
-    if (image != null && mounted) {
-      // Placeholder: Actual gallery scanning logic needed here
-      _showResultDialog("Gallery Scan Feature Not Implemented (Path: ${image.path})");
-    }
-  }
+  // Future<void> _scanFromGallery() async {
+  //   final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+  //   if (image != null && mounted) {
+  //     try {
+  //       // Pause the camera while processing gallery image
+  //       controller?.pauseCamera();
+  //       // Create a file from the selected image
+  //       final File imageFile = File(image.path);
+  //       // Use the QR scanner to process the image
+  //       final scanData = await controller?.scanImage(imageFile);
+  //       if (scanData != null && scanData.code != null && scanData.code!.isNotEmpty) {
+  //         // Successfully scanned QR code from gallery image
+  //         setState(() {
+  //           result = scanData.code;
+  //         });
+  //         // Show the result dialog using the existing method
+  //         _showResultDialog(result!);
+  //       } else {
+  //         // No QR code found in the image
+  //         GetFolo.errorSnackBar(context, content: 'No QR code detected in the selected image');
+  //         // Resume camera scanning
+  //         controller?.resumeCamera();
+  //       }
+  //     } catch (e) {
+  //       // Handle any errors that occur during scanning
+  //       GetFolo.errorSnackBar(context, content: 'Error scanning image: ${e.toString()}');
+  //       // Resume camera scanning
+  //       controller?.resumeCamera();
+  //     }
+  //   } else {
+  //     // User canceled image selection - resume camera
+  //     controller?.resumeCamera();
+  //   }
+  // }
 
   void _showMyQR() {
     Get.toNamed(AppRouter.receiveMoneyPageRoute);
@@ -80,25 +108,19 @@ class _ScanQrPageState extends State<ScanQrPage> {
   void _showResultDialog(String scanResult) {
     controller?.pauseCamera();
     showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('QR Code Result'),
-          content: SelectableText('Scanned result: $scanResult'),
-          actions: <Widget>[
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return AlertDialog(title: const Text('QR Code Result'), content: SelectableText('Scanned result: $scanResult'), actions: <Widget>[
             TextButton(
-              child: const Text('Scan Again'),
-              onPressed: () {
-                Navigator.of(context).pop();
-                result = null; // Clear result before resuming
-                controller?.resumeCamera();
-              },
-            ),
-          ],
-        );
-      },
-    ).then((_) {
+                child: const Text('Scan Again'),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  result = null; // Clear result before resuming
+                  controller?.resumeCamera();
+                })
+          ]);
+        }).then((_) {
       // Ensure camera resumes if dialog is dismissed otherwise (e.g. back button)
       // Check if it wasn't already resumed by the button.
       if (controller?.getCameraInfo() == CameraFacing.unknown) {
@@ -142,7 +164,7 @@ class _ScanQrPageState extends State<ScanQrPage> {
                     size: 30,
                   ),
                   onPressed: () {
-                      Get.back();
+                    Get.back();
                   })),
 
           // Bottom Panel styled like the screenshot
@@ -188,11 +210,11 @@ class _ScanQrPageState extends State<ScanQrPage> {
             child: Padding(
               padding: const EdgeInsets.all(8.0),
               child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                _buildActionButton(
-                  icon: Icons.image_outlined, // Icon from screenshot
-                  label: 'Scan from\nGallery',
-                  onPressed: _scanFromGallery,
-                ),
+                // _buildActionButton(
+                //   icon: Icons.image_outlined, // Icon from screenshot
+                //   label: 'Scan from\nGallery',
+                //   onPressed: _scanFromGallery,
+                // ),
                 _buildActionButton(
                   icon: Icons.qr_code_scanner, // Icon from screenshot
                   label: 'My QR',
