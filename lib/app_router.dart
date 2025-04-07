@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:folomoney/config/keys.dart';
-import 'package:folomoney/pages/home/add_money/add_money.dart';
-import 'package:folomoney/pages/home/add_money/add_money_status.dart';
-import 'package:folomoney/pages/home/add_money/top_up_history.dart';
 import 'package:folomoney/pages/home/dashboard/cs_tips.dart';
 import 'package:folomoney/pages/home/dashboard/yuong_credit.dart';
 import 'package:folomoney/pages/home/home.dart';
@@ -15,17 +12,18 @@ import 'package:folomoney/pages/home/profile/profileDetail.dart';
 import 'package:folomoney/pages/home/profile/refer.dart';
 import 'package:folomoney/pages/intro_and_splash/intro.dart';
 import 'package:folomoney/pages/intro_and_splash/splash.dart';
-import 'package:folomoney/pages/payment/payment_status.dart';
-import 'package:folomoney/pages/payment/select_premium_page.dart';
-import 'package:folomoney/pages/payment/select_payment_method.dart';
 import 'package:folomoney/pages/auth/signin.dart';
 import 'package:folomoney/pages/auth/signup.dart';
 import 'package:folomoney/pages/auth/verify.dart';
+import 'package:folomoney/pages/payment/scan_qr_page.dart';
 import 'package:folomoney/pages/receiveMoney/receive_money.dart';
 import 'package:folomoney/utilities/preferences.dart';
 import 'package:folomoney/widgets/no_internet.dart';
 
 import 'models/plan_response.dart';
+import 'pages/add_money/add_money.dart';
+import 'pages/add_money/add_money_status.dart';
+import 'pages/add_money/top_up_history.dart';
 import 'pages/home/loan/loan.dart';
 import 'utilities/helper.dart';
 
@@ -56,6 +54,7 @@ class AppRouter {
   static const addMoneyPageRoute = '/add-money';
   static const addMoneyStatusPageRoute = '/add-money/status';
   static const loanPageRoute = '/loan';
+  static const scanQrPageRoute = '/scan-qr';
   static const addMoneyHistoryPageRoute = '/add-money/history';
 }
 
@@ -86,18 +85,6 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(const VerifyPage(), settings);
     case AppRouter.homePageRoute:
       return _getPageRoute(const HomePage(), settings);
-    case AppRouter.premiumPageRoute:
-      return _getPageRoute(const PremiumPage(), settings);
-    case AppRouter.selectPaymentPageRoute:
-      final selectedPlan = settings.arguments as PlanResponse;
-      return _getPageRoute(
-          SelectPaymentMethod(
-            selectedPlan: selectedPlan,
-          ),
-          settings);
-    case AppRouter.paymentStatusPageRoute:
-      final transactionId = queryParams[Keys.transaction_id];
-      return _getPageRoute(PaymentStatus(transactionId: Helper.toInt(transactionId)), settings);
     case AppRouter.creditBuilderPageRoute:
       return _getPageRoute(const CreditBuilderPage(), settings);
     case AppRouter.paymentHistoryPageRoute:
@@ -128,6 +115,9 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(AddMoneyStatusPage(paymentId: Helper.toInt(paymentId), walletId: Helper.toInt(walletId)), settings);
     case AppRouter.loanPageRoute:
       return _getPageRoute(Loan(), settings);
+    case AppRouter.scanQrPageRoute:
+      final walletId = queryParams[Keys.walletId];
+      return _getPageRoute(ScanQrPage(walletId: Helper.toInt(walletId)), settings);
     case AppRouter.addMoneyHistoryPageRoute:
       return _getPageRoute(const TopUpHistoryPage(), settings);
     default:
