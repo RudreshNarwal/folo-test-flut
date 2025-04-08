@@ -6,6 +6,7 @@ import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/layout/shimmer.dart';
 import 'package:get/get.dart';
 
+import '../../config/keys.dart';
 import '../../reactive/blocs/wallet/wallet_bloc.dart';
 
 // Define enum for payment options (can be outside the class)
@@ -29,6 +30,7 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
   bool _isLoading = true;
   String _name = "";
   String _phoneNumber = "";
+  String _account = "";
   bool _isVerified = false;
 
   @override
@@ -71,6 +73,7 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
               _name = "${state.walletDetails.firstName} ${state.walletDetails.lastName}";
               _phoneNumber = state.walletDetails.accountNumber;
               _isVerified = state.walletDetails.status == 'ACTIVE';
+              _account = state.walletDetails.accountNumber;
             });
           } else if (state is RetrievingWalletDetailsState) {
             setState(() {
@@ -383,7 +386,7 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
                       : () {
                           // Access the selected option directly from the state
                           final selectedOptionName = _selectedPaymentOption.toString().split('.').last;
-                          Get.toNamed(AppRouter.mpinPageRoute);
+                          Get.toNamed(AppRouter.mpinPageRoute, parameters: {Keys.name: _name, Keys.accountNumber: _account, Keys.amount: _amountString ?? ''});
                           // Add actual payment logic here
                         }))
         ]));

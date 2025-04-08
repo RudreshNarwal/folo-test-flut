@@ -124,7 +124,10 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       final walletId = queryParams[Keys.walletId];
       return _getPageRoute(EnterAmountPage(walletId: Helper.toInt(walletId)), settings);
     case AppRouter.mpinPageRoute:
-      return _getPageRoute(MpinPage(), settings);
+      final accountNumber = queryParams[Keys.accountNumber];
+      final name = queryParams[Keys.name];
+      final amount = queryParams[Keys.amount];
+      return _getPageRoute(MpinPage(amount: amount ?? '', recipientName: name ?? '', sourceAccountMasked: accountNumber ?? ''), settings);
     case AppRouter.addMoneyHistoryPageRoute:
       return _getPageRoute(const TopUpHistoryPage(), settings);
     default:
