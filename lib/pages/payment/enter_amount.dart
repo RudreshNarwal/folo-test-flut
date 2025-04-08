@@ -1,24 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/config/colors.dart';
-import 'package:folomoney/layout/device.dart';
+import 'package:folomoney/layout/shimmer.dart';
+
+import '../../reactive/blocs/wallet/wallet_bloc.dart';
 
 // Define enum for payment options (can be outside the class)
 enum PaymentOption { dtbBank, mpesa, airtelMoney }
 
 class EnterAmountPage extends StatefulWidget {
-  // Parameters to potentially pass contact info
-  final String name;
-  final String phoneNumber;
-  final bool isVerified;
   final int walletId;
 
-  const EnterAmountPage(
-      {super.key, // Use super parameter key
-      this.name = "Rudresh Narwal", // Default values from screenshot
-      this.phoneNumber = "+245 730287656",
-      this.isVerified = true,
-      required this.walletId});
+  const EnterAmountPage({super.key, required this.walletId});
 
   @override
   State<EnterAmountPage> createState() => _EnterAmountPageState();
@@ -30,19 +24,22 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
   PaymentOption? _selectedPaymentOption = PaymentOption.mpesa; // Default selection
   final double _paymentFee = 1.25;
   String? _amountString; // Initialize with default
+  bool _isLoading = true;
+  String _name = "";
+  String _phoneNumber = "";
+  bool _isVerified = false;
 
   @override
   void initState() {
     super.initState();
-    // Initialize the amount controller with the default value
     _amountController = TextEditingController(text: _amountString);
-    // Add listener to update the amount string whenever controller changes
     _amountController.addListener(() {
-      // Update the raw amount string, handle empty case
       setState(() {
         _amountString = _amountController.text.isEmpty ? "0" : _amountController.text;
       });
     });
+    // Fetch wallet details
+    context.read<WalletBloc>().add(GetWalletDetailsEvent(walletId: widget.walletId));
   }
 
   @override
@@ -64,159 +61,161 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
       onSurface: Colors.black,
       onSurfaceVariant: Colors.grey[600],
     );
-    return Scaffold(
-        // Use Material 3 AppBar styling
-        appBar: AppBar(
-            centerTitle: false,
-            surfaceTintColor: Colors.transparent,
-            // Common in MD3 for clean look
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => Navigator.pop(context),
-            ),
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min, // Prevent Row from taking full width
-                  children: [
-                    Text(
-                      widget.name,
-                      style: textTheme.titleMedium, // Appropriate size for name
-                    ),
-                    if (widget.isVerified) ...[
-                      const SizedBox(width: 4),
-                      Icon(
-                        Icons.verified,
-                        color: colorScheme.primary, // Use theme's primary color
-                        size: 18, // Adjust size as needed
-                      ),
-                    ]
-                  ],
+    return BlocListener<WalletBloc, WalletState>(
+        listener: (context, state) {
+          if (state is WalletDetailsRetrievedState) {
+            setState(() {
+              _isLoading = false;
+              _name = "${state.walletDetails.firstName} ${state.walletDetails.lastName}";
+              _phoneNumber = state.walletDetails.accountNumber;
+              _isVerified = state.walletDetails.status == 'ACTIVE';
+            });
+          } else if (state is RetrievingWalletDetailsState) {
+            setState(() {
+              _isLoading = true;
+            });
+          } else if (state is RetrievingWalletDetailsErrorState) {
+            setState(() {
+              _isLoading = false;
+            });
+            // Handle error
+          }
+        },
+        child: Scaffold(
+            appBar: AppBar(
+                centerTitle: false,
+                surfaceTintColor: Colors.transparent,
+                leading: IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => Navigator.pop(context),
                 ),
-                Text(
-                  widget.phoneNumber,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant, // Slightly muted color for phone
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              PopupMenuButton<String>(
-                  icon: Icon(Icons.more_vert),
-                  onSelected: (String item) {
-                    if (item == 'report') {
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Report user tapped")));
-                    }
-                  },
-                  itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[PopupMenuItem<String>(value: 'report', child: Text('Report User'))])
-            ]),
-        body: Padding(
-            // Add padding around the body content
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-            child: Column(children: [
-              // Spacer pushes the amount entry towards the vertical center
-              const Spacer(),
-
-              // --- Amount Input TextField ---
-              Padding(
-                  // Vertical padding around the text field
-                  padding: const EdgeInsets.symmetric(vertical: 16.0),
-                  // Center the IntrinsicWidth widget
-                  child: Center(
-                      child: IntrinsicWidth(
-                          child: TextField(
-                              controller: _amountController,
-                              // Uncomment when using in your app
-                              autofocus: true,
-                              // Automatically focus the field on load
-                              keyboardType: TextInputType.numberWithOptions(decimal: false),
-                              // Show numeric keyboard (no decimal)
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly // Allow only digits
-                              ],
-                              textAlign: TextAlign.left,
-                              // Align text to the left *within* the TextField itself
-                              style: textTheme.displayLarge?.copyWith(
-                                // Use a large display style
-                                color: colorScheme.onSurface,
-                              ),
-                              decoration: InputDecoration(
-                                border: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                errorBorder: InputBorder.none,
-                                disabledBorder: InputBorder.none,
-                                prefix: Text(
-                                  'KES ', // Currency prefix (ensure space if needed)
-                                  style: textTheme.headlineMedium?.copyWith(
-                                    color: colorScheme.onSurfaceVariant,
-                                  ),
-                                  strutStyle: StrutStyle(
-                                    fontSize: textTheme.headlineMedium?.fontSize, // Match the font size
-                                    height: 1.5, // Provide some line height factor
-                                    forceStrutHeight: true, // Ensure strut height is applied
-                                  ),
-                                ),
-                                hintText: '0',
-                                hintStyle: textTheme.displayLarge?.copyWith(fontWeight: FontWeight.bold, color: colorScheme.onSurface.withOpacity(0.4)),
-                                contentPadding: EdgeInsets.zero,
-                                isCollapsed: true,
-                              ))))),
-
-              const SizedBox(height: 24), // Space between amount and message field
-
-              Center(
-                  child: SizedBox(
-                      width: 120, // 1. Fixed width
-                      child: TextField(
-                          controller: _messageController,
-                          // Uncomment when using in your app
-                          textAlign: TextAlign.center,
-                          // 2. Center the input text horizontally
-                          keyboardType: TextInputType.multiline,
-                          // Allow multi-line input
-                          textCapitalization: TextCapitalization.sentences,
-                          // maxLines: null, // 3. Allow the field to grow vertically (height)
-                          // maxLength: 120, // 4. Set max character length limit
-                          inputFormatters: [
-                            LengthLimitingTextInputFormatter(120), // Enforce max length reliably
-                          ],
-                          decoration: InputDecoration(
-                            hintText: 'Add note',
-                            hintStyle: TextStyle(color: Colors.blue.shade700?.withOpacity(0.9)),
-                            filled: true,
-                            fillColor: Colors.blue.shade50.withOpacity(0.8),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16.0), // Rounded corners
-                              borderSide: BorderSide.none, // No outline border
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16.0),
-                              borderSide: BorderSide.none, // No border when focused
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16.0),
-                              borderSide: BorderSide.none, // No border when enabled
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                            // counterText: "", // Uncomment this line to hide the counter (e.g., "5/120")
+                title: _isLoading
+                    ? AppBarTitleShimmer()
+                    : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(mainAxisSize: MainAxisSize.min, children: [
+                          Text(
+                            _name,
+                            style: textTheme.titleMedium,
                           ),
-                          onChanged: (value) {
-                            // Optional: Handle text changes
-                          }))),
+                          if (_isVerified) ...[const SizedBox(width: 4), Icon(Icons.verified, color: colorScheme.primary, size: 18)]
+                        ]),
+                        Text(_phoneNumber, style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant))
+                      ]),
+                actions: [
+                  PopupMenuButton<String>(
+                      icon: Icon(Icons.more_vert),
+                      onSelected: (String item) {
+                        if (item == 'report') {
+                          // Handle report action
+                        }
+                      },
+                      itemBuilder: (BuildContext context) => [const PopupMenuItem<String>(value: 'report', child: Text('Report'))])
+                ]),
+            body: Padding(
+                // Add padding around the body content
+                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+                child: Column(children: [
+                  // Spacer pushes the amount entry towards the vertical center
+                  const Spacer(),
 
-              const Spacer(),
+                  // --- Amount Input TextField ---
+                  Padding(
+                      // Vertical padding around the text field
+                      padding: const EdgeInsets.symmetric(vertical: 16.0),
+                      // Center the IntrinsicWidth widget
+                      child: Center(
+                          child: IntrinsicWidth(
+                              child: TextField(
+                                  controller: _amountController,
+                                  // Uncomment when using in your app
+                                  autofocus: true,
+                                  // Automatically focus the field on load
+                                  keyboardType: TextInputType.numberWithOptions(decimal: false),
+                                  // Show numeric keyboard (no decimal)
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly // Allow only digits
+                                  ],
+                                  textAlign: TextAlign.left,
+                                  // Align text to the left *within* the TextField itself
+                                  style: textTheme.displayLarge?.copyWith(
+                                    // Use a large display style
+                                    color: colorScheme.onSurface,
+                                  ),
+                                  decoration: InputDecoration(
+                                    border: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    errorBorder: InputBorder.none,
+                                    disabledBorder: InputBorder.none,
+                                    prefix: Text(
+                                      'KES ', // Currency prefix (ensure space if needed)
+                                      style: textTheme.headlineMedium?.copyWith(
+                                        color: colorScheme.onSurfaceVariant,
+                                      ),
+                                      strutStyle: StrutStyle(
+                                        fontSize: textTheme.headlineMedium?.fontSize, // Match the font size
+                                        height: 1.5, // Provide some line height factor
+                                        forceStrutHeight: true, // Ensure strut height is applied
+                                      ),
+                                    ),
+                                    hintText: '0',
+                                    hintStyle: textTheme.displayLarge?.copyWith(fontWeight: FontWeight.bold, color: colorScheme.onSurface.withOpacity(0.4)),
+                                    contentPadding: EdgeInsets.zero,
+                                    isCollapsed: true,
+                                  ))))),
 
-              SizedBox(
-                  width: double.infinity, // Make button stretch full width
-                  child: FilledButton.icon(
-                      icon: const Icon(Icons.payments), // Payment icon
-                      label: const Text('Pay now'),
-                      onPressed: _showPaymentOptionsBottomSheet)),
-              const SizedBox(height: 8)
-            ])));
+                  const SizedBox(height: 24), // Space between amount and message field
+
+                  Center(
+                      child: SizedBox(
+                          width: 120, // 1. Fixed width
+                          child: TextField(
+                              controller: _messageController,
+                              // Uncomment when using in your app
+                              textAlign: TextAlign.center,
+                              // 2. Center the input text horizontally
+                              keyboardType: TextInputType.multiline,
+                              // Allow multi-line input
+                              textCapitalization: TextCapitalization.sentences,
+                              // maxLines: null, // 3. Allow the field to grow vertically (height)
+                              // maxLength: 120, // 4. Set max character length limit
+                              inputFormatters: [
+                                LengthLimitingTextInputFormatter(120), // Enforce max length reliably
+                              ],
+                              decoration: InputDecoration(
+                                hintText: 'Add note',
+                                hintStyle: TextStyle(color: Colors.blue.shade700?.withOpacity(0.9)),
+                                filled: true,
+                                fillColor: Colors.blue.shade50.withOpacity(0.8),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16.0), // Rounded corners
+                                  borderSide: BorderSide.none, // No outline border
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16.0),
+                                  borderSide: BorderSide.none, // No border when focused
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(16.0),
+                                  borderSide: BorderSide.none, // No border when enabled
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                // counterText: "", // Uncomment this line to hide the counter (e.g., "5/120")
+                              ),
+                              onChanged: (value) {
+                                // Optional: Handle text changes
+                              }))),
+
+                  const Spacer(),
+
+                  SizedBox(
+                      width: double.infinity, // Make button stretch full width
+                      child: FilledButton.icon(
+                          icon: const Icon(Icons.payments), // Payment icon
+                          label: const Text('Pay now'),
+                          onPressed: _showPaymentOptionsBottomSheet)),
+                  const SizedBox(height: 8)
+                ]))));
   }
 
   void _showPaymentOptionsBottomSheet() {
@@ -311,7 +310,7 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
           // Title
           Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8.0), // Padding for title
-              child: Text("Select Rudresh's Account to Top Up", style: textTheme.titleMedium)),
+              child: Text("Select ${_name} Account to Top Up", style: textTheme.titleMedium)),
           const SizedBox(height: 16),
           Card(
               elevation: 0,

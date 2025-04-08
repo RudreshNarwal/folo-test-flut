@@ -23,6 +23,7 @@ class Images {
   static const youngCredit = 'assets/images/youngCredit.png';
   static const firstBill = 'assets/images/firstBill.png';
   static const dtb = 'assets/images/dtb.png';
+  static const dtbNormal = 'assets/images/dtbNormal.png';
   static const mpesaText = 'assets/images/mpesaText.png';
   static const almostCompleted = 'assets/images/almostCompleted.png';
   static const money = 'assets/images/money.png';

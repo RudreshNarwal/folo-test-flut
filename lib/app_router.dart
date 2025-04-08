@@ -16,12 +16,12 @@ import 'package:folomoney/pages/auth/signin.dart';
 import 'package:folomoney/pages/auth/signup.dart';
 import 'package:folomoney/pages/auth/verify.dart';
 import 'package:folomoney/pages/payment/enter_amount.dart';
+import 'package:folomoney/pages/payment/mpin.dart';
 import 'package:folomoney/pages/payment/scan_qr_page.dart';
 import 'package:folomoney/pages/receiveMoney/receive_money.dart';
 import 'package:folomoney/utilities/preferences.dart';
 import 'package:folomoney/widgets/no_internet.dart';
 
-import 'models/plan_response.dart';
 import 'pages/add_money/add_money.dart';
 import 'pages/add_money/add_money_status.dart';
 import 'pages/add_money/top_up_history.dart';
@@ -54,10 +54,11 @@ class AppRouter {
   static const receiveMoneyPageRoute = '/receive-money';
   static const addMoneyPageRoute = '/add-money';
   static const addMoneyStatusPageRoute = '/add-money/status';
+  static const addMoneyHistoryPageRoute = '/add-money/history';
   static const loanPageRoute = '/loan';
   static const scanQrPageRoute = '/scan-qr';
   static const enterAmountPageRoute = '/enter-amount';
-  static const addMoneyHistoryPageRoute = '/add-money/history';
+  static const mpinPageRoute = '/enter-mpin';
 }
 
 Route<dynamic> generateRoute(RouteSettings settings) {
@@ -122,6 +123,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case AppRouter.enterAmountPageRoute:
       final walletId = queryParams[Keys.walletId];
       return _getPageRoute(EnterAmountPage(walletId: Helper.toInt(walletId)), settings);
+    case AppRouter.mpinPageRoute:
+      return _getPageRoute(MpinPage(), settings);
     case AppRouter.addMoneyHistoryPageRoute:
       return _getPageRoute(const TopUpHistoryPage(), settings);
     default:

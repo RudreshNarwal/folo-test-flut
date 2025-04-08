@@ -5,6 +5,7 @@ import '../config/endpoint.dart';
 import '../models/api_exception.dart';
 import '../models/top_up_response.dart';
 import '../models/topup_status_response.dart';
+import '../models/wallet_details_response.dart';
 import '../models/wallet_response.dart';
 import 'api_client.dart';
 
@@ -51,6 +52,15 @@ class WalletService {
       final response = await _client.get(Endpoint.topUpHistory);
       final data = response.data['results'] as List;
       return data.map((e) => TransactionResponse.fromJson(e)).toList() ;
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<WalletDetailsResponse> getWalletDetails(int walletId) async {
+    try {
+      final response = await _client.get('${Endpoint.walletDetails}?wallet_id=$walletId');
+      return WalletDetailsResponse.fromJson(response.data);
     } on DioException catch (e) {
       throw ApiException(e.message);
     }

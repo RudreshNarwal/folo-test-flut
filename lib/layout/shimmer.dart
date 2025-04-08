@@ -83,3 +83,33 @@ class ListTileShimmer extends StatelessWidget {
         ));
   }
 }
+
+class AppBarTitleShimmer extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Shimmer.fromColors(
+          baseColor: Colors.grey.shade300,
+          highlightColor: Colors.grey.shade100,
+          child: Container(
+            width: 150,
+            height: 20,
+            color: Colors.white,
+          ),
+        ),
+        SizedBox(height: 4),
+        Shimmer.fromColors(
+          baseColor: Colors.grey.shade300,
+          highlightColor: Colors.grey.shade100,
+          child: Container(
+            width: 120,
+            height: 16,
+            color: Colors.white,
+          ),
+        ),
+      ],
+    );
+  }
+}

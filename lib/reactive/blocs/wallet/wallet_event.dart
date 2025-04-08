@@ -24,3 +24,11 @@ class GetTopUpStatusEvent extends WalletEvent {
 }
 
 class RetrieveTopUpHistoryEvent extends WalletEvent {}
+
+class GetWalletDetailsEvent extends WalletEvent {
+  final int walletId;
+
+  GetWalletDetailsEvent({required this.walletId});
+
+  List<Object> get props => [walletId];
+}
