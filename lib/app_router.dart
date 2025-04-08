@@ -15,6 +15,7 @@ import 'package:folomoney/pages/intro_and_splash/splash.dart';
 import 'package:folomoney/pages/auth/signin.dart';
 import 'package:folomoney/pages/auth/signup.dart';
 import 'package:folomoney/pages/auth/verify.dart';
+import 'package:folomoney/pages/payment/enter_amount.dart';
 import 'package:folomoney/pages/payment/scan_qr_page.dart';
 import 'package:folomoney/pages/receiveMoney/receive_money.dart';
 import 'package:folomoney/utilities/preferences.dart';
@@ -55,6 +56,7 @@ class AppRouter {
   static const addMoneyStatusPageRoute = '/add-money/status';
   static const loanPageRoute = '/loan';
   static const scanQrPageRoute = '/scan-qr';
+  static const enterAmountPageRoute = '/enter-amount';
   static const addMoneyHistoryPageRoute = '/add-money/history';
 }
 
@@ -116,8 +118,10 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case AppRouter.loanPageRoute:
       return _getPageRoute(Loan(), settings);
     case AppRouter.scanQrPageRoute:
+      return _getPageRoute(ScanQrPage(), settings);
+    case AppRouter.enterAmountPageRoute:
       final walletId = queryParams[Keys.walletId];
-      return _getPageRoute(ScanQrPage(walletId: Helper.toInt(walletId)), settings);
+      return _getPageRoute(EnterAmountPage(walletId: Helper.toInt(walletId)), settings);
     case AppRouter.addMoneyHistoryPageRoute:
       return _getPageRoute(const TopUpHistoryPage(), settings);
     default:

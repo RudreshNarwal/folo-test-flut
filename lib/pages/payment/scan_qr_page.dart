@@ -1,15 +1,15 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:folomoney/app_router.dart';
+import 'package:folomoney/config/keys.dart';
 import 'package:folomoney/utilities/get_folo.dart';
 import 'package:get/get.dart';
 import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
 import 'package:image_picker/image_picker.dart';
 
 class ScanQrPage extends StatefulWidget {
-  const ScanQrPage({Key? key, required this.walletId}) : super(key: key);
-
-  final int walletId;
+  const ScanQrPage({Key? key}) : super(key: key);
 
   @override
   State<ScanQrPage> createState() => _ScanQrPageState();
@@ -33,7 +33,7 @@ class _ScanQrPageState extends State<ScanQrPage> {
 
   @override
   void dispose() {
-    controller?.dispose();
+    controller?.stopCamera();
     super.dispose();
   }
 
@@ -47,7 +47,11 @@ class _ScanQrPageState extends State<ScanQrPage> {
             result = scanData.code;
           });
           if (result != null && result!.isNotEmpty) {
-            _showResultDialog(result!);
+            final jsonString = utf8.decode(base64Decode(result!));
+            final resultJson = jsonDecode(jsonString);
+            controller.stopCamera();
+            Get.offNamed(AppRouter.enterAmountPageRoute, parameters: {Keys.walletId: resultJson[Keys.walletId].toString()});
+            // _showResultDialog(result!);
           }
         }
       }
@@ -159,10 +163,7 @@ class _ScanQrPageState extends State<ScanQrPage> {
               top: MediaQuery.of(context).padding.top + 10, // Adjust for status bar
               right: 10,
               child: IconButton(
-                  icon: Icon(
-                    Icons.close,
-                    size: 30,
-                  ),
+                  icon: Icon(Icons.close, size: 30, color: Colors.white),
                   onPressed: () {
                     Get.back();
                   })),
