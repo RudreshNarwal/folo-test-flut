@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:folomoney/app_router.dart';
 import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/layout/shimmer.dart';
+import 'package:get/get.dart';
 
 import '../../reactive/blocs/wallet/wallet_bloc.dart';
 
@@ -373,7 +375,7 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
           SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                  icon: const Icon(Icons.check_circle_outline), // Using a filled check icon
+                  icon: const Icon(Icons.verified_user), // Using a filled check icon
                   label: Text('Pay Securely KES ${totalAmount.toStringAsFixed(2)}'),
                   // Disable button if no option is selected
                   onPressed: _selectedPaymentOption == null
@@ -381,10 +383,7 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
                       : () {
                           // Access the selected option directly from the state
                           final selectedOptionName = _selectedPaymentOption.toString().split('.').last;
-                          Navigator.pop(context); // Close bottom sheet first
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text("Initiating payment of Ksh ${totalAmount.toStringAsFixed(2)} via $selectedOptionName...")),
-                          );
+                          Get.toNamed(AppRouter.mpinPageRoute);
                           // Add actual payment logic here
                         }))
         ]));

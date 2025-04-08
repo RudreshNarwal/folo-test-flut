@@ -183,10 +183,6 @@ class _MpinPageState extends State<MpinPage> {
                   _submitPin(_currentPin);
                 }
               },
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 14), // Button height
-                textStyle: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-              ),
               child: const Text('Submit'),
             ),
           ],
