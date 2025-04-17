@@ -57,7 +57,7 @@ class WalletService {
     try {
       final response = await _client.get(Endpoint.topUpHistory);
       final data = response.data['results'] as List;
-      return data.map((e) => TransactionResponse.fromJson(e)).toList() ;
+      return data.map((e) => TransactionResponse.fromJson(e)).toList();
     } on DioException catch (e) {
       throw ApiException(e.message);
     }
@@ -72,5 +72,23 @@ class WalletService {
     }
   }
 
+  Future<double> getWithdrawalFee({required double amount, required String withdrawalType}) async {
+    try {
+      final response = await _client.get(
+        '${Endpoint.withdrawalFee}?amount=${amount.toInt()}&withdrawal_type=$withdrawalType',
+      );
+      return double.parse(response.data['fee_amount']);
+    } on DioException catch (e) {
+      return 0.0;
+      // throw ApiException(e.message);
+    }
+  }
 
+  Future<void> updateMpin({required String newMpin, required String confirmMpin}) async {
+    try {
+      await _client.post(Endpoint.updateMpin, data: {'new_mpin': newMpin, 'confirm_mpin': confirmMpin});
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
 }

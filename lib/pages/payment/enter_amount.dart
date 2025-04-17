@@ -4,7 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/app_router.dart';
 import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/layout/shimmer.dart';
+import 'package:folomoney/widgets/loader.dart';
 import 'package:get/get.dart';
+import 'package:shimmer/shimmer.dart';
 
 import '../../config/keys.dart';
 import '../../reactive/blocs/wallet/wallet_bloc.dart';
@@ -24,8 +26,8 @@ class EnterAmountPage extends StatefulWidget {
 class _EnterAmountPageState extends State<EnterAmountPage> {
   late TextEditingController _amountController;
   final TextEditingController _messageController = TextEditingController();
-  PaymentOption? _selectedPaymentOption = PaymentOption.mpesa; // Default selection
-  final double _paymentFee = 1.25;
+  PaymentOption? _selectedPaymentOption = PaymentOption.dtbBank; // Default selection
+  double _paymentFee = 0.0;
   String? _amountString; // Initialize with default
   bool _isLoading = true;
   String _name = "";
@@ -212,13 +214,29 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
                               }))),
 
                   const Spacer(),
-
                   SizedBox(
                       width: double.infinity, // Make button stretch full width
-                      child: FilledButton.icon(
-                          icon: const Icon(Icons.payments), // Payment icon
-                          label: const Text('Pay now'),
-                          onPressed: _showPaymentOptionsBottomSheet)),
+                      child: BlocConsumer<WalletBloc, WalletState>(listener: (context, state) {
+                        if (state is WithdrawalFeeReceivedState) {
+                          setState(() {
+                            _paymentFee = state.feeAmount;
+                          });
+                          _showPaymentOptionsBottomSheet();
+                        }
+                      }, builder: (context, state) {
+                        return FilledButton.icon(
+                            icon: const Icon(Icons.payments), // Payment icon
+                            label: state is FetchingWithdrawalFeeState ? FoloLoader() :  const Text('Pay now'),
+                            onPressed: () {
+                              if (_amountString != null && _amountString!.isNotEmpty) {
+                                double amount = double.tryParse(_amountString!) ?? 0.0;
+                                context.read<WalletBloc>().add(GetWithdrawalFeeEvent(amount: amount));
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter an amount')));
+                              }
+                            });
+                      })),
+
                   const SizedBox(height: 8)
                 ]))));
   }
@@ -254,15 +272,29 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
 
   // --- End of bottom sheet method ---
 
-  // --- Private method to build the content of the bottom sheet ---
   Widget _buildPaymentOptionsSheetContent(BuildContext context, StateSetter sheetSetState, String currentAmount) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
-
     // Calculate total amount inside the builder, using the passed currentAmount
     double amountValue = double.tryParse(currentAmount) ?? 0.0;
-    double totalAmount = _selectedPaymentOption == PaymentOption.dtbBank ? amountValue : amountValue + _paymentFee;
+
+    // This will be updated based on API response
+    double totalAmount = amountValue;
+    bool isLoadingFee = false;
+
+    // Helper function to get withdrawal type based on payment option
+    String getWithdrawalType(PaymentOption option) {
+      switch (option) {
+        case PaymentOption.mpesa:
+          return 'KE_DTB_MPESA';
+        case PaymentOption.airtelMoney:
+          return 'KE_DTB_AIRTEL';
+        case PaymentOption.dtbBank:
+        default:
+          return '';
+      }
+    }
 
     // Helper function nested inside the builder to create styled ListTiles
     Widget buildPaymentOptionTile({
@@ -280,17 +312,29 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         trailing: isSelected ? Icon(Icons.check_circle, color: colorScheme.primary) : Icon(Icons.radio_button_off),
         onTap: () {
-          // Use the sheetSetState provided by StatefulBuilder
-          // This updates the visual selection within the sheet AND
-          // updates the main state variable _selectedPaymentOption
-          sheetSetState(() {
+          // Only fetch fee if a different option is selected and not the bank option
+          if (_selectedPaymentOption != value) {
             _selectedPaymentOption = value;
-          });
+
+            // No need to fetch fee for bank transfers (they're free)
+            if (value != PaymentOption.dtbBank) {
+              sheetSetState(() {
+                isLoadingFee = true;
+              });
+            }
+
+            sheetSetState(() {
+              _selectedPaymentOption = value;
+            });
+
+            setState(() {
+              _selectedPaymentOption = value;
+            });
+          }
         },
       );
-    } // End of nested helper function
+    }
 
-    // Return the sheet content structure
     return Padding(
         padding: EdgeInsets.only(
           top: 8.0, // Space for drag handle area
@@ -341,25 +385,31 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    buildPaymentOptionTile(
-                        value: PaymentOption.airtelMoney,
-                        title: "Airtel Money",
-                        leadingIcon: CircleAvatar(
-                          backgroundColor: Colors.red.shade100,
-                          child: Text("A", style: TextStyle(color: Colors.red.shade900, fontWeight: FontWeight.bold)),
-                        ))
+                    // buildPaymentOptionTile(
+                    //     value: PaymentOption.airtelMoney,
+                    //     title: "Airtel Money",
+                    //     leadingIcon: CircleAvatar(
+                    //       backgroundColor: Colors.red.shade100,
+                    //       child: Text("A", style: TextStyle(color: Colors.red.shade900, fontWeight: FontWeight.bold)),
+                    //     ))
                   ]))),
 
-          const SizedBox(height: 24),
+          const SizedBox(height: 12),
 
-          // Fee Information
+          // Fee Information with Shimmer when loading
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                _selectedPaymentOption == PaymentOption.dtbBank ? "Enjoy free Folo to Folo transfers." : "Including a KES${_paymentFee.toStringAsFixed(2)} fee",
-                style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
-              ),
+              if (_selectedPaymentOption == PaymentOption.dtbBank)
+                Text("Enjoy free Folo to Folo transfers.", style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant))
+              else if (isLoadingFee)
+                Shimmer.fromColors(
+                    baseColor: Colors.grey.shade300, highlightColor: Colors.grey.shade100, child: Container(width: 200, height: 16, color: Colors.white))
+              else
+                Text(
+                  "Including a KES ${_paymentFee.toStringAsFixed(2)} fee",
+                  style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                ),
               const SizedBox(width: 4),
               Icon(
                 Icons.info_outline,
@@ -372,23 +422,23 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
 
           // Divider
           const Divider(),
-          const SizedBox(height: 8),
-
           // Final Action Button
           SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
                   icon: const Icon(Icons.verified_user), // Using a filled check icon
-                  label: Text('Pay Securely KES ${totalAmount.toStringAsFixed(2)}'),
+                  label: Text('Pay Securely KES ${(double.tryParse(_amountString ?? "0") ?? 0 + _paymentFee).toStringAsFixed(2)}'),
                   // Disable button if no option is selected
                   onPressed: _selectedPaymentOption == null
                       ? null
                       : () {
                           // Access the selected option directly from the state
                           final selectedOptionName = _selectedPaymentOption.toString().split('.').last;
-                          Get.toNamed(AppRouter.mpinPageRoute, parameters: {Keys.name: _name, Keys.accountNumber: _account, Keys.amount: _amountString ?? ''});
+                          Get.toNamed(AppRouter.mpinPageRoute,
+                              parameters: {Keys.name: _name, Keys.accountNumber: _account, Keys.amount: _amountString ?? '', Keys.paymentOption: selectedOptionName, Keys.description: _amountController.text, Keys.toWalletId: widget.walletId.toString()});
                           // Add actual payment logic here
-                        }))
+                        })),
+          const SizedBox(height: 8)
         ]));
   }
 }

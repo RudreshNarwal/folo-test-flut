@@ -63,7 +63,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
       setState(() {});
     });
     _controller.forward();
-    _walletBloc =BlocProvider.of<WalletBloc>(context);
+    _walletBloc = BlocProvider.of<WalletBloc>(context);
     _walletBloc!.add(RetrieveWalletEvent());
     super.initState();
   }
@@ -125,6 +125,10 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
                     }
                     if(_balance != null) {
                       return Text('KES ${Helper.displayAmount(_balance)}',
+                          style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold));
+                    }
+                    if (state is RetrievingWalletErrorState) {
+                      return Text('KES 0.00}',
                           style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold));
                     }
                     return FoloLoader();

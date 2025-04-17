@@ -26,9 +26,7 @@ class GetFolo {
       final walletJson = jsonDecode(Preferences.getString(Keys.wallet));
       return WalletResponse.fromJson(walletJson);
     } on Exception {
-      // if user is not found in storage, kill the current session
-      // print('User not in storage');
-      throw Exception('Bad user state found in app.');
+      throw Exception('Bad Wallet state found in app.');
     }
   }
 

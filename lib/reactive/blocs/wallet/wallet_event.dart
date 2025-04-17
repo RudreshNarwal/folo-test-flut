@@ -32,3 +32,28 @@ class GetWalletDetailsEvent extends WalletEvent {
 
   List<Object> get props => [walletId];
 }
+
+class GetWithdrawalFeeEvent extends WalletEvent {
+  final double amount;
+  final String withdrawalType;
+
+  GetWithdrawalFeeEvent({
+    required this.amount,
+    this.withdrawalType = 'KE_DTB_MPESA',
+  });
+
+  List<Object> get props => [amount, withdrawalType];
+}
+
+
+class UpdateMpinEvent extends WalletEvent {
+  final String newMpin;
+  final String confirmMpin;
+
+  UpdateMpinEvent({
+    required this.newMpin,
+    required this.confirmMpin
+  });
+
+  List<Object> get props => [newMpin, confirmMpin];
+}

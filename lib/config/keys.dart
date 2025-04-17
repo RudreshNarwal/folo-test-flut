@@ -44,6 +44,7 @@ class Keys {
   static const endDate = 'end_date';
   static const isMonthly = 'is_monthly';
   static const paymentId = 'payment_id';
+  static const paymentOption = 'payment_option';
   static const wallet = 'wallet';
   static const walletId = 'wallet_id';
   static const isRegistered = 'is_registered';
@@ -89,4 +90,6 @@ class Keys {
   static const accountNumber = 'account_number';
   static const currentBalance = 'current_balance';
   static const availableBalance = 'available_balance';
+  static const description = 'description';
+  static const toWalletId = 'to_wallet_id';
 }

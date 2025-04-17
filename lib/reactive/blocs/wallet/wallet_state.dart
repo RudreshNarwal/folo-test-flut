@@ -112,5 +112,35 @@ class RetrievingWalletDetailsErrorState extends WalletState {
   List<Object> get props => [message];
 }
 
+// Withdrawal fee states
+class FetchingWithdrawalFeeState extends WalletState {}
 
+class WithdrawalFeeReceivedState extends WalletState {
+  final double feeAmount;
+
+  WithdrawalFeeReceivedState({required this.feeAmount});
+
+  List<Object> get props => [feeAmount];
+}
+
+class FetchingWithdrawalFeeErrorState extends WalletState {
+  final String message;
+
+  FetchingWithdrawalFeeErrorState({required this.message});
+
+  List<Object> get props => [message];
+}
+
+// MPIN update states
+class UpdatingMpinState extends WalletState {}
+
+class MpinUpdatedState extends WalletState {}
+
+class UpdatingMpinErrorState extends WalletState {
+  final String message;
+
+  UpdatingMpinErrorState({required this.message});
+
+  List<Object> get props => [message];
+}
 

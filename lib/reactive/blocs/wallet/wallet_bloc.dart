@@ -19,6 +19,8 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
     on<GetTopUpStatusEvent>(_onGetTopUpStatusEvent);
     on<RetrieveTopUpHistoryEvent>(_onRetrieveTopUpHistoryEvent);
     on<GetWalletDetailsEvent>(_onGetWalletDetailsEvent);
+    on<GetWithdrawalFeeEvent>(_onGetWithdrawalFeeEvent);
+    on<UpdateMpinEvent>(_onUpdateMpinEvent);
   }
 
   final _walletService = WalletService();
@@ -81,6 +83,36 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
       emit(WalletDetailsRetrievedState(walletDetails: walletDetails));
     } on Exception catch (e) {
       emit(RetrievingWalletDetailsErrorState(message: e.toString()));
+    }
+  }
+
+  // Add this method to WalletBloc
+  Future<void> _onGetWithdrawalFeeEvent(
+      GetWithdrawalFeeEvent event, Emitter<WalletState> emit) async {
+    emit(FetchingWithdrawalFeeState());
+    try {
+      final feeAmount = await _walletService.getWithdrawalFee(
+        amount: event.amount,
+        withdrawalType: event.withdrawalType,
+      );
+      emit(WithdrawalFeeReceivedState(feeAmount: feeAmount));
+    } on Exception catch (e) {
+      emit(FetchingWithdrawalFeeErrorState(message: e.toString()));
+    }
+  }
+
+// Add this method to WalletBloc
+  Future<void> _onUpdateMpinEvent(
+      UpdateMpinEvent event, Emitter<WalletState> emit) async {
+    emit(UpdatingMpinState());
+    try {
+      await _walletService.updateMpin(
+        newMpin: event.newMpin,
+        confirmMpin: event.confirmMpin,
+      );
+      emit(MpinUpdatedState());
+    } on Exception catch (e) {
+      emit(UpdatingMpinErrorState(message: e.toString()));
     }
   }
 
