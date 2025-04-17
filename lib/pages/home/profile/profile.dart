@@ -59,11 +59,11 @@ class _ProfilePageState extends State<ProfilePage> {
                     padding: EdgeInsets.all(Device.margin(context)),
                     child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                       BackButton(color: Colors.white),
-                      GestureDetector(
-                          onTap: () {
-                            Get.toNamed(AppRouter.profileDetailPageRoute);
-                          },
-                          child: Text('Edit Profile', style: TextStyle(color: Colors.white)))
+                      // GestureDetector(
+                      //     onTap: () {
+                      //       Get.toNamed(AppRouter.profileDetailPageRoute);
+                      //     },
+                      //     child: Text('Edit Profile', style: TextStyle(color: Colors.white)))
                     ])),
                 SizedBox(height: 8),
                 // Available Balance

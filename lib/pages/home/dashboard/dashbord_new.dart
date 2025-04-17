@@ -9,10 +9,13 @@ import 'package:folomoney/config/images.dart';
 import 'package:folomoney/layout/device.dart';
 import 'package:folomoney/models/cr_response.dart';
 import 'package:folomoney/reactive/blocs/tu/tu_bloc.dart';
+import 'package:folomoney/reactive/blocs/wallet/wallet_bloc.dart';
 import 'package:folomoney/utilities/get_folo.dart';
 import 'package:folomoney/widgets/folo_button.dart';
+import 'package:folomoney/widgets/loader.dart';
 import 'package:geekyants_flutter_gauges/geekyants_flutter_gauges.dart';
 import 'package:get/get.dart';
+import 'package:shimmer/shimmer.dart';
 
 import '../../../config/colors.dart';
 import '../../../models/user.dart';
@@ -39,6 +42,8 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
   late AnimationController _controller;
   late Animation<double> _animation;
   User? _user;
+  WalletBloc? _walletBloc;
+  String? _balance;
 
   @override
   void initState() {
@@ -58,6 +63,8 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
       setState(() {});
     });
     _controller.forward();
+    _walletBloc =BlocProvider.of<WalletBloc>(context);
+    _walletBloc!.add(RetrieveWalletEvent());
     super.initState();
   }
 
@@ -71,78 +78,89 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
   Widget build(BuildContext context) {
     return Scaffold(
         body: SingleChildScrollView(
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Stack(children: [
-          Container(
-              decoration: BoxDecoration(
-                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [
-                Color(0xFF007BFF), // Bottom color
-                Color(0xFF2E3192) // Top color
-              ])),
-              child: Center(
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-                // Profile Picture and Greeting
-                Padding(
-                    padding: EdgeInsets.all(Device.margin(context)),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      GestureDetector(
-                          onTap: () {
-                            Get.toNamed(AppRouter.profilePageRoute);
-                          },
-                          child: Row(children: [
-                            CircleAvatar(radius: 22, backgroundImage: AssetImage(Images.profilePicture)),
-                            SizedBox(width: Device.margin(context) * 0.5),
-                            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text('Hello,', style: TextStyle(color: Colors.white, fontSize: 12)),
-                              Text('${GetFolo.user().firstName.isEmpty ? 'Guest' : GetFolo.user().firstName}!',
-                                  style: TextStyle(color: Colors.white, fontSize: 14))
-                            ])
-                          ])),
-                      IconButton(
-                          onPressed: () {
-                            Get.toNamed(AppRouter.profilePageRoute);
-                            // GetFolo.snackBar(context, content: 'Your wallet creation is under review. You\'ll have full access to all features once approved');
-                          },
-                          icon: Icon(Icons.settings, color: Colors.white))
-                    ])),
-                SizedBox(height: 27),
-                // Available Balance
-                Text('Available Balance', style: TextStyle(color: Colors.white, fontSize: 14)),
-                Text('KES 0.00', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold)),
-                SizedBox(height: 36),
-                Container(
-                    padding: EdgeInsets.symmetric(horizontal: 20),
-                    height: 25,
-                    decoration:
-                        BoxDecoration(color: Colors.white, borderRadius: BorderRadius.only(topLeft: Radius.circular(40), topRight: Radius.circular(40))))
-              ])))
-        ]),
-        Padding(
-            padding: EdgeInsets.symmetric(horizontal: Device.margin(context) * 2),
-            child: Column(children: [
-              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                _buildNavItem(Icons.qr_code_scanner, 'Scan\n& Pay', AppRouter.scanQrPageRoute),
-                _buildNavItem(Icons.contacts_outlined, 'To Contact\nor Number', null),
-                _buildNavItem(Icons.account_balance, 'To Account\nBank', null),
-                _buildNavItem(Icons.payments_outlined, 'Receive\nMoney', AppRouter.receiveMoneyPageRoute)
-              ]),
-              SizedBox(height: Device.margin(context)),
-              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                _buildNavItem(Icons.add_circle_outline, 'Add\nMoney', AppRouter.addMoneyPageRoute),
-                _buildNavItem(Icons.receipt_long, 'Pay\nBills', null),
-                _buildNavItem(Icons.person_pin_outlined, 'Self\nTransfer', null),
-                _buildNavItem(Icons.history, 'History', AppRouter.addMoneyHistoryPageRoute)
-              ])
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+      Stack(children: [
+        Container(
+            decoration: BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [
+              Color(0xFF007BFF), // Bottom color
+              Color(0xFF2E3192) // Top color
             ])),
-        SizedBox(height: Device.margin(context)),
-        _peopleSection(),
-        _payBillsSection(),
-        SizedBox(height: Device.margin(context) * 2),
-        _quickBoostSection(),
-        // _creditScoreSection(),
-        SizedBox(height: 80)
+            child: Center(
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
+              // Profile Picture and Greeting
+              Padding(
+                  padding: EdgeInsets.all(Device.margin(context)),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    GestureDetector(
+                        onTap: () {
+                          Get.toNamed(AppRouter.profilePageRoute);
+                        },
+                        child: Row(children: [
+                          CircleAvatar(radius: 22, backgroundImage: AssetImage(Images.profilePicture)),
+                          SizedBox(width: Device.margin(context) * 0.5),
+                          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text('Hello,', style: TextStyle(color: Colors.white, fontSize: 12)),
+                            Text('${GetFolo.user().firstName.isEmpty ? 'Guest' : GetFolo.user().firstName}!',
+                                style: TextStyle(color: Colors.white, fontSize: 14))
+                          ])
+                        ])),
+                    IconButton(
+                        onPressed: () {
+                          Get.toNamed(AppRouter.profilePageRoute);
+                          // GetFolo.snackBar(context, content: 'Your wallet creation is under review. You\'ll have full access to all features once approved');
+                        },
+                        icon: Icon(Icons.settings, color: Colors.white))
+                  ])),
+              SizedBox(height: 27),
+              // Available Balance
+              Text('Available Balance', style: TextStyle(color: Colors.white, fontSize: 14)),
+              BlocBuilder<WalletBloc, WalletState>(
+                  bloc: _walletBloc,
+                  builder: (context, state) {
+                    if (state is WalletRetrievedState) {
+                      _balance = state.wallet.availableBalance;
+                      return Text('KES ${Helper.displayAmount(_balance)}',
+                          style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold));
+                    }
+                    if(_balance != null) {
+                      return Text('KES ${Helper.displayAmount(_balance)}',
+                          style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold));
+                    }
+                    return FoloLoader();
+                  }),
+              SizedBox(height: 36),
+              Container(
+                  padding: EdgeInsets.symmetric(horizontal: 20),
+                  height: 25,
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.only(topLeft: Radius.circular(40), topRight: Radius.circular(40))))
+            ])))
       ]),
-    ));
+      Padding(
+          padding: EdgeInsets.symmetric(horizontal: Device.margin(context) * 2),
+          child: Column(children: [
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+              _buildNavItem(Icons.qr_code_scanner, 'Scan\n& Pay', AppRouter.scanQrPageRoute),
+              _buildNavItem(Icons.contacts_outlined, 'To Contact\nor Number', null),
+              _buildNavItem(Icons.account_balance, 'To Account\nBank', null),
+              _buildNavItem(Icons.payments_outlined, 'Receive\nMoney', AppRouter.receiveMoneyPageRoute)
+            ]),
+            SizedBox(height: Device.margin(context)),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+              _buildNavItem(Icons.add_circle_outline, 'Add\nMoney', AppRouter.addMoneyPageRoute),
+              _buildNavItem(Icons.receipt_long, 'Pay\nBills', null),
+              _buildNavItem(Icons.person_pin_outlined, 'Self\nTransfer', null),
+              _buildNavItem(Icons.history, 'History', AppRouter.addMoneyHistoryPageRoute)
+            ])
+          ])),
+      SizedBox(height: Device.margin(context)),
+      _peopleSection(),
+      _payBillsSection(),
+      SizedBox(height: Device.margin(context) * 2),
+      _quickBoostSection(),
+      // _creditScoreSection(),
+      SizedBox(height: 80)
+    ])));
   }
 
   Widget _buildNavItem(IconData icon, String label, String? route) {

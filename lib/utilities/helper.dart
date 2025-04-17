@@ -158,12 +158,16 @@ class Helper {
     }
   }
 
-  static String displayAmount(dynamic amount, {bool showRupeeSymbol = false}) {
+  static String displayAmount(dynamic amount, {bool showKesSymbol = false}) {
     final _amount = double.tryParse(amount.toString());
     if (_amount == null) {
       return '';
     }
-    return NumberFormat.currency(locale: 'en_IN', decimalDigits: 0, symbol: showRupeeSymbol ? '₹' : '').format(_amount.ceil());
+    return NumberFormat.currency(
+        locale: 'en_KE',
+        decimalDigits: 2,
+        symbol: showKesSymbol ? 'KES ' : ''
+    ).format(_amount);
   }
 
   static String snakeCaseToDisplay(String value) {

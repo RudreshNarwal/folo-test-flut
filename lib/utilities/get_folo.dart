@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../config/keys.dart';
 import '../models/user.dart';
+import '../models/wallet_response.dart';
 import 'preferences.dart';
 
 class GetFolo {
@@ -13,6 +14,17 @@ class GetFolo {
     try {
       final userJson = jsonDecode(Preferences.getString(Keys.user));
       return User.fromJson(userJson);
+    } on Exception {
+      // if user is not found in storage, kill the current session
+      // print('User not in storage');
+      throw Exception('Bad user state found in app.');
+    }
+  }
+
+  static WalletResponse wallet() {
+    try {
+      final walletJson = jsonDecode(Preferences.getString(Keys.wallet));
+      return WalletResponse.fromJson(walletJson);
     } on Exception {
       // if user is not found in storage, kill the current session
       // print('User not in storage');

@@ -15,7 +15,7 @@ class WalletResponse {
     required this.availableBalance,
     required this.currentBalance,
     required this.accountNumber,
-    this.mpin = ''
+    this.hasMpin = false
   });
 
   factory WalletResponse.fromJson(Map<String, dynamic> json) => _$WalletResponseFromJson(json);
@@ -31,7 +31,7 @@ class WalletResponse {
   
   final String currency;
 
-  final String mpin;
+  final bool hasMpin;
   
   @JsonKey(name: Keys.availableBalance)
   final String availableBalance;

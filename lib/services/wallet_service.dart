@@ -1,12 +1,16 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:folomoney/models/transaction_response.dart';
 
 import '../config/endpoint.dart';
+import '../config/keys.dart';
 import '../models/api_exception.dart';
 import '../models/top_up_response.dart';
 import '../models/topup_status_response.dart';
 import '../models/wallet_details_response.dart';
 import '../models/wallet_response.dart';
+import '../utilities/preferences.dart';
 import 'api_client.dart';
 
 class WalletService {
@@ -23,6 +27,8 @@ class WalletService {
   Future<WalletResponse> getWallet() async {
     try {
       final response = await _client.get(Endpoint.myWallet);
+      final data = response.data as Map<String, dynamic>;
+      await Preferences.setString(Keys.wallet, jsonEncode(data));
       return WalletResponse.fromJson(response.data);
     } on DioException catch (e) {
       throw ApiException(e.message);
