@@ -19,6 +19,7 @@ import 'package:folomoney/pages/payment/bank/pay_to_bank.dart';
 import 'package:folomoney/pages/payment/enter_amount.dart';
 import 'package:folomoney/pages/payment/mpin.dart';
 import 'package:folomoney/pages/payment/pay_via_phone/pay_via_phone.dart';
+import 'package:folomoney/pages/payment/payment_history.dart';
 import 'package:folomoney/pages/payment/qr/scan_qr_page.dart';
 import 'package:folomoney/pages/receiveMoney/receive_money.dart';
 import 'package:folomoney/utilities/preferences.dart';
@@ -44,7 +45,7 @@ class AppRouter {
   static const selectPaymentPageRoute = '/select-payment-method';
   static const paymentStatusPageRoute = '/paymentStatus';
   static const creditBuilderPageRoute = '/credit-builder';
-  static const paymentHistoryPageRoute = '/payment-history';
+  static const paymentHistoryPageRoute = '/profile-payment-history';
   static const referPageRoute = '/refer';
   static const faqPageRoute = '/faq';
   static const aboutPageRoute = '/about-us';
@@ -61,8 +62,9 @@ class AppRouter {
   static const scanQrPageRoute = '/scan-qr';
   static const enterAmountPageRoute = '/enter-amount';
   static const mpinPageRoute = '/enter-mpin';
-  static const payViaPhone = '/pay-via-phone';
-  static const payToBank = '/pay-to-bank';
+  static const payViaPhoneRoute = '/pay-via-phone';
+  static const payToBankRoute = '/pay-to-bank';
+  static const paymentHistoryRoute = '/payment-history';
 }
 
 Route<dynamic> generateRoute(RouteSettings settings) {
@@ -95,7 +97,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case AppRouter.creditBuilderPageRoute:
       return _getPageRoute(const CreditBuilderPage(), settings);
     case AppRouter.paymentHistoryPageRoute:
-      return _getPageRoute(const PaymentHistory(), settings);
+      return _getPageRoute(const ProfilePaymentHistory(), settings);
     case AppRouter.referPageRoute:
       return _getPageRoute(const Refer(), settings);
     case AppRouter.faqPageRoute:
@@ -134,13 +136,24 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       final toWalletId = queryParams[Keys.toWalletId];
       final description = queryParams[Keys.description];
       final paymentOption = queryParams[Keys.paymentOption];
-      return _getPageRoute(MpinPage(amount: amount ?? '', recipientName: name ?? '', sourceAccountMasked: accountNumber ?? '', toWalletId: toWalletId ??'', paymentOption: paymentOption ??'', description: description ?? '',), settings);
+      return _getPageRoute(
+          MpinPage(
+            amount: amount ?? '',
+            recipientName: name ?? '',
+            sourceAccountMasked: accountNumber ?? '',
+            toWalletId: toWalletId ?? '',
+            paymentOption: paymentOption ?? '',
+            description: description ?? '',
+          ),
+          settings);
     case AppRouter.addMoneyHistoryPageRoute:
       return _getPageRoute(const TopUpHistoryPage(), settings);
-      case AppRouter.payViaPhone:
+    case AppRouter.payViaPhoneRoute:
       return _getPageRoute(const PayByPhonePage(), settings);
-      case AppRouter.payToBank:
+    case AppRouter.payToBankRoute:
       return _getPageRoute(const PayToBankPage(), settings);
+    case AppRouter.paymentHistoryRoute:
+      return _getPageRoute(const PaymentHistoryPage(), settings);
     default:
       return generateRoute(const RouteSettings(name: AppRouter.introPageRoute));
   }

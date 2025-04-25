@@ -11,7 +11,6 @@ import 'package:folomoney/widgets/loader.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 
-import '../../widgets/folo_button.dart';
 
 class SignIn extends StatefulWidget {
   const SignIn({super.key});

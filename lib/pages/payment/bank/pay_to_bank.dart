@@ -130,7 +130,7 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
     _accountNumberController.clear();
     _bankCodeController.clear();
     _branchCodeController.clear();
-    
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -162,8 +162,8 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                 Text(
                   'Enter account details to add a new beneficiary',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                 ),
                 const SizedBox(height: 24),
                 TextFormField(
@@ -171,7 +171,8 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                   decoration: InputDecoration(
                     labelText: 'Account Holder Name',
                     hintText: 'Enter full name as per bank records',
-                    prefixIcon: Icon(Icons.person_outline, 
+                    prefixIcon: Icon(
+                      Icons.person_outline,
                       color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
                     ),
                     border: OutlineInputBorder(
@@ -195,7 +196,8 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                   decoration: InputDecoration(
                     labelText: 'Account Number',
                     hintText: 'Enter account number',
-                    prefixIcon: Icon(Icons.credit_card_outlined, 
+                    prefixIcon: Icon(
+                      Icons.credit_card_outlined,
                       color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
                     ),
                     border: OutlineInputBorder(
@@ -219,7 +221,8 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                   decoration: InputDecoration(
                     labelText: 'Bank Code',
                     hintText: 'Enter Bank code',
-                    prefixIcon: Icon(Icons.account_balance_outlined, 
+                    prefixIcon: Icon(
+                      Icons.account_balance_outlined,
                       color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
                     ),
                     border: OutlineInputBorder(
@@ -240,7 +243,8 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                   decoration: InputDecoration(
                     labelText: 'Branch Code',
                     hintText: 'Enter Branch Code',
-                    prefixIcon: Icon(Icons.business_outlined, 
+                    prefixIcon: Icon(
+                      Icons.business_outlined,
                       color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
                     ),
                     border: OutlineInputBorder(
@@ -271,41 +275,37 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                         if (_formKey.currentState!.validate()) {
                           // Save form data
                           _formKey.currentState!.save();
-                          
+
                           // Create new account
                           final newAccount = BankAccount(
                             holderName: _nameController.text.trim(),
-                            accountNumber: "*******${_accountNumberController.text.substring(
-                              _accountNumberController.text.length > 3 ? 
-                              _accountNumberController.text.length - 3 : 0
-                            )}",
+                            accountNumber:
+                                "*******${_accountNumberController.text.substring(_accountNumberController.text.length > 3 ? _accountNumberController.text.length - 3 : 0)}",
                             bankName: "Bank Name", // In a real app, use bank name from code
                           );
-                          
+
                           // Add account to list
                           setState(() {
                             _bankAccounts.add(newAccount);
                             _filteredAccounts = _bankAccounts;
                           });
-                          
+
                           // Close bottom sheet
                           Navigator.pop(context);
-                          
+
                           // Show success message
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Bank account added successfully'),
-                              behavior: SnackBarBehavior.floating,
-                              backgroundColor: Theme.of(context).colorScheme.primary,
-                              action: SnackBarAction(
-                                label: 'VIEW',
-                                textColor: Colors.white,
-                                onPressed: () {
-                                  // Scroll to new account
-                                },
-                              ),
-                            )
-                          );
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content: Text('Bank account added successfully'),
+                            behavior: SnackBarBehavior.floating,
+                            backgroundColor: Theme.of(context).colorScheme.primary,
+                            action: SnackBarAction(
+                              label: 'VIEW',
+                              textColor: Colors.white,
+                              onPressed: () {
+                                // Scroll to new account
+                              },
+                            ),
+                          ));
                         }
                       },
                       label: const Text('Add Account'),
@@ -348,25 +348,24 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
           children: [
             // Info message
             Container(
-              width: double.infinity,
-              margin: EdgeInsets.symmetric(
-                horizontal: Device.margin(context),
-                vertical: 12,
-              ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 14,
-              ),
-              decoration: BoxDecoration(
-                color: kPrimaryLight.withOpacity(0.08),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: kPrimaryLight.withOpacity(0.2),
-                  width: 1,
+                width: double.infinity,
+                margin: EdgeInsets.symmetric(
+                  horizontal: Device.margin(context),
+                  vertical: 12,
                 ),
-              ),
-              child: Row(
-                children: [
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                decoration: BoxDecoration(
+                  color: kPrimaryLight.withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: kPrimaryLight.withOpacity(0.2),
+                    width: 1,
+                  ),
+                ),
+                child: Row(children: [
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
@@ -381,23 +380,11 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      'Bank transfer make easy instant, Secure & Reliable',
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: kPrimaryLight.withOpacity(0.8),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
+                      child: Text('Bank transfer make easy instant, Secure & Reliable',
+                          style: textTheme.bodyMedium?.copyWith(color: kPrimaryLight.withOpacity(0.8), fontWeight: FontWeight.w500))),
                   const SizedBox(width: 8),
-                  Icon(
-                    Icons.email_outlined,
-                    size: 18,
-                    color: kPrimaryLight,
-                  ),
-                ],
-              ),
-            ),
+                  Icon(Icons.email_outlined, size: 18, color: kPrimaryLight)
+                ])),
 
             Expanded(
               child: CustomScrollView(

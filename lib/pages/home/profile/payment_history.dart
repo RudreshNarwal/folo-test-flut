@@ -5,14 +5,14 @@ import 'package:intl/intl.dart';
 
 import '../../../config/colors.dart';
 
-class PaymentHistory extends StatefulWidget {
-  const PaymentHistory({super.key});
+class ProfilePaymentHistory extends StatefulWidget {
+  const ProfilePaymentHistory({super.key});
 
   @override
-  State<PaymentHistory> createState() => _PaymentHistoryState();
+  State<ProfilePaymentHistory> createState() => _ProfilePaymentHistoryState();
 }
 
-class _PaymentHistoryState extends State<PaymentHistory> {
+class _ProfilePaymentHistoryState extends State<ProfilePaymentHistory> {
   @override
   void initState() {
     BlocProvider.of<PaymentBloc>(context).add(GetPaymentHistoryEvent());
