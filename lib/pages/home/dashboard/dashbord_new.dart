@@ -145,7 +145,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
           child: Column(children: [
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
               _buildNavItem(Icons.qr_code_scanner, 'Scan\n& Pay', AppRouter.scanQrPageRoute),
-              _buildNavItem(Icons.contacts_outlined, 'To Contact\nor Number', null),
+              _buildNavItem(Icons.contacts_outlined, 'To Contact\nor Number', AppRouter.payViaPhone),
               _buildNavItem(Icons.account_balance, 'To Account\nBank', null),
               _buildNavItem(Icons.payments_outlined, 'Receive\nMoney', AppRouter.receiveMoneyPageRoute)
             ]),

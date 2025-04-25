@@ -15,9 +15,11 @@ import 'package:folomoney/pages/intro_and_splash/splash.dart';
 import 'package:folomoney/pages/auth/signin.dart';
 import 'package:folomoney/pages/auth/signup.dart';
 import 'package:folomoney/pages/auth/verify.dart';
+import 'package:folomoney/pages/payment/bank/pay_to_bank.dart';
 import 'package:folomoney/pages/payment/enter_amount.dart';
 import 'package:folomoney/pages/payment/mpin.dart';
-import 'package:folomoney/pages/payment/scan_qr_page.dart';
+import 'package:folomoney/pages/payment/pay_via_phone/pay_via_phone.dart';
+import 'package:folomoney/pages/payment/qr/scan_qr_page.dart';
 import 'package:folomoney/pages/receiveMoney/receive_money.dart';
 import 'package:folomoney/utilities/preferences.dart';
 import 'package:folomoney/widgets/no_internet.dart';
@@ -59,6 +61,8 @@ class AppRouter {
   static const scanQrPageRoute = '/scan-qr';
   static const enterAmountPageRoute = '/enter-amount';
   static const mpinPageRoute = '/enter-mpin';
+  static const payViaPhone = '/pay-via-phone';
+  static const payToBank = '/pay-to-bank';
 }
 
 Route<dynamic> generateRoute(RouteSettings settings) {
@@ -133,6 +137,10 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(MpinPage(amount: amount ?? '', recipientName: name ?? '', sourceAccountMasked: accountNumber ?? '', toWalletId: toWalletId ??'', paymentOption: paymentOption ??'', description: description ?? '',), settings);
     case AppRouter.addMoneyHistoryPageRoute:
       return _getPageRoute(const TopUpHistoryPage(), settings);
+      case AppRouter.payViaPhone:
+      return _getPageRoute(const PayByPhonePage(), settings);
+      case AppRouter.payToBank:
+      return _getPageRoute(const PayToBankPage(), settings);
     default:
       return generateRoute(const RouteSettings(name: AppRouter.introPageRoute));
   }
