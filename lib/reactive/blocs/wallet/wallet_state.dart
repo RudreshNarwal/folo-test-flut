@@ -144,3 +144,22 @@ class UpdatingMpinErrorState extends WalletState {
   List<Object> get props => [message];
 }
 
+// Transfer history states
+class FetchingTransferHistoryState extends WalletState {}
+
+class TransferHistoryFetchedState extends WalletState {
+  final List<WalletHistoryResponse> transfers;
+
+  TransferHistoryFetchedState({required this.transfers});
+
+  List<Object> get props => [transfers];
+}
+
+class FetchingTransferHistoryErrorState extends WalletState {
+  final String message;
+
+  FetchingTransferHistoryErrorState({required this.message});
+
+  List<Object> get props => [message];
+}
+

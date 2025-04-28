@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/layout/device.dart';
+import 'package:folomoney/models/wallet_history_response.dart';
+import 'package:folomoney/reactive/blocs/wallet/wallet_bloc.dart';
 
 // Model for transaction data
 class Transaction {
@@ -15,7 +18,9 @@ class Transaction {
     required this.date,
     required this.amount,
     required this.isIncoming,
-  }) : initials = name.isNotEmpty ? name.trim().split(' ').map((l) => l.isNotEmpty ? l[0] : '').take(1).join().toUpperCase() : '';
+  }) : initials = name.isNotEmpty
+      ? name.trim().split(' ').map((l) => l.isNotEmpty ? l[0] : '').take(1).join().toUpperCase()
+      : '';
 }
 
 class PaymentHistoryPage extends StatefulWidget {
@@ -28,7 +33,7 @@ class PaymentHistoryPage extends StatefulWidget {
 class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
   List<Transaction> _transactions = [];
   List<Transaction> _filteredTransactions = [];
-  bool _isLoading = false;
+  bool _isLoading = true;
   bool _hasSearched = false;
 
   final TextEditingController _searchController = TextEditingController();
@@ -36,12 +41,12 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
   @override
   void initState() {
     super.initState();
-
-    // Load transaction history
-    _loadTransactions();
-
+    
     // Setup search listener
     _searchController.addListener(_filterTransactions);
+    
+    // Load transaction history using BLoC
+    _loadTransactions();
   }
 
   @override
@@ -50,66 +55,43 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
     super.dispose();
   }
 
-  // Load transaction history
-  Future<void> _loadTransactions() async {
-    setState(() {
-      _isLoading = true;
-    });
+  // Load transaction history from API
+  void _loadTransactions() {
+    // Dispatch event to load transfer history
+    context.read<WalletBloc>().add(GetTransferHistoryEvent());
+  }
 
-    // Simulate network delay
-    await Future.delayed(const Duration(milliseconds: 800));
-
-    // Placeholder data - in a real app, fetch from API
-    final transactions = [
-      Transaction(
-        name: "Rudresh Narwal",
-        date: "14 December",
-        amount: 202.50,
-        isIncoming: true,
-      ),
-      Transaction(
-        name: "Harleen Sharma",
-        date: "14 December",
-        amount: 202.50,
-        isIncoming: false,
-      ),
-      Transaction(
-        name: "Bunny",
-        date: "14 December",
-        amount: 202.50,
-        isIncoming: true,
-      ),
-      Transaction(
-        name: "Kevin",
-        date: "14 December",
-        amount: 202.50,
-        isIncoming: false,
-      ),
-      Transaction(
-        name: "Joe",
-        date: "14 December",
-        amount: 202.50,
-        isIncoming: false,
-      ),
-      Transaction(
-        name: "Rudresh Narwal",
-        date: "14 December",
-        amount: 202.50,
-        isIncoming: false,
-      ),
-      Transaction(
-        name: "Rudresh Narwal",
-        date: "14 December",
-        amount: 202.50,
-        isIncoming: true,
-      ),
+  // Convert WalletHistoryResponse to Transaction
+  List<Transaction> _mapToTransactions(List<WalletHistoryResponse> transfers) {
+    return transfers.map((transfer) {
+      // Determine whether transaction is incoming based on transaction type
+      // This logic may need adjustment based on your API response structure
+      bool isIncoming = transfer.transactionType.toLowerCase().contains('receive') ||
+                        transfer.transactionType.toLowerCase().contains('income');
+      
+      // Format the date based on transaction timestamp
+      final transactionDate = DateTime.parse(transfer.createdAt);
+      final date = _formatDate(transactionDate);
+      
+      // Get the name from contactName or use a default
+      final name = transfer.contactName ?? 'Unknown';
+      
+      return Transaction(
+        name: name,
+        date: date,
+        amount: transfer.amount,
+        isIncoming: isIncoming,
+      );
+    }).toList();
+  }
+  
+  String _formatDate(DateTime date) {
+    // Format as "day Month" (e.g., "14 December")
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
     ];
-
-    setState(() {
-      _transactions = transactions;
-      _filteredTransactions = transactions;
-      _isLoading = false;
-    });
+    return '${date.day} ${months[date.month - 1]}';
   }
 
   // Filter transactions based on search query
@@ -316,24 +298,58 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
               ),
             ),
 
-            // Transactions list
+            // Transactions list with BLoC integration
             Expanded(
-              child: _isLoading
-                  ? Center(
+              child: BlocConsumer<WalletBloc, WalletState>(
+                listener: (context, state) {
+                  if (state is TransferHistoryFetchedState) {
+                    // When data is successfully fetched, convert to Transaction objects
+                    final transactions = _mapToTransactions(state.transfers);
+                    setState(() {
+                      _transactions = transactions;
+                      _filteredTransactions = transactions;
+                      _isLoading = false;
+                    });
+                  } else if (state is FetchingTransferHistoryErrorState) {
+                    // Handle error
+                    setState(() {
+                      _isLoading = false;
+                    });
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Error loading transaction history: ${state.message}'),
+                        behavior: SnackBarBehavior.floating,
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                  }
+                },
+                builder: (context, state) {
+                  // Show loading indicator while fetching
+                  if (state is FetchingTransferHistoryState || _isLoading) {
+                    return Center(
                       child: CircularProgressIndicator(
                         strokeWidth: 2.5,
                         color: kPrimaryLight,
                       ),
-                    )
-                  : _filteredTransactions.isEmpty
-                      ? _buildEmptyState(theme)
-                      : ListView.builder(
-                          itemCount: _filteredTransactions.length,
-                          itemBuilder: (context, index) {
-                            final transaction = _filteredTransactions[index];
-                            return _buildTransactionItem(transaction, theme);
-                          },
-                        ),
+                    );
+                  }
+                  
+                  // Show empty state if no transactions
+                  if (_filteredTransactions.isEmpty) {
+                    return _buildEmptyState(theme);
+                  }
+                  
+                  // Show transaction list
+                  return ListView.builder(
+                    itemCount: _filteredTransactions.length,
+                    itemBuilder: (context, index) {
+                      final transaction = _filteredTransactions[index];
+                      return _buildTransactionItem(transaction, theme);
+                    },
+                  );
+                },
+              ),
             ),
           ],
         ),

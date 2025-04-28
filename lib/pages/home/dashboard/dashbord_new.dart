@@ -24,6 +24,8 @@ import '../../../utilities/credit_info.dart';
 import '../../../utilities/helper.dart';
 import '../../../utilities/preferences.dart';
 import '../../../widgets/bottom_sheet.dart';
+import '../../../reactive/blocs/person/person_bloc.dart';
+import '../../../models/recent_person_response.dart';
 
 class DashboardNewPage extends StatefulWidget {
   const DashboardNewPage({super.key});
@@ -56,6 +58,9 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
       } catch (e) {
         print('user Details doesn\'t exist');
       }
+      
+      // Fetch recent persons
+      context.read<PersonBloc>().add(FetchRecentPersonsEvent());
     });
     _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
     _animation = Tween<double>(begin: 0, end: 400.0).animate(_controller);
@@ -146,7 +151,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
               _buildNavItem(Icons.qr_code_scanner, 'Scan\n& Pay', AppRouter.scanQrPageRoute),
               _buildNavItem(Icons.contacts_outlined, 'To Contact\nor Number', AppRouter.payViaPhoneRoute),
-              _buildNavItem(Icons.account_balance, 'To Account\nBank', null),
+              _buildNavItem(Icons.account_balance, 'To Account\nBank', AppRouter.payToBankRoute),
               _buildNavItem(Icons.payments_outlined, 'Receive\nMoney', AppRouter.receiveMoneyPageRoute)
             ]),
             SizedBox(height: Device.margin(context)),
@@ -154,7 +159,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
               _buildNavItem(Icons.add_circle_outline, 'Add\nMoney', AppRouter.addMoneyPageRoute),
               _buildNavItem(Icons.receipt_long, 'Pay\nBills', null),
               _buildNavItem(Icons.person_pin_outlined, 'Self\nTransfer', null),
-              _buildNavItem(Icons.history, 'History', AppRouter.addMoneyHistoryPageRoute)
+              _buildNavItem(Icons.history, 'History', AppRouter.paymentHistoryRoute)
             ])
           ])),
       SizedBox(height: Device.margin(context)),
@@ -224,52 +229,102 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
   Widget _peopleSection() {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
-          padding: EdgeInsets.only(left: 16.0),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Text('People', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              SizedBox(width: 8.0),
-              Image.asset(Images.kenyaFlag, height: 12)
-            ])
-            // Text('No bills due. Try again these!', style: TextStyle(fontSize: 12, letterSpacing: 0.4))
-          ])),
+        padding: EdgeInsets.only(left: 16.0),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Text('People', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            SizedBox(width: 8.0),
+            Image.asset(Images.kenyaFlag, height: 12)
+          ])
+        ]),
+      ),
       SizedBox(height: Device.margin(context), width: double.infinity),
-      if (true)
-        Padding(padding: EdgeInsets.only(left: 16.0), child: Text('People you\'ve recently paid will show up here.'))
-      else
-        GridView.count(
-            padding: EdgeInsets.symmetric(horizontal: 8),
-            physics: NeverScrollableScrollPhysics(),
-            shrinkWrap: true,
-            crossAxisCount: 4,
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 16,
-            children: [
-              _buildPerson(name: 'Hank'),
-              _buildPerson(name: 'Harleen'),
-              _buildPerson(name: 'Alina'),
-              _buildPerson(name: 'Joe'),
-              _buildPerson(name: 'Hank'),
-              _buildPerson(name: 'Kevin'),
-              _buildPerson(name: 'Rudresh'),
-              _buildMoreButton()
-            ])
+      
+      // Use BlocBuilder to manage person states
+      BlocBuilder<PersonBloc, PersonState>(
+        builder: (context, state) {
+          if (state is FetchingRecentPersonsState) {
+            // Show loading state
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                child: SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: kPrimaryLight),
+                ),
+              ),
+            );
+          } else if (state is RecentPersonsFetchedState) {
+            // Show persons grid
+            final persons = state.persons;
+            
+            if (persons.isEmpty) {
+              return Padding(
+                padding: EdgeInsets.only(left: 16.0), 
+                child: Text('People you\'ve recently paid will show up here.')
+              );
+            }
+            
+            return GridView.count(
+              padding: EdgeInsets.symmetric(horizontal: 8),
+              physics: NeverScrollableScrollPhysics(),
+              shrinkWrap: true,
+              crossAxisCount: 4,
+              mainAxisSpacing: 16,
+              crossAxisSpacing: 16,
+              children: [
+                ...persons.map((person) => _buildPerson(
+                  name: person.name,
+                  // We could also navigate to person details on tap
+                  onTap: () {
+                    // Optional: Navigate to person payment screen
+                    Get.toNamed(AppRouter.payViaPhoneRoute, arguments: {
+                      'name': person.name,
+                      'phone': person.phoneNumber
+                    });
+                  }
+                )),
+                if (persons.length < 7) ...[
+                  ...List.generate(7 - persons.length, (_) => Container()),
+                ],
+                _buildMoreButton(),
+              ],
+            );
+          } else if (state is FetchingRecentPersonsErrorState) {
+            // Show error state
+            return Padding(
+              padding: EdgeInsets.only(left: 16.0),
+              child: Text('Could not load recent contacts. Please try again later.'),
+            );
+          } else {
+            // Initial state
+            return Padding(
+              padding: EdgeInsets.only(left: 16.0), 
+              child: Text('People you\'ve recently paid will show up here.')
+            );
+          }
+        },
+      ),
     ]);
   }
 
-  Widget _buildPerson({required String name, String? imagePath}) {
+  Widget _buildPerson({required String name, String? imagePath, VoidCallback? onTap}) {
     List<Color> avatarColors = getRandomColorList();
-    return Column(children: [
-      CircleAvatar(
-          radius: 23,
-          backgroundColor: imagePath == null ? getRandomColor(avatarColors) : null, // Set background color for initial
-          backgroundImage: imagePath != null ? AssetImage(imagePath) : null,
-          child: imagePath == null
-              ? Text(Helper.getInitials(name ?? ''), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white))
-              : null),
-      const SizedBox(height: 8),
-      Text(name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF3C4043), letterSpacing: 0.1), textAlign: TextAlign.center)
-    ]);
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(children: [
+        CircleAvatar(
+            radius: 23,
+            backgroundColor: imagePath == null ? getRandomColor(avatarColors) : null, // Set background color for initial
+            backgroundImage: imagePath != null ? AssetImage(imagePath) : null,
+            child: imagePath == null
+                ? Text(Helper.getInitials(name ?? ''), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white))
+                : null),
+        const SizedBox(height: 8),
+        Text(name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF3C4043), letterSpacing: 0.1), textAlign: TextAlign.center)
+      ]),
+    );
   }
 
   Widget _buildMoreButton() {

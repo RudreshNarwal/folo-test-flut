@@ -9,6 +9,7 @@ import '../models/api_exception.dart';
 import '../models/top_up_response.dart';
 import '../models/topup_status_response.dart';
 import '../models/wallet_details_response.dart';
+import '../models/wallet_history_response.dart';
 import '../models/wallet_response.dart';
 import '../utilities/preferences.dart';
 import 'api_client.dart';
@@ -87,6 +88,28 @@ class WalletService {
   Future<void> updateMpin({required String newMpin, required String confirmMpin}) async {
     try {
       await _client.post(Endpoint.updateMpin, data: {'new_mpin': newMpin, 'confirm_mpin': confirmMpin});
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<List<WalletHistoryResponse>> getTransferHistory({
+    int page = 1, 
+    int pageSize = 40
+  }) async {
+    try {
+      final queryParams = {
+        'page': page.toString(),
+        'page_size': pageSize.toString(),
+      };
+      
+      final response = await _client.get(
+        Endpoint.transferHistory,
+        queryParameters: queryParams,
+      );
+      
+      final data = response.data['results'] as List;
+      return data.map((e) => WalletHistoryResponse.fromJson(e)).toList();
     } on DioException catch (e) {
       throw ApiException(e.message);
     }

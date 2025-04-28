@@ -57,3 +57,16 @@ class UpdateMpinEvent extends WalletEvent {
 
   List<Object> get props => [newMpin, confirmMpin];
 }
+
+
+class GetTransferHistoryEvent extends WalletEvent {
+  final int page;
+  final int pageSize;
+
+  GetTransferHistoryEvent({
+    this.page = 1,
+    this.pageSize = 40,
+  });
+
+  List<Object> get props => [page, pageSize];
+}

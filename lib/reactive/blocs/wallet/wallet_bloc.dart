@@ -4,6 +4,7 @@ import 'package:folomoney/models/transaction_response.dart';
 import '../../../models/top_up_response.dart';
 import '../../../models/topup_status_response.dart';
 import '../../../models/wallet_details_response.dart';
+import '../../../models/wallet_history_response.dart';
 import '../../../services/wallet_service.dart';
 import '../../../models/wallet_response.dart';
 
@@ -21,6 +22,7 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
     on<GetWalletDetailsEvent>(_onGetWalletDetailsEvent);
     on<GetWithdrawalFeeEvent>(_onGetWithdrawalFeeEvent);
     on<UpdateMpinEvent>(_onUpdateMpinEvent);
+    on<GetTransferHistoryEvent>(_onGetTransferHistoryEvent);
   }
 
   final _walletService = WalletService();
@@ -116,5 +118,17 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
     }
   }
 
-
+  Future<void> _onGetTransferHistoryEvent(
+    GetTransferHistoryEvent event, Emitter<WalletState> emit) async {
+    emit(FetchingTransferHistoryState());
+    try {
+      final transfers = await _walletService.getTransferHistory(
+        page: event.page,
+        pageSize: event.pageSize,
+      );
+      emit(TransferHistoryFetchedState(transfers: transfers));
+    } on Exception catch (e) {
+      emit(FetchingTransferHistoryErrorState(message: e.toString()));
+    }
+  }
 }
