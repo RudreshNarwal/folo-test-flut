@@ -8,6 +8,7 @@ import 'package:folomoney/reactive/blocs/person/person_bloc.dart';
 import 'package:get/get.dart';
 import 'package:folomoney/app_router.dart';
 import 'package:folomoney/config/keys.dart';
+import 'package:folomoney/models/person_history_response.dart';
 
 class PersonHistoryPage extends StatefulWidget {
   final String personName;
@@ -25,12 +26,13 @@ class PersonHistoryPage extends StatefulWidget {
 
 class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
-  List<PersonTransaction> _transactions = [];
+  List<TransactionHistory> _transactions = [];
   bool _isLoading = false;
   late AnimationController _animationController;
   late PersonBloc _personBloc;
   bool _isContactVerified = false;
   String? _walletId;
+  String _myWalletId = "wallet_123"; // Replace with actual wallet ID from user data
   
   @override
   void initState() {
@@ -57,8 +59,10 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
       name: widget.personName,
     ));
     
-    // Load transaction history
-    _loadTransactions();
+    // Fetch transaction history
+    _personBloc.add(FetchPersonHistoryEvent(
+      phoneNumber: cleanedPhoneNumber,
+    ));
   }
 
   @override
@@ -66,71 +70,6 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
     _scrollController.dispose();
     _animationController.dispose();
     super.dispose();
-  }
-
-  // Load transaction history for this person
-  Future<void> _loadTransactions() async {
-    setState(() {
-      _isLoading = true;
-    });
-
-    // Simulate network delay
-    await Future.delayed(const Duration(milliseconds: 800));
-
-    // Mock data based on the provided image
-    final transactions = [
-      PersonTransaction(
-        amount: "200",
-        isIncoming: true,
-        timestamp: DateTime.now().subtract(const Duration(days: 2)),
-        isSuccessful: true,
-        personName: widget.personName,
-        phoneNumber: widget.phoneNumber,
-      ),
-      PersonTransaction(
-        amount: "150",
-        isIncoming: false,
-        timestamp: DateTime.now().subtract(const Duration(days: 2, hours: 3)),
-        isSuccessful: true,
-        personName: widget.personName,
-        phoneNumber: widget.phoneNumber,
-      ),
-      PersonTransaction(
-        amount: "200",
-        isIncoming: false,
-        timestamp: DateTime.now().subtract(const Duration(days: 1)),
-        isSuccessful: false,
-        personName: widget.personName,
-        phoneNumber: widget.phoneNumber,
-      ),
-      PersonTransaction(
-        amount: "20000",
-        isIncoming: true,
-        timestamp: DateTime.now().subtract(const Duration(hours: 5)),
-        isSuccessful: true,
-        personName: widget.personName,
-        phoneNumber: widget.phoneNumber,
-      ),
-    ];
-
-    // Sort transactions by date (newest first)
-    transactions.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-
-    setState(() {
-      _transactions = transactions;
-      _isLoading = false;
-    });
-
-    // Scroll to bottom after loading
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      }
-    });
   }
 
   void _navigateToPaymentScreen() {
@@ -171,23 +110,52 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
 
-    return BlocListener<PersonBloc, PersonState>(
-      bloc: _personBloc,
-      listener: (context, state) {
-        if (state is ContactWalletCheckedState) {
-          setState(() {
-            _isContactVerified = state.response.hasWallet;
-            _walletId = state.response.walletId;
-          });
-        } else if (state is CheckingContactWalletErrorState) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Error checking contact: ${state.error}'),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<PersonBloc, PersonState>(
+          bloc: _personBloc,
+          listener: (context, state) {
+            if (state is ContactWalletCheckedState) {
+              setState(() {
+                _isContactVerified = state.response.hasWallet;
+                _walletId = state.response.walletId;
+              });
+            } else if (state is CheckingContactWalletErrorState) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Error checking contact: ${state.error}'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            }
+          },
+        ),
+        BlocListener<PersonBloc, PersonState>(
+          bloc: _personBloc,
+          listener: (context, state) {
+            if (state is FetchingPersonHistoryState) {
+              setState(() {
+                _isLoading = true;
+              });
+            } else if (state is PersonHistoryFetchedState) {
+              setState(() {
+                _isLoading = false;
+                _transactions = state.historyResponse.results;
+              });
+            } else if (state is FetchingPersonHistoryErrorState) {
+              setState(() {
+                _isLoading = false;
+              });
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Error fetching history: ${state.error}'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            }
+          },
+        ),
+      ],
       child: Scaffold(
         backgroundColor: Colors.grey.shade50,
         appBar: AppBar(
@@ -236,16 +204,62 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
             children: [
               // Transaction history list
               Expanded(
-                child: _isLoading
-                  ? Center(
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: kPrimaryLight,
-                      ),
-                    )
-                  : _transactions.isEmpty
-                    ? _buildEmptyState(theme)
-                    : _buildTransactionsList(theme),
+                child: BlocBuilder<PersonBloc, PersonState>(
+                  bloc: _personBloc,
+                  builder: (context, state) {
+                    if (state is FetchingPersonHistoryState) {
+                      return Center(
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: kPrimaryLight,
+                        ),
+                      );
+                    } else if (state is PersonHistoryFetchedState) {
+                      final transactions = state.historyResponse.results;
+                      
+                      if (transactions.isEmpty) {
+                        return _buildEmptyState(theme);
+                      }
+                      
+                      return _buildTransactionsList(theme, transactions);
+                    } else if (state is FetchingPersonHistoryErrorState) {
+                      return Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.error_outline,
+                              size: 48,
+                              color: colorScheme.error,
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              'Could not load transaction history',
+                              style: textTheme.bodyLarge,
+                            ),
+                            const SizedBox(height: 8),
+                            TextButton(
+                              onPressed: () {
+                                // Retry loading history
+                                final cleanedPhoneNumber = widget.phoneNumber
+                                    .replaceAll('+', '')
+                                    .replaceAll(' ', '')
+                                    .replaceAll(RegExp(r'[^0-9]'), '');
+                                    
+                                _personBloc.add(FetchPersonHistoryEvent(
+                                  phoneNumber: cleanedPhoneNumber,
+                                ));
+                              },
+                              child: const Text('RETRY'),
+                            ),
+                          ],
+                        ),
+                      );
+                    } else {
+                      return const SizedBox.shrink();
+                    }
+                  },
+                ),
               ),
               
               // Action buttons
@@ -364,12 +378,12 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
     );
   }
 
-  Widget _buildTransactionsList(ThemeData theme) {
-    final dateGroups = <String, List<PersonTransaction>>{};
+  Widget _buildTransactionsList(ThemeData theme, List<TransactionHistory> transactions) {
+    final dateGroups = <String, List<TransactionHistory>>{};
     
     // Group transactions by date
-    for (final transaction in _transactions) {
-      final date = _getDateHeader(transaction.timestamp);
+    for (final transaction in transactions) {
+      final date = _getDateHeader(transaction.createdAtDateTime);
       if (!dateGroups.containsKey(date)) {
         dateGroups[date] = [];
       }
@@ -395,7 +409,7 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
       itemCount: sortedDates.length,
       itemBuilder: (context, dateIndex) {
         final date = sortedDates[dateIndex];
-        final transactions = dateGroups[date]!;
+        final dateTransactions = dateGroups[date]!;
         
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -419,7 +433,7 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
             ),
             
             // Transactions for this date
-            ...transactions.map((transaction) => _buildTransactionBubble(transaction, theme)),
+            ...dateTransactions.map((transaction) => _buildApiTransactionBubble(transaction, theme)),
           ],
         );
       },
@@ -449,21 +463,34 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
     return months[month - 1];
   }
 
-  Widget _buildTransactionBubble(PersonTransaction transaction, ThemeData theme) {
+  Widget _buildApiTransactionBubble(TransactionHistory transaction, ThemeData theme) {
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
     
-    // Determine bubble style based on incoming/outgoing
-    final isIncoming = transaction.isIncoming;
-    final bubbleColor = isIncoming 
-        ? Colors.grey.shade200
-        : Colors.blue.shade50;
-    final alignment = isIncoming
-        ? CrossAxisAlignment.start
-        : CrossAxisAlignment.end;
-    final statusIcon = transaction.isSuccessful
-        ? Icon(Icons.check_circle, size: 16, color: kStatusCompletedColor)
-        : Icon(Icons.error, size: 16, color: kStatusFailedColor);
+    // Determine if transaction is incoming
+    final isIncoming = transaction.isIncoming(_myWalletId);
+    
+    // Choose color based on status and direction
+    Color bubbleColor;
+    if (transaction.isPending) {
+      bubbleColor = Colors.amber.shade50;
+    } else if (transaction.isSuccessful) {
+      bubbleColor = isIncoming ? Colors.grey.shade200 : Colors.blue.shade50;
+    } else {
+      bubbleColor = Colors.red.shade50;
+    }
+    
+    final alignment = isIncoming ? CrossAxisAlignment.start : CrossAxisAlignment.end;
+    
+    // Choose status icon based on status
+    Widget statusIcon;
+    if (transaction.isPending) {
+      statusIcon = Icon(Icons.hourglass_bottom, size: 16, color: Colors.amber.shade700);
+    } else if (transaction.isSuccessful) {
+      statusIcon = Icon(Icons.check_circle, size: 16, color: kStatusCompletedColor);
+    } else {
+      statusIcon = Icon(Icons.error, size: 16, color: kStatusFailedColor);
+    }
     
     return Align(
       alignment: isIncoming ? Alignment.centerLeft : Alignment.centerRight,
@@ -488,17 +515,27 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
             ),
             const SizedBox(height: 8),
             Text(
-              'Ksh${transaction.amount}',
+              '${transaction.currency} ${transaction.amount}',
               style: textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
+            if (transaction.description != null && transaction.description!.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                transaction.description!,
+                style: textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+            ],
             const SizedBox(height: 4),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Paid at ${transaction.timestamp.day} ${_getMonthShortName(transaction.timestamp.month)}',
+                  _formatTransactionDate(transaction.createdAtDateTime),
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -513,58 +550,17 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
     );
   }
   
+  String _formatTransactionDate(DateTime date) {
+    final month = _getMonthShortName(date.month);
+    final day = date.day;
+    final hour = date.hour > 12 ? date.hour - 12 : (date.hour == 0 ? 12 : date.hour);
+    final minute = date.minute.toString().padLeft(2, '0');
+    final period = date.hour >= 12 ? 'pm' : 'am';
+    
+    return '$day $month, $hour:$minute $period';
+  }
+
   String _getMonthShortName(int month) {
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
-    return months[month - 1];
-  }
-}
-
-// Model for person-to-person transaction
-class PersonTransaction {
-  final String amount;
-  final bool isIncoming;
-  final DateTime timestamp;
-  final bool isSuccessful;
-  final String personName;
-  final String phoneNumber;
-
-  PersonTransaction({
-    required this.amount,
-    required this.isIncoming,
-    required this.timestamp,
-    required this.isSuccessful,
-    required this.personName,
-    required this.phoneNumber,
-  });
-
-  String get formattedDate {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final yesterday = DateTime(now.year, now.month, now.day - 1);
-    final transactionDate = DateTime(
-        timestamp.year, timestamp.month, timestamp.day);
-
-    if (transactionDate == today) {
-      return _formatTime(timestamp);
-    } else if (transactionDate == yesterday) {
-      return 'Yesterday, ${_formatTime(timestamp)}';
-    } else {
-      return '${timestamp.day} ${_getMonthName(timestamp.month)}, ${_formatTime(timestamp)}';
-    }
-  }
-
-  String _formatTime(DateTime dateTime) {
-    final hour = dateTime.hour;
-    final minute = dateTime.minute.toString().padLeft(2, '0');
-    final period = hour >= 12 ? 'pm' : 'am';
-    final hour12 = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-    return '$hour12:$minute $period';
-  }
-
-  String _getMonthName(int month) {
     const months = [
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'

@@ -12,4 +12,10 @@ class CheckContactWalletEvent extends PersonEvent {
     required this.phoneNumber,
     required this.name,
   });
+}
+
+class FetchPersonHistoryEvent extends PersonEvent {
+  final String phoneNumber;
+
+  FetchPersonHistoryEvent({required this.phoneNumber});
 } 

@@ -43,4 +43,7 @@ class Endpoint {
 
   // Add this endpoint to the existing class
   static const String checkContactWallet = '/api/v1/wallet/contacts/check/';
+
+  // Add this to the existing Endpoint class
+  static const String contactsBase = '/api/v1/wallet/contacts';
 }

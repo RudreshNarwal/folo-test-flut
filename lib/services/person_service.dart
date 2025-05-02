@@ -3,6 +3,7 @@ import '../config/endpoint.dart';
 import '../models/api_exception.dart';
 import '../models/contact_wallet_response.dart';
 import '../models/recent_person_response.dart';
+import '../models/person_history_response.dart';
 import 'api_client.dart';
 
 class PersonService {
@@ -34,6 +35,29 @@ class PersonService {
       return ContactWalletResponse.fromJson(response.data);
     } catch (e) {
       throw Exception('Failed to check contact wallet: $e');
+    }
+  }
+
+  Future<PersonHistoryResponse> fetchPersonHistory({required String phoneNumber}) async {
+    try {
+      final response = await _client.get(
+        '${Endpoint.contactsBase}/$phoneNumber/history/',
+      );
+      
+      // Handle case where API returns an empty array []
+      if (response.data is List && (response.data as List).isEmpty) {
+        // Return empty response object
+        return PersonHistoryResponse(
+          count: 0,
+          next: null,
+          previous: null,
+          results: [],
+        );
+      }
+      
+      return PersonHistoryResponse.fromJson(response.data);
+    } catch (e) {
+      throw Exception('Failed to fetch contact history: $e');
     }
   }
 } 

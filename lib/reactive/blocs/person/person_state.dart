@@ -34,4 +34,18 @@ class CheckingContactWalletErrorState extends PersonState {
   final String error;
 
   CheckingContactWalletErrorState({required this.error});
+}
+
+class FetchingPersonHistoryState extends PersonState {}
+
+class PersonHistoryFetchedState extends PersonState {
+  final PersonHistoryResponse historyResponse;
+
+  PersonHistoryFetchedState({required this.historyResponse});
+}
+
+class FetchingPersonHistoryErrorState extends PersonState {
+  final String error;
+
+  FetchingPersonHistoryErrorState({required this.error});
 } 
