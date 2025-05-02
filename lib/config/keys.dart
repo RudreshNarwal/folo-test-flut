@@ -92,4 +92,6 @@ class Keys {
   static const availableBalance = 'available_balance';
   static const description = 'description';
   static const toWalletId = 'to_wallet_id';
+  static const hasMpin = 'has_mpin';
+  static const recipientPhone = 'recipient_phone';
 }

@@ -25,6 +25,7 @@ class MpinPage extends StatefulWidget {
   final String description;
   final String paymentOption;
   final String toWalletId;
+  final String recipientPhone; // New field for recipient phone
 
   const MpinPage(
       {super.key,
@@ -36,7 +37,8 @@ class MpinPage extends StatefulWidget {
       required this.toWalletId,
       required this.description,
       required this.paymentOption,
-      required this.sourceAccountMasked});
+      required this.sourceAccountMasked,
+      required this.recipientPhone});
 
   @override
   State<MpinPage> createState() => _MpinPageState();
@@ -54,6 +56,7 @@ class _MpinPageState extends State<MpinPage> {
 
   @override
   void initState() {
+    print('Has MPIN: ${GetFolo.wallet().hasMpin} ${GetFolo.wallet().toJson()}');
     _walletBloc = BlocProvider.of<WalletBloc>(context);
     super.initState();
   }
@@ -109,8 +112,13 @@ class _MpinPageState extends State<MpinPage> {
                       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(widget.sourceBankName, style: textTheme.titleMedium),
                         const SizedBox(height: 2),
-                        Text('X' * (widget.sourceAccountMasked.length - 4) + widget.sourceAccountMasked.substring(widget.sourceAccountMasked.length - 4),
-                            style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant))
+                        Text(
+                          // If account number is empty or too short, show current user's phone instead
+                          (widget.sourceAccountMasked.isEmpty || widget.sourceAccountMasked.length < 4)
+                              ? _maskPhoneNumber(GetFolo.wallet().accountNumber ?? GetFolo.user().mobile) // Get current user's phone
+                              : 'X' * (widget.sourceAccountMasked.length - 4) + widget.sourceAccountMasked.substring(widget.sourceAccountMasked.length - 4),
+                          style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant)
+                        )
                       ]),
                       // Bank Logo/Text (Right Aligned) - Placeholder Styling
                       Column(mainAxisSize: MainAxisSize.min, children: [
@@ -129,7 +137,7 @@ class _MpinPageState extends State<MpinPage> {
                           borderRadius: BorderRadius.circular(12), // Rounded corners
                         ),
                         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                          // Recipient Info (Left Aligned)
+                          // Recipient Info with phone number display when no account
                           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text("To", style: textTheme.bodySmall),
                             const SizedBox(height: 2),
@@ -308,5 +316,11 @@ class _MpinPageState extends State<MpinPage> {
                     child: state is UpdatingMpinState ? FoloLoader() : Text('Submit'));
               }),
         ));
+  }
+
+  // Add helper method to mask phone number
+  String _maskPhoneNumber(String phone) {
+    if (phone.length < 4) return phone;
+    return 'X' * (phone.length - 4) + phone.substring(phone.length - 4);
   }
 }

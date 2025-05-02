@@ -5,7 +5,6 @@ import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/layout/device.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/reactive/blocs/person/person_bloc.dart';
-import 'package:folomoney/models/recent_person_response.dart';
 import 'package:get/get.dart';
 import 'package:folomoney/app_router.dart';
 
@@ -49,7 +48,9 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
   final TextEditingController _searchController = TextEditingController();
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
-  late PersonBloc _personBloc;
+  
+  // Change to late final for local bloc instance
+  late final PersonBloc _personBloc;
 
   @override
   void initState() {
@@ -69,8 +70,8 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
     // Setup search listener
     _searchController.addListener(_filterContacts);
 
-    // Fetch recent persons
-    _personBloc = BlocProvider.of<PersonBloc>(context);
+    // Create local PersonBloc instance instead of getting from provider
+    _personBloc = PersonBloc();
     _personBloc.add(FetchRecentPersonsEvent());
   }
 
@@ -79,6 +80,7 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
     _phoneController.dispose();
     _searchController.dispose();
     _animationController.dispose();
+    _personBloc.close(); // Close the bloc when the page is disposed
     super.dispose();
   }
 
@@ -436,101 +438,133 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Pay Contact or Number', style: textTheme.titleMedium),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.more_vert, size: 20),
-            tooltip: 'More options',
-            onPressed: () {
-              // Options menu implementation
-            },
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: _fetchContacts,
-        color: kPrimaryLight,
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            // Header with search - UPDATED
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 12),
-                    // Text(
-                    //   'Pay to any user',
-                    //   style: textTheme.bodyMedium?.copyWith(
-                    //     color: colorScheme.onSurfaceVariant
-                    //   ),
-                    // ),
-                    // const SizedBox(height: 8),
+    return BlocProvider.value(
+      value: _personBloc, // Provide the local bloc to the widget tree
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text('Pay Contact or Number', style: textTheme.titleMedium),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.more_vert, size: 20),
+              tooltip: 'More options',
+              onPressed: () {
+                // Options menu implementation
+              },
+            ),
+          ],
+        ),
+        body: RefreshIndicator(
+          onRefresh: _fetchContacts,
+          color: kPrimaryLight,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              // Header with search - UPDATED
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 12),
+                      // Text(
+                      //   'Pay to any user',
+                      //   style: textTheme.bodyMedium?.copyWith(
+                      //     color: colorScheme.onSurfaceVariant
+                      //   ),
+                      // ),
+                      // const SizedBox(height: 8),
 
-                    // Updated search field - more rounded, no prefix, no icon
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(28), // Increased roundness
-                        color: colorScheme.surfaceVariant.withOpacity(0.2),
-                        border: Border.all(color: colorScheme.outline.withOpacity(0.3), width: 1),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: TextField(
-                        controller: _searchController,
-                        decoration: InputDecoration(
-                          hintText: 'Pay by name or phone number',
-                          border: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                          hintStyle: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant.withOpacity(0.7)),
-                          prefixIcon: const Icon(Icons.search, size: 18),
+                      // Updated search field - more rounded, no prefix, no icon
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(28), // Increased roundness
+                          color: colorScheme.surfaceVariant.withOpacity(0.2),
+                          border: Border.all(color: colorScheme.outline.withOpacity(0.3), width: 1),
                         ),
-                        style: textTheme.bodyMedium,
-                        textInputAction: TextInputAction.search,
-                        keyboardType: TextInputType.text,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: TextField(
+                          controller: _searchController,
+                          decoration: InputDecoration(
+                            hintText: 'Pay by name or phone number',
+                            border: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                            hintStyle: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant.withOpacity(0.7)),
+                            prefixIcon: const Icon(Icons.search, size: 18),
+                          ),
+                          style: textTheme.bodyMedium,
+                          textInputAction: TextInputAction.search,
+                          keyboardType: TextInputType.text,
+                        ),
                       ),
-                    ),
 
-                    const SizedBox(height: 20),
-                  ],
+                      const SizedBox(height: 20),
+                    ],
+                  ),
                 ),
               ),
-            ),
 
-            // Recents section - UPDATED
-            SliverToBoxAdapter(
-              child: _hasSearched
-                  ? Container()
-                  : Padding(
-                      padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Recents',
-                            style: textTheme.titleSmall,
-                          ),
-                          const SizedBox(height: 12),
-                          SizedBox(
-                            height: 90, // Reduced height
-                            child: BlocBuilder<PersonBloc, PersonState>(
-                              bloc: _personBloc,
-                              builder: (context, state) {
-                                if (state is FetchingRecentPersonsState) {
-                                  return Center(
-                                    child: SizedBox(
-                                      height: 20,
-                                      width: 20,
-                                      child: CircularProgressIndicator(strokeWidth: 2, color: colorScheme.primary),
-                                    ),
-                                  );
-                                } else if (state is RecentPersonsFetchedState) {
-                                  final persons = state.persons;
+              // Recents section - UPDATED
+              SliverToBoxAdapter(
+                child: _hasSearched
+                    ? Container()
+                    : Padding(
+                        padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Recents',
+                              style: textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: 12),
+                            SizedBox(
+                              height: 90, // Reduced height
+                              child: BlocBuilder<PersonBloc, PersonState>(
+                                bloc: _personBloc,
+                                builder: (context, state) {
+                                  if (state is FetchingRecentPersonsState) {
+                                    return Center(
+                                      child: SizedBox(
+                                        height: 20,
+                                        width: 20,
+                                        child: CircularProgressIndicator(strokeWidth: 2, color: colorScheme.primary),
+                                      ),
+                                    );
+                                  } else if (state is RecentPersonsFetchedState) {
+                                    final persons = state.persons;
 
-                                  if (persons.isEmpty) {
+                                    if (persons.isEmpty) {
+                                      return Center(
+                                        child: Text(
+                                          'People you pay will appear here',
+                                          style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                                        ),
+                                      );
+                                    }
+
+                                    return ListView.separated(
+                                      scrollDirection: Axis.horizontal,
+                                      itemCount: persons.length,
+                                      separatorBuilder: (context, index) => const SizedBox(width: 12),
+                                      itemBuilder: (context, index) {
+                                        // Convert Person model to RecentContact model
+                                        final recentContact = RecentContact(
+                                          name: persons[index].name,
+                                          // We could also use avatarUrl from API if available
+                                        );
+                                        return _buildAnimatedContactItem(recentContact, theme);
+                                      },
+                                    );
+                                  } else if (state is FetchingRecentPersonsErrorState) {
+                                    return Center(
+                                      child: Text(
+                                        'Could not load recent contacts',
+                                        style: textTheme.bodySmall?.copyWith(color: colorScheme.error),
+                                      ),
+                                    );
+                                  } else {
+                                    // Initial or other states
                                     return Center(
                                       child: Text(
                                         'People you pay will appear here',
@@ -538,65 +572,36 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
                                       ),
                                     );
                                   }
-
-                                  return ListView.separated(
-                                    scrollDirection: Axis.horizontal,
-                                    itemCount: persons.length,
-                                    separatorBuilder: (context, index) => const SizedBox(width: 12),
-                                    itemBuilder: (context, index) {
-                                      // Convert Person model to RecentContact model
-                                      final recentContact = RecentContact(
-                                        name: persons[index].name,
-                                        // We could also use avatarUrl from API if available
-                                      );
-                                      return _buildAnimatedContactItem(recentContact, theme);
-                                    },
-                                  );
-                                } else if (state is FetchingRecentPersonsErrorState) {
-                                  return Center(
-                                    child: Text(
-                                      'Could not load recent contacts',
-                                      style: textTheme.bodySmall?.copyWith(color: colorScheme.error),
-                                    ),
-                                  );
-                                } else {
-                                  // Initial or other states
-                                  return Center(
-                                    child: Text(
-                                      'People you pay will appear here',
-                                      style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
-                                    ),
-                                  );
-                                }
-                              },
+                                },
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 20),
-                        ],
+                            const SizedBox(height: 20),
+                          ],
+                        ),
                       ),
-                    ),
-            ),
+              ),
 
-            // Contacts section title - UPDATED
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _hasSearched ? 'Search Results' : 'Contacts',
-                      style: textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 8),
-                  ],
+              // Contacts section title - UPDATED
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _hasSearched ? 'Search Results' : 'Contacts',
+                        style: textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  ),
                 ),
               ),
-            ),
 
-            // Contacts list
-            _buildContactsList(theme),
-          ],
+              // Contacts list
+              _buildContactsList(theme),
+            ],
+          ),
         ),
       ),
     );

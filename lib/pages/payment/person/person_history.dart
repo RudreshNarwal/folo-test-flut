@@ -9,6 +9,7 @@ import 'package:get/get.dart';
 import 'package:folomoney/app_router.dart';
 import 'package:folomoney/config/keys.dart';
 import 'package:folomoney/models/person_history_response.dart';
+import 'package:folomoney/services/person_service.dart';
 
 class PersonHistoryPage extends StatefulWidget {
   final String personName;
@@ -29,7 +30,11 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
   List<TransactionHistory> _transactions = [];
   bool _isLoading = false;
   late AnimationController _animationController;
-  late PersonBloc _personBloc;
+  
+  // Create local BLoC instances
+  late final PersonBloc _walletBloc;
+  late final PersonBloc _historyBloc;
+  
   bool _isContactVerified = false;
   String? _walletId;
   String _myWalletId = "wallet_123"; // Replace with actual wallet ID from user data
@@ -44,64 +49,54 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
       vsync: this,
     );
     
-    // Initialize person bloc
-    _personBloc = BlocProvider.of<PersonBloc>(context);
-    
+    // Initialize local BLoC instances with the same service as the global ones
+    _walletBloc = PersonBloc();
+    _historyBloc = PersonBloc();
+
     // Format phone number: remove '+' and any spaces or non-numeric characters
     final cleanedPhoneNumber = widget.phoneNumber
-        .replaceAll('+', '')     // Remove plus sign
-        .replaceAll(' ', '')     // Remove spaces
-        .replaceAll(RegExp(r'[^0-9]'), '');  // Remove any other non-numeric chars
+        .replaceAll('+', '')     
+        .replaceAll(' ', '')     
+        .replaceAll(RegExp(r'[^0-9]'), '');
     
     // Check if the contact has a wallet
-    _personBloc.add(CheckContactWalletEvent(
+    _walletBloc.add(CheckContactWalletEvent(
       phoneNumber: cleanedPhoneNumber,
       name: widget.personName,
     ));
     
     // Fetch transaction history
-    _personBloc.add(FetchPersonHistoryEvent(
+    _historyBloc.add(FetchPersonHistoryEvent(
       phoneNumber: cleanedPhoneNumber,
     ));
   }
 
   @override
   void dispose() {
+    // Clean up resources
     _scrollController.dispose();
     _animationController.dispose();
+    
+    // Close BLoC instances when the page is disposed
+    _walletBloc.close();
+    _historyBloc.close();
+    
     super.dispose();
   }
 
-  void _navigateToPaymentScreen() {
+  void _navigateToEnterAmount() {
+    // Pass person data regardless of whether they have a wallet
+    Map<String, String> params = {
+      'name': widget.personName,
+      'phoneNumber': widget.phoneNumber,
+    };
+    
+    // Add walletId if available
     if (_walletId != null && _walletId!.isNotEmpty) {
-      // Navigate to payment screen with wallet ID
-      Get.toNamed(AppRouter.enterAmountPageRoute, parameters: {
-        Keys.walletId: _walletId!,
-      });
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('This contact doesn\'t have a Folo wallet yet'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      params[Keys.walletId] = _walletId!;
     }
-  }
-
-  void _navigateToAmountScreen() {
-    if (_walletId != null && _walletId!.isNotEmpty) {
-      // Navigate to amount screen with wallet ID
-      Get.toNamed(AppRouter.enterAmountPageRoute, parameters: {
-        Keys.walletId: _walletId!,
-      });
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('This contact doesn\'t have a Folo wallet yet'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
+    
+    Get.toNamed(AppRouter.enterAmountPageRoute, parameters: params);
   }
 
   @override
@@ -110,208 +105,214 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
 
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<PersonBloc, PersonState>(
-          bloc: _personBloc,
-          listener: (context, state) {
-            if (state is ContactWalletCheckedState) {
-              setState(() {
-                _isContactVerified = state.response.hasWallet;
-                _walletId = state.response.walletId;
-              });
-            } else if (state is CheckingContactWalletErrorState) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Error checking contact: ${state.error}'),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            }
-          },
-        ),
-        BlocListener<PersonBloc, PersonState>(
-          bloc: _personBloc,
-          listener: (context, state) {
-            if (state is FetchingPersonHistoryState) {
-              setState(() {
-                _isLoading = true;
-              });
-            } else if (state is PersonHistoryFetchedState) {
-              setState(() {
-                _isLoading = false;
-                _transactions = state.historyResponse.results;
-              });
-            } else if (state is FetchingPersonHistoryErrorState) {
-              setState(() {
-                _isLoading = false;
-              });
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Error fetching history: ${state.error}'),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-            }
-          },
-        ),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<PersonBloc>.value(value: _walletBloc),
+        BlocProvider<PersonBloc>.value(value: _historyBloc),
       ],
-      child: Scaffold(
-        backgroundColor: Colors.grey.shade50,
-        appBar: AppBar(
-          centerTitle: false,
-          title: BlocBuilder<PersonBloc, PersonState>(
-            bloc: _personBloc,
-            builder: (context, state) {
-              if (state is CheckingContactWalletState) {
-                return const AppBarTitleShimmer();
-              } else {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(widget.personName, style: textTheme.titleMedium),
-                        if (_isContactVerified) ...[
-                          const SizedBox(width: 4),
-                          Icon(Icons.verified, color: colorScheme.primary, size: 18)
-                        ],
-                      ],
-                    ),
-                    Text(
-                      widget.phoneNumber,
-                      style: textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<PersonBloc, PersonState>(
+            bloc: _walletBloc,
+            listener: (context, state) {
+              if (state is ContactWalletCheckedState) {
+                setState(() {
+                  _isContactVerified = state.response.hasWallet;
+                  _walletId = state.response.walletId;
+                });
+              } else if (state is CheckingContactWalletErrorState) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Error checking contact: ${state.error}'),
+                    behavior: SnackBarBehavior.floating,
+                  ),
                 );
               }
             },
           ),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.more_vert, size: 20),
-              tooltip: 'More options',
-              onPressed: () {
-                // Options menu implementation
+          BlocListener<PersonBloc, PersonState>(
+            bloc: _historyBloc,
+            listener: (context, state) {
+              if (state is FetchingPersonHistoryState) {
+                setState(() {
+                  _isLoading = true;
+                });
+              } else if (state is PersonHistoryFetchedState) {
+                setState(() {
+                  _isLoading = false;
+                  _transactions = state.historyResponse.results;
+                });
+              } else if (state is FetchingPersonHistoryErrorState) {
+                setState(() {
+                  _isLoading = false;
+                });
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Error fetching history: ${state.error}'),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              }
+            },
+          ),
+        ],
+        child: Scaffold(
+          backgroundColor: Colors.grey.shade50,
+          appBar: AppBar(
+            centerTitle: false,
+            title: BlocBuilder<PersonBloc, PersonState>(
+              bloc: _walletBloc,
+              builder: (context, state) {
+                if (state is CheckingContactWalletState) {
+                  return const AppBarTitleShimmer();
+                } else {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(widget.personName, style: textTheme.titleMedium),
+                          if (_isContactVerified) ...[
+                            const SizedBox(width: 4),
+                            Icon(Icons.verified, color: colorScheme.primary, size: 18)
+                          ],
+                        ],
+                      ),
+                      Text(
+                        widget.phoneNumber,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  );
+                }
               },
             ),
-          ],
-        ),
-        body: SafeArea(
-          child: Column(
-            children: [
-              // Transaction history list
-              Expanded(
-                child: BlocBuilder<PersonBloc, PersonState>(
-                  bloc: _personBloc,
-                  builder: (context, state) {
-                    if (state is FetchingPersonHistoryState) {
-                      return Center(
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: kPrimaryLight,
-                        ),
-                      );
-                    } else if (state is PersonHistoryFetchedState) {
-                      final transactions = state.historyResponse.results;
-                      
-                      if (transactions.isEmpty) {
-                        return _buildEmptyState(theme);
-                      }
-                      
-                      return _buildTransactionsList(theme, transactions);
-                    } else if (state is FetchingPersonHistoryErrorState) {
-                      return Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.error_outline,
-                              size: 48,
-                              color: colorScheme.error,
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              'Could not load transaction history',
-                              style: textTheme.bodyLarge,
-                            ),
-                            const SizedBox(height: 8),
-                            TextButton(
-                              onPressed: () {
-                                // Retry loading history
-                                final cleanedPhoneNumber = widget.phoneNumber
-                                    .replaceAll('+', '')
-                                    .replaceAll(' ', '')
-                                    .replaceAll(RegExp(r'[^0-9]'), '');
-                                    
-                                _personBloc.add(FetchPersonHistoryEvent(
-                                  phoneNumber: cleanedPhoneNumber,
-                                ));
-                              },
-                              child: const Text('RETRY'),
-                            ),
-                          ],
-                        ),
-                      );
-                    } else {
-                      return const SizedBox.shrink();
-                    }
-                  },
-                ),
-              ),
-              
-              // Action buttons
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 5,
-                      offset: const Offset(0, -1),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: _navigateToPaymentScreen,
-                        icon: const Icon(Icons.payment, size: 18),
-                        label: const Text('Pay now'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: kPrimaryLight,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(28),
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _navigateToAmountScreen,
-                        icon: const Icon(Icons.add, size: 18),
-                        label: const Text('Enter amount'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: kPrimaryLight,
-                          side: BorderSide(color: kPrimaryLight),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(28),
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.more_vert, size: 20),
+                tooltip: 'More options',
+                onPressed: () {
+                  // Options menu implementation
+                },
               ),
             ],
+          ),
+          body: SafeArea(
+            child: Column(
+              children: [
+                // Transaction history list
+                Expanded(
+                  child: BlocBuilder<PersonBloc, PersonState>(
+                    bloc: _historyBloc,
+                    builder: (context, state) {
+                      if (state is FetchingPersonHistoryState) {
+                        return Center(
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: kPrimaryLight,
+                          ),
+                        );
+                      } else if (state is PersonHistoryFetchedState) {
+                        final transactions = state.historyResponse.results;
+                        
+                        if (transactions.isEmpty) {
+                          return _buildEmptyState(theme);
+                        }
+                        
+                        return _buildTransactionsList(theme, transactions);
+                      } else if (state is FetchingPersonHistoryErrorState) {
+                        return Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.error_outline,
+                                size: 48,
+                                color: colorScheme.error,
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'Could not load transaction history',
+                                style: textTheme.bodyLarge,
+                              ),
+                              const SizedBox(height: 8),
+                              TextButton(
+                                onPressed: () {
+                                  // Retry loading history
+                                  final cleanedPhoneNumber = widget.phoneNumber
+                                      .replaceAll('+', '')
+                                      .replaceAll(' ', '')
+                                      .replaceAll(RegExp(r'[^0-9]'), '');
+                                      
+                                  _historyBloc.add(FetchPersonHistoryEvent(
+                                    phoneNumber: cleanedPhoneNumber,
+                                  ));
+                                },
+                                child: const Text('RETRY'),
+                              ),
+                            ],
+                          ),
+                        );
+                      } else {
+                        return const SizedBox.shrink();
+                      }
+                    },
+                  ),
+                ),
+                
+                // Action buttons
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 5,
+                        offset: const Offset(0, -1),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: _navigateToEnterAmount,
+                          icon: const Icon(Icons.payment, size: 18),
+                          label: const Text('Pay now'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: kPrimaryLight,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(28),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _navigateToEnterAmount,
+                          icon: const Icon(Icons.add, size: 18),
+                          label: const Text('Enter amount'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: kPrimaryLight,
+                            side: BorderSide(color: kPrimaryLight),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(28),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -362,7 +363,7 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
             const SizedBox(height: 32),
             FilledButton.icon(
               icon: const Icon(Icons.add, size: 18),
-              onPressed: _navigateToPaymentScreen,
+              onPressed: _navigateToEnterAmount,
               label: const Text('SEND MONEY'),
               style: FilledButton.styleFrom(
                 backgroundColor: kPrimaryLight,

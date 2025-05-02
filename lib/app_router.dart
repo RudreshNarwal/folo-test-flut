@@ -130,24 +130,36 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(ScanQrPage(), settings);
     case AppRouter.enterAmountPageRoute:
       final walletId = queryParams[Keys.walletId];
-      return _getPageRoute(EnterAmountPage(walletId: Helper.toInt(walletId)), settings);
-    case AppRouter.mpinPageRoute:
-      final accountNumber = queryParams[Keys.accountNumber];
-      final name = queryParams[Keys.name];
-      final amount = queryParams[Keys.amount];
-      final toWalletId = queryParams[Keys.toWalletId];
-      final description = queryParams[Keys.description];
-      final paymentOption = queryParams[Keys.paymentOption];
+      final name = queryParams['name'];
+      final phoneNumber = queryParams['phoneNumber'];
       return _getPageRoute(
-          MpinPage(
-            amount: amount ?? '',
-            recipientName: name ?? '',
-            sourceAccountMasked: accountNumber ?? '',
-            toWalletId: toWalletId ?? '',
-            paymentOption: paymentOption ?? '',
-            description: description ?? '',
-          ),
-          settings);
+        EnterAmountPage(
+          walletId: walletId != null ? Helper.toInt(walletId) : null,
+          personName: name,
+          phoneNumber: phoneNumber
+        ), 
+        settings
+      );
+    case AppRouter.mpinPageRoute:
+      final amount = queryParams[Keys.amount] ?? '';
+      final name = queryParams[Keys.name] ?? '';
+      final accountNumber = queryParams[Keys.accountNumber] ?? '';
+      final recipientPhone = queryParams[Keys.recipientPhone] ?? '';
+      final paymentOption = queryParams[Keys.paymentOption] ?? '';
+      final description = queryParams[Keys.description] ?? '';
+      final toWalletId = queryParams[Keys.toWalletId] ?? '';
+      return _getPageRoute(
+        MpinPage(
+          amount: amount,
+          recipientName: name,
+          sourceAccountMasked: accountNumber,
+          paymentOption: paymentOption,
+          description: description,
+          toWalletId: toWalletId,
+          recipientPhone: recipientPhone,
+        ),
+        settings
+      );
     case AppRouter.addMoneyHistoryPageRoute:
       return _getPageRoute(const TopUpHistoryPage(), settings);
     case AppRouter.payViaPhoneRoute:

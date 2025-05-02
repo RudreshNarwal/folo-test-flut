@@ -15,9 +15,16 @@ import '../../reactive/blocs/wallet/wallet_bloc.dart';
 enum PaymentOption { dtbBank, mpesa, airtelMoney }
 
 class EnterAmountPage extends StatefulWidget {
-  final int walletId;
+  final int? walletId;
+  final String? personName;
+  final String? phoneNumber;
 
-  const EnterAmountPage({super.key, required this.walletId});
+  const EnterAmountPage({
+    super.key, 
+    this.walletId,
+    this.personName,
+    this.phoneNumber,
+  });
 
   @override
   State<EnterAmountPage> createState() => _EnterAmountPageState();
@@ -26,10 +33,10 @@ class EnterAmountPage extends StatefulWidget {
 class _EnterAmountPageState extends State<EnterAmountPage> {
   late TextEditingController _amountController;
   final TextEditingController _messageController = TextEditingController();
-  PaymentOption? _selectedPaymentOption = PaymentOption.dtbBank; // Default selection
+  PaymentOption? _selectedPaymentOption;
   double _paymentFee = 0.0;
-  String? _amountString; // Initialize with default
-  bool _isLoading = true;
+  String? _amountString;
+  bool _isLoading = false;
   String _name = "";
   String _phoneNumber = "";
   String _account = "";
@@ -44,13 +51,30 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
         _amountString = _amountController.text.isEmpty ? "0" : _amountController.text;
       });
     });
-    // Fetch wallet details
-    context.read<WalletBloc>().add(GetWalletDetailsEvent(walletId: widget.walletId));
+    
+    // Set default payment option based on walletId presence
+    _selectedPaymentOption = widget.walletId != null 
+        ? PaymentOption.dtbBank 
+        : PaymentOption.mpesa;
+    
+    // Pre-fill data if available or fetch from API if not
+    if (widget.personName != null && widget.phoneNumber != null) {
+        _name = widget.personName!;
+        _phoneNumber = widget.phoneNumber!;
+        _isVerified = widget.walletId != null;
+        _isLoading = false;
+        if (widget.walletId != null) {
+          _account = widget.phoneNumber!;  // Use phone number as account if wallet exists
+        }
+    } else if (widget.walletId != null) {
+      // Only fetch wallet details if we don't have person info but have wallet ID
+      context.read<WalletBloc>().add(GetWalletDetailsEvent(walletId: widget.walletId!));
+    }
   }
 
   @override
   void dispose() {
-    _amountController.dispose(); // Dispose amount controller
+    _amountController.dispose();
     _messageController.dispose();
     super.dispose();
   }
@@ -58,15 +82,16 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
   @override
   Widget build(BuildContext context) {
     // Access theme data for Material 3 styling
-    final _theme = Theme.of(context);
-    final textTheme = _theme.textTheme.copyWith(
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme.copyWith(
       displayLarge: TextStyle(fontSize: 50, fontWeight: FontWeight.bold, color: Colors.black),
       headlineMedium: TextStyle(fontSize: 36, fontWeight: FontWeight.normal, color: Colors.grey[600]),
     );
-    final colorScheme = _theme.colorScheme.copyWith(
+    final colorScheme = theme.colorScheme.copyWith(
       onSurface: Colors.black,
       onSurfaceVariant: Colors.grey[600],
     );
+    
     return BlocListener<WalletBloc, WalletState>(
         listener: (context, state) {
           if (state is WalletDetailsRetrievedState) {
@@ -366,16 +391,18 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
               child: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: Column(children: [
-                    // Payment Options List using the helper
-                    buildPaymentOptionTile(
-                      value: PaymentOption.dtbBank,
-                      title: "Folo Wallet",
-                      leadingIcon: CircleAvatar(
-                        backgroundColor: Colors.blue.shade100,
-                        child: Text("F", style: TextStyle(color: kPrimaryLight, fontWeight: FontWeight.bold)),
+                    // Only show DTB Bank option if wallet ID exists
+                    if (widget.walletId != null)
+                      buildPaymentOptionTile(
+                        value: PaymentOption.dtbBank,
+                        title: "Folo Wallet",
+                        leadingIcon: CircleAvatar(
+                          backgroundColor: Colors.blue.shade100,
+                          child: Text("F", style: TextStyle(color: kPrimaryLight, fontWeight: FontWeight.bold)),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
+                    if (widget.walletId != null)
+                      const SizedBox(height: 8),
                     buildPaymentOptionTile(
                       value: PaymentOption.mpesa,
                       title: "M pesa",
@@ -385,6 +412,7 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
                       ),
                     ),
                     const SizedBox(height: 8),
+                    // Uncomment if you want to include Airtel Money option
                     // buildPaymentOptionTile(
                     //     value: PaymentOption.airtelMoney,
                     //     title: "Airtel Money",
@@ -426,17 +454,22 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
           SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                  icon: const Icon(Icons.verified_user), // Using a filled check icon
+                  icon: const Icon(Icons.verified_user),
                   label: Text('Pay Securely KES ${(double.tryParse(_amountString ?? "0") ?? 0 + _paymentFee).toStringAsFixed(2)}'),
-                  // Disable button if no option is selected
                   onPressed: _selectedPaymentOption == null
                       ? null
                       : () {
-                          // Access the selected option directly from the state
                           final selectedOptionName = _selectedPaymentOption.toString().split('.').last;
                           Get.toNamed(AppRouter.mpinPageRoute,
-                              parameters: {Keys.name: _name, Keys.accountNumber: _account, Keys.amount: _amountString ?? '', Keys.paymentOption: selectedOptionName, Keys.description: _amountController.text, Keys.toWalletId: widget.walletId.toString()});
-                          // Add actual payment logic here
+                            parameters: {
+                              Keys.name: _name, 
+                              Keys.accountNumber: _account,
+                              Keys.recipientPhone: _phoneNumber,
+                              Keys.amount: _amountString ?? '', 
+                              Keys.paymentOption: selectedOptionName, 
+                              Keys.description: _messageController.text,
+                              Keys.toWalletId: widget.walletId?.toString() ?? '',
+                            });
                         })),
           const SizedBox(height: 8)
         ]));

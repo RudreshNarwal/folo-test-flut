@@ -44,12 +44,14 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
   late AnimationController _controller;
   late Animation<double> _animation;
   User? _user;
-  WalletBloc? _walletBloc;
+  
+  // Make wallet bloc private and local
+  late final WalletBloc _walletBloc;
   String? _balance;
 
-  // Make PersonBloc private and add stored response
-  late PersonBloc _personBloc;
-  List<RecentPersonResponse> _recentPersons = [];
+  // Keep PersonBloc private and add stored response
+  late final PersonBloc _personBloc;
+  late List<RecentPersonResponse> _recentPersons;
 
   @override
   void initState() {
@@ -62,10 +64,6 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
       } catch (e) {
         print('user Details doesn\'t exist');
       }
-      
-      // Initialize PersonBloc and fetch recent persons
-      _personBloc = BlocProvider.of<PersonBloc>(context);
-      _personBloc.add(FetchRecentPersonsEvent());
     });
     _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
     _animation = Tween<double>(begin: 0, end: 400.0).animate(_controller);
@@ -73,20 +71,34 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
       setState(() {});
     });
     _controller.forward();
-    _walletBloc = BlocProvider.of<WalletBloc>(context);
-    _walletBloc!.add(RetrieveWalletEvent());
+    _recentPersons = [];
+    
+    // Create local BLoC instances instead of using provider
+    _personBloc = PersonBloc();
+    _personBloc.add(FetchRecentPersonsEvent());
+    
+    _walletBloc = WalletBloc();
+    _walletBloc.add(RetrieveWalletEvent());
+    
     super.initState();
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _personBloc.close(); // Close person bloc
+    _walletBloc.close(); // Close wallet bloc
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _personBloc),
+        BlocProvider.value(value: _walletBloc),
+      ],
+      child: Scaffold(
         body: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
       Stack(children: [
@@ -130,16 +142,13 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
                   builder: (context, state) {
                     if (state is WalletRetrievedState) {
                       _balance = state.wallet.availableBalance;
-                      return Text('KES ${Helper.displayAmount(_balance)}',
-                          style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold));
+                      return Text('KES ${Helper.displayAmount(_balance)}', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold));
                     }
-                    if(_balance != null) {
-                      return Text('KES ${Helper.displayAmount(_balance)}',
-                          style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold));
+                    if (_balance != null) {
+                      return Text('KES ${Helper.displayAmount(_balance)}', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold));
                     }
                     if (state is RetrievingWalletErrorState) {
-                      return Text('KES 0.00}',
-                          style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold));
+                      return Text('KES 0.00}', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold));
                     }
                     return FoloLoader();
                   }),
@@ -174,7 +183,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
       _quickBoostSection(),
       // _creditScoreSection(),
       SizedBox(height: 80)
-    ])));
+    ]))));
   }
 
   Widget _buildNavItem(IconData icon, String label, String? route) {
@@ -244,7 +253,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
         ]),
       ),
       SizedBox(height: Device.margin(context), width: double.infinity),
-      
+
       // Use BlocBuilder to manage person states
       BlocBuilder<PersonBloc, PersonState>(
         bloc: _personBloc,
@@ -263,48 +272,42 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
             );
           } else if (state is RecentPersonsFetchedState) {
             // Store fetched persons in class variable
-            _recentPersons = state.persons;
-            
-            if (_recentPersons.isEmpty) {
-              return Padding(
-                padding: EdgeInsets.only(left: 16.0), 
-                child: Text('People you\'ve recently paid will show up here.')
+            if(_recentPersons.isEmpty || _recentPersons.length != state.persons.length) {
+              _recentPersons = state.persons;
+            }
+
+            if (_recentPersons.isNotEmpty) {
+              // Define max visible contacts and determine if we need "More" button
+              const int maxVisibleContacts = 7; // Show max 7 contacts in the grid
+              final bool shouldShowMoreButton = _recentPersons.length > maxVisibleContacts;
+              final int displayCount = shouldShowMoreButton ? maxVisibleContacts : _recentPersons.length;
+
+              return GridView.count(
+                padding: EdgeInsets.symmetric(horizontal: 8),
+                physics: NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                crossAxisCount: 4,
+                mainAxisSpacing: 16,
+                crossAxisSpacing: 16,
+                children: [
+                  // Only show the first maxVisibleContacts persons if we have more
+                  ..._recentPersons.take(displayCount).map((person) => _buildPerson(
+                      name: person.name,
+                      onTap: () {
+                        // Navigate to person history page instead of pay via phone
+                        Get.toNamed(AppRouter.personHistoryRoute, parameters: {'personName': person.name, 'phoneNumber': person.phoneNumber});
+                      })),
+
+                  // Show "More" button only if needed
+                  if (shouldShowMoreButton)
+                    _buildMoreButton(onTap: () {
+                      // Navigate to a screen showing all contacts
+                      Get.toNamed(AppRouter.payViaPhoneRoute);
+                    }),
+                ],
               );
             }
-            
-            // Define max visible contacts and determine if we need "More" button
-            const int maxVisibleContacts = 7; // Show max 7 contacts in the grid
-            final bool shouldShowMoreButton = _recentPersons.length > maxVisibleContacts;
-            final int displayCount = shouldShowMoreButton ? maxVisibleContacts : _recentPersons.length;
-            
-            return GridView.count(
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              physics: NeverScrollableScrollPhysics(),
-              shrinkWrap: true,
-              crossAxisCount: 4,
-              mainAxisSpacing: 16,
-              crossAxisSpacing: 16,
-              children: [
-                // Only show the first maxVisibleContacts persons if we have more
-                ..._recentPersons.take(displayCount).map((person) => _buildPerson(
-                  name: person.name,
-                  onTap: () {
-                    // Navigate to person history page instead of pay via phone
-                    Get.toNamed(AppRouter.personHistoryRoute, parameters: {
-                      'personName': person.name,
-                      'phoneNumber': person.phoneNumber
-                    });
-                  }
-                )),
-                
-                // Show "More" button only if needed
-                if (shouldShowMoreButton)
-                  _buildMoreButton(onTap: () {
-                    // Navigate to a screen showing all contacts
-                    Get.toNamed(AppRouter.payViaPhoneRoute);
-                  }),
-              ],
-            );
+            return Padding(padding: EdgeInsets.only(left: 16.0), child: Text('People you\'ve recently paid will show up here.'));
           } else if (state is FetchingRecentPersonsErrorState) {
             // Show error state
             return Padding(
@@ -313,10 +316,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
             );
           } else {
             // Initial state
-            return Padding(
-              padding: EdgeInsets.only(left: 16.0), 
-              child: Text('People you\'ve recently paid will show up here.')
-            );
+            return Padding(padding: EdgeInsets.only(left: 16.0), child: Text('People you\'ve recently paid will show up here.'));
           }
         },
       ),
@@ -362,27 +362,13 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
   Widget _buildMoreButton({VoidCallback? onTap}) {
     return Column(children: [
       GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(9),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle, 
-            color: Colors.white, 
-            border: Border.all(color: const Color(0xFF70709A), width: 1)
-          ),
-          child: const Icon(Icons.expand_more, size: 23, color: Color(0xFF3C4043))
-        )
-      ),
+          onTap: onTap,
+          child: Container(
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white, border: Border.all(color: const Color(0xFF70709A), width: 1)),
+              child: const Icon(Icons.expand_more, size: 23, color: Color(0xFF3C4043)))),
       const SizedBox(height: 8),
-      const Text('More', 
-        style: TextStyle(
-          fontSize: 12, 
-          fontWeight: FontWeight.w500, 
-          color: Color(0xFF3C4043), 
-          letterSpacing: 0.1
-        ), 
-        textAlign: TextAlign.center
-      )
+      const Text('More', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF3C4043), letterSpacing: 0.1), textAlign: TextAlign.center)
     ]);
   }
 

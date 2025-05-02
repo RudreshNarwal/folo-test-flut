@@ -31,6 +31,7 @@ class WalletResponse {
   
   final String currency;
 
+  @JsonKey(name: Keys.hasMpin)
   final bool hasMpin;
   
   @JsonKey(name: Keys.availableBalance)
