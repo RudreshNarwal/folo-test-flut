@@ -47,6 +47,10 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
   WalletBloc? _walletBloc;
   String? _balance;
 
+  // Make PersonBloc private and add stored response
+  late PersonBloc _personBloc;
+  List<RecentPersonResponse> _recentPersons = [];
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -59,8 +63,9 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
         print('user Details doesn\'t exist');
       }
       
-      // Fetch recent persons
-      context.read<PersonBloc>().add(FetchRecentPersonsEvent());
+      // Initialize PersonBloc and fetch recent persons
+      _personBloc = BlocProvider.of<PersonBloc>(context);
+      _personBloc.add(FetchRecentPersonsEvent());
     });
     _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
     _animation = Tween<double>(begin: 0, end: 400.0).animate(_controller);
@@ -242,6 +247,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
       
       // Use BlocBuilder to manage person states
       BlocBuilder<PersonBloc, PersonState>(
+        bloc: _personBloc,
         builder: (context, state) {
           if (state is FetchingRecentPersonsState) {
             // Show loading state
@@ -256,10 +262,10 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
               ),
             );
           } else if (state is RecentPersonsFetchedState) {
-            // Show persons grid
-            final persons = state.persons;
+            // Store fetched persons in class variable
+            _recentPersons = state.persons;
             
-            if (persons.isEmpty) {
+            if (_recentPersons.isEmpty) {
               return Padding(
                 padding: EdgeInsets.only(left: 16.0), 
                 child: Text('People you\'ve recently paid will show up here.')
@@ -268,8 +274,8 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
             
             // Define max visible contacts and determine if we need "More" button
             const int maxVisibleContacts = 7; // Show max 7 contacts in the grid
-            final bool shouldShowMoreButton = persons.length > maxVisibleContacts;
-            final int displayCount = shouldShowMoreButton ? maxVisibleContacts : persons.length;
+            final bool shouldShowMoreButton = _recentPersons.length > maxVisibleContacts;
+            final int displayCount = shouldShowMoreButton ? maxVisibleContacts : _recentPersons.length;
             
             return GridView.count(
               padding: EdgeInsets.symmetric(horizontal: 8),
@@ -280,7 +286,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
               crossAxisSpacing: 16,
               children: [
                 // Only show the first maxVisibleContacts persons if we have more
-                ...persons.take(displayCount).map((person) => _buildPerson(
+                ..._recentPersons.take(displayCount).map((person) => _buildPerson(
                   name: person.name,
                   onTap: () {
                     // Navigate to person history page instead of pay via phone
@@ -318,13 +324,12 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
   }
 
   Widget _buildPerson({required String name, String? imagePath, VoidCallback? onTap}) {
-    List<Color> avatarColors = getRandomColorList();
     return GestureDetector(
       onTap: onTap,
       child: Column(children: [
         CircleAvatar(
             radius: 23,
-            backgroundColor: imagePath == null ? getRandomColor(avatarColors) : null, // Set background color for initial
+            backgroundColor: imagePath == null ? _getAvatarColor(Helper.getInitials(name)) : null,
             backgroundImage: imagePath != null ? AssetImage(imagePath) : null,
             child: imagePath == null
                 ? Text(Helper.getInitials(name ?? ''), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white))
@@ -333,6 +338,25 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
         Text(name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF3C4043), letterSpacing: 0.1), textAlign: TextAlign.center)
       ]),
     );
+  }
+
+  Color _getAvatarColor(String initials) {
+    if (initials.isEmpty) return Colors.grey.shade400;
+
+    // Vibrant colors for Gen Z appeal
+    final colors = [
+      const Color(0xFF6200EA), // Deep Purple
+      const Color(0xFF2962FF), // Blue
+      const Color(0xFF00B8D4), // Cyan
+      const Color(0xFF00C853), // Green
+      const Color(0xFFFFD600), // Yellow
+      const Color(0xFFFF6D00), // Orange
+      const Color(0xFFDD2C00), // Deep Orange
+      const Color(0xFFC51162), // Pink
+    ];
+
+    final hash = initials.codeUnits.fold(0, (prev, curr) => prev + curr);
+    return colors[hash % colors.length];
   }
 
   Widget _buildMoreButton({VoidCallback? onTap}) {
@@ -368,30 +392,6 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
         Get.toNamed(AppRouter.loanPageRoute);
       },
       child: Padding(padding: EdgeInsets.all(Device.margin(context)), child: Image.asset(Images.quickBoost)));
-
-  List<Color> getRandomColorList() {
-    return [
-      Colors.pink.shade300,
-      Colors.indigo.shade300,
-      Colors.brown.shade300,
-      const Color(0xFF4CAF50), // Green
-      const Color(0xFFF44336), // Red
-      const Color(0xFF2196F3), // Blue
-      const Color(0xFF9C27B0), // Purple
-      const Color(0xFF795548), // Brown
-      const Color(0xFF673AB7), // Deep Purple
-      const Color(0xFF3F51B5), // Indigo
-      const Color(0xFF00BCD4), // Cyan
-      const Color(0xFFE91E63), // Pink
-      const Color(0xFF009688), // Teal
-      const Color(0xFF607D8B), // Blue Grey
-    ];
-  }
-
-  Color getRandomColor(List<Color> colorList) {
-    final random = Random();
-    return colorList[random.nextInt(colorList.length)];
-  }
 
   Widget _creditScoreSection() => Padding(
       padding: EdgeInsets.all(Device.margin(context) * 0.65),
