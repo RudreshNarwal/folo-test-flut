@@ -29,7 +29,6 @@ dependencies:
   image_picker: ^1.0.5
   provider: ^6.0.4
   permission_handler: ^11.3.1 # Use the latest version
-  contacts_service: ^0.6.3 
 
 
   cupertino_icons: ^1.0.2
@@ -49,14 +48,18 @@ dependencies:
   screenshot: ^3.0.0
   path_provider: ^2.1.5
   qr_code_scanner_plus: ^2.0.10+1
+  flutter_contacts_service: ^0.0.3
 
 
 dev_dependencies:
   build_runner: ^2.4.9
-  flutter_test:
-    sdk: flutter
+#  flutter_test:
+#    sdk: flutter
   json_serializable: ^6.7.0
   flutter_launcher_icons: "^0.14.3"
+
+dependency_overrides:
+  collection: ^1.19.0
 
 flutter_launcher_icons:
   android: "ic_launcher"

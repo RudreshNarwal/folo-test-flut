@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/layout/device.dart';
 
-
+// TODO Remove contact service plugin and implement something else
 class PersonHistoryPage extends StatefulWidget {
   final String personName;
   final String phoneNumber;

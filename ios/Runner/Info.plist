@@ -36,6 +36,8 @@
 	<true/>
 	<key>UIStatusBarHidden</key>
 	<false/>
+	<key>NSContactsUsageDescription</key>
+    <string>This app requires contacts access to function properly.</string>
 	<key>UIStatusBarStyle</key>
 	<string>UIStatusBarStyleLightContent</string>
 	<key>UISupportedInterfaceOrientations</key>

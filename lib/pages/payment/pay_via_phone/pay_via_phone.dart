@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:contacts_service/contacts_service.dart';
+import 'package:flutter_contacts_service/flutter_contacts_service.dart';
 import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/layout/device.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:folomoney/reactive/blocs/person/person_bloc.dart';
+import 'package:folomoney/models/recent_person_response.dart';
 
 // Define model classes at top
 class RecentContact {
@@ -46,14 +49,7 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
   final TextEditingController _searchController = TextEditingController();
   late AnimationController _animationController;
   late Animation<double> _scaleAnimation;
-
-  // Placeholder data - in a real app, fetch from recent transactions
-  final List<RecentContact> _recentContacts = [
-    RecentContact(name: "Hank"),
-    RecentContact(name: "Harleen"),
-    RecentContact(name: "Alina"),
-    RecentContact(name: "Joe"),
-  ];
+  late PersonBloc _personBloc;
 
   @override
   void initState() {
@@ -74,6 +70,10 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
 
     // Setup search listener
     _searchController.addListener(_filterContacts);
+    
+    // Fetch recent persons
+    _personBloc = BlocProvider.of<PersonBloc>(context);
+    _personBloc.add(FetchRecentPersonsEvent());
   }
 
   @override
@@ -228,23 +228,19 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
     setState(() { _isLoading = true; });
 
     try {
-      Iterable<Contact> deviceContacts = await ContactsService.getContacts(
-          withThumbnails: false,
-          photoHighResolution: false
+      List<ContactInfo> deviceContacts = await FlutterContactsService.getContacts(
+        withThumbnails: false
       );
 
       List<AppContact> formattedContacts = [];
       for (var contact in deviceContacts) {
-        if ((contact.givenName != null || contact.familyName != null) &&
-            contact.phones != null && contact.phones!.isNotEmpty) {
-          String? phoneNumber = contact.phones!.first.value;
-          if (phoneNumber != null) {
-            formattedContacts.add(AppContact(
-              firstName: contact.givenName ?? "",
-              lastName: contact.familyName ?? "",
-              phone: phoneNumber,
-            ));
-          }
+        if ((contact.givenName != null || contact.familyName != null) &&  contact.phones !=null && contact.phones!.isNotEmpty) {
+          String phoneNumber = contact.phones?.first.value ??'';
+          formattedContacts.add(AppContact(
+            firstName: contact.givenName ?? "",
+            lastName: contact.familyName ?? "",
+            phone: phoneNumber,
+          ));
         }
       }
 
@@ -378,15 +374,15 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
                         return;
                       }
 
-                      // Create the contact
-                      final newContact = Contact(
-                          givenName: firstNameController.text,
-                          familyName: lastNameController.text,
-                          phones: [Item(label: 'mobile', value: phoneController.text)]
+                      // Create the contact with flutter_contacts_service
+                      final newContact = ContactInfo(
+                        givenName: firstNameController.text,
+                        familyName: lastNameController.text,
+                        phones: [ValueItem(label: "mobile", value: phoneController.text)]
                       );
 
                       try {
-                        await ContactsService.addContact(newContact);
+                        await FlutterContactsService.addContact(newContact);
 
                         // Add to our local list
                         final appContact = AppContact(
@@ -527,24 +523,69 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
                     const SizedBox(height: 12),
                     SizedBox(
                       height: 90, // Reduced height
-                      child: _recentContacts.isEmpty
-                          ? Center(
+                      child: BlocBuilder<PersonBloc, PersonState>(
+                        bloc: _personBloc,
+                        builder: (context, state) {
+                          if (state is FetchingRecentPersonsState) {
+                            return Center(
+                              child: SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2, 
+                                  color: colorScheme.primary
+                                ),
+                              ),
+                            );
+                          } else if (state is RecentPersonsFetchedState) {
+                            final persons = state.persons;
+                            
+                            if (persons.isEmpty) {
+                              return Center(
+                                child: Text(
+                                  'People you pay will appear here',
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colorScheme.onSurfaceVariant
+                                  ),
+                                ),
+                              );
+                            }
+                            
+                            return ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: persons.length,
+                              separatorBuilder: (context, index) => const SizedBox(width: 12),
+                              itemBuilder: (context, index) {
+                                // Convert Person model to RecentContact model
+                                final recentContact = RecentContact(
+                                  name: persons[index].name,
+                                  // We could also use avatarUrl from API if available
+                                );
+                                return _buildAnimatedContactItem(recentContact, theme);
+                              },
+                            );
+                          } else if (state is FetchingRecentPersonsErrorState) {
+                            return Center(
+                              child: Text(
+                                'Could not load recent contacts',
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.error
+                                ),
+                              ),
+                            );
+                          } else {
+                            // Initial or other states
+                            return Center(
                               child: Text(
                                 'People you pay will appear here',
                                 style: textTheme.bodySmall?.copyWith(
                                   color: colorScheme.onSurfaceVariant
                                 ),
                               ),
-                            )
-                          : ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: _recentContacts.length,
-                              separatorBuilder: (context, index) => const SizedBox(width: 12),
-                              itemBuilder: (context, index) {
-                                final recent = _recentContacts[index];
-                                return _buildAnimatedContactItem(recent, theme);
-                              },
-                            ),
+                            );
+                          }
+                        },
+                      ),
                     ),
                     const SizedBox(height: 20),
                   ],
