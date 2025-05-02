@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/layout/device.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:folomoney/layout/shimmer.dart';
+import 'package:folomoney/models/contact_wallet_response.dart';
+import 'package:folomoney/reactive/blocs/person/person_bloc.dart';
+import 'package:get/get.dart';
+import 'package:folomoney/app_router.dart';
+import 'package:folomoney/config/keys.dart';
 
-// TODO Remove contact service plugin and implement something else
 class PersonHistoryPage extends StatefulWidget {
   final String personName;
   final String phoneNumber;
@@ -22,7 +28,10 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
   List<PersonTransaction> _transactions = [];
   bool _isLoading = false;
   late AnimationController _animationController;
-
+  late PersonBloc _personBloc;
+  bool _isContactVerified = false;
+  String? _walletId;
+  
   @override
   void initState() {
     super.initState();
@@ -32,6 +41,21 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
       duration: const Duration(milliseconds: 200),
       vsync: this,
     );
+    
+    // Initialize person bloc
+    _personBloc = BlocProvider.of<PersonBloc>(context);
+    
+    // Format phone number: remove '+' and any spaces or non-numeric characters
+    final cleanedPhoneNumber = widget.phoneNumber
+        .replaceAll('+', '')     // Remove plus sign
+        .replaceAll(' ', '')     // Remove spaces
+        .replaceAll(RegExp(r'[^0-9]'), '');  // Remove any other non-numeric chars
+    
+    // Check if the contact has a wallet
+    _personBloc.add(CheckContactWalletEvent(
+      phoneNumber: cleanedPhoneNumber,
+      name: widget.personName,
+    ));
     
     // Load transaction history
     _loadTransactions();
@@ -110,23 +134,35 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
   }
 
   void _navigateToPaymentScreen() {
-    // Implementation to navigate to payment screen
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Navigating to payment screen...'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    if (_walletId != null && _walletId!.isNotEmpty) {
+      // Navigate to payment screen with wallet ID
+      Get.toNamed(AppRouter.enterAmountPageRoute, parameters: {
+        Keys.walletId: _walletId!,
+      });
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('This contact doesn\'t have a Folo wallet yet'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   void _navigateToAmountScreen() {
-    // Implementation to navigate to enter amount screen
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Navigating to enter amount screen...'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    if (_walletId != null && _walletId!.isNotEmpty) {
+      // Navigate to amount screen with wallet ID
+      Get.toNamed(AppRouter.enterAmountPageRoute, parameters: {
+        Keys.walletId: _walletId!,
+      });
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('This contact doesn\'t have a Folo wallet yet'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   @override
@@ -135,99 +171,134 @@ class _PersonHistoryPageState extends State<PersonHistoryPage> with SingleTicker
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
 
-    return Scaffold(
-      backgroundColor: Colors.grey.shade50,
-      appBar: AppBar(
-        centerTitle: false,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(widget.personName, style: textTheme.titleMedium),
-            Text(
-              widget.phoneNumber,
-              style: textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
+    return BlocListener<PersonBloc, PersonState>(
+      bloc: _personBloc,
+      listener: (context, state) {
+        if (state is ContactWalletCheckedState) {
+          setState(() {
+            _isContactVerified = state.response.hasWallet;
+            _walletId = state.response.walletId;
+          });
+        } else if (state is CheckingContactWalletErrorState) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Error checking contact: ${state.error}'),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.grey.shade50,
+        appBar: AppBar(
+          centerTitle: false,
+          title: BlocBuilder<PersonBloc, PersonState>(
+            bloc: _personBloc,
+            builder: (context, state) {
+              if (state is CheckingContactWalletState) {
+                return const AppBarTitleShimmer();
+              } else {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(widget.personName, style: textTheme.titleMedium),
+                        if (_isContactVerified) ...[
+                          const SizedBox(width: 4),
+                          Icon(Icons.verified, color: colorScheme.primary, size: 18)
+                        ],
+                      ],
+                    ),
+                    Text(
+                      widget.phoneNumber,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                );
+              }
+            },
+          ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.more_vert, size: 20),
+              tooltip: 'More options',
+              onPressed: () {
+                // Options menu implementation
+              },
             ),
           ],
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.more_vert, size: 20),
-            tooltip: 'More options',
-            onPressed: () {
-              // Options menu implementation
-            },
+        body: SafeArea(
+          child: Column(
+            children: [
+              // Transaction history list
+              Expanded(
+                child: _isLoading
+                  ? Center(
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: kPrimaryLight,
+                      ),
+                    )
+                  : _transactions.isEmpty
+                    ? _buildEmptyState(theme)
+                    : _buildTransactionsList(theme),
+              ),
+              
+              // Action buttons
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 5,
+                      offset: const Offset(0, -1),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: _navigateToPaymentScreen,
+                        icon: const Icon(Icons.payment, size: 18),
+                        label: const Text('Pay now'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: kPrimaryLight,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(28),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _navigateToAmountScreen,
+                        icon: const Icon(Icons.add, size: 18),
+                        label: const Text('Enter amount'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: kPrimaryLight,
+                          side: BorderSide(color: kPrimaryLight),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(28),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Transaction history list
-            Expanded(
-              child: _isLoading
-                ? Center(
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: kPrimaryLight,
-                    ),
-                  )
-                : _transactions.isEmpty
-                  ? _buildEmptyState(theme)
-                  : _buildTransactionsList(theme),
-            ),
-            
-            // Action buttons
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 5,
-                    offset: const Offset(0, -1),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: _navigateToPaymentScreen,
-                      icon: const Icon(Icons.payment, size: 18),
-                      label: const Text('Pay now'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: kPrimaryLight,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: _navigateToAmountScreen,
-                      icon: const Icon(Icons.add, size: 18),
-                      label: const Text('Enter amount'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: kPrimaryLight,
-                        side: BorderSide(color: kPrimaryLight),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(28),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );

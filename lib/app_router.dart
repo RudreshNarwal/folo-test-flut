@@ -157,7 +157,9 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case AppRouter.paymentHistoryRoute:
       return _getPageRoute(const PaymentHistoryPage(), settings);
     case AppRouter.personHistoryRoute:
-      return _getPageRoute(const PersonHistoryPage(personName: 'Rudresh Narwal', phoneNumber: '+91 8929701000'), settings);
+      final name = queryParams['personName'];
+      final number = queryParams['phoneNumber'];
+      return _getPageRoute(PersonHistoryPage(personName: name!, phoneNumber: number!), settings);
     default:
       return generateRoute(const RouteSettings(name: AppRouter.introPageRoute));
   }

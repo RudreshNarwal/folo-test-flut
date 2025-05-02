@@ -6,6 +6,8 @@ import 'package:folomoney/layout/device.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/reactive/blocs/person/person_bloc.dart';
 import 'package:folomoney/models/recent_person_response.dart';
+import 'package:get/get.dart';
+import 'package:folomoney/app_router.dart';
 
 // Define model classes at top
 class RecentContact {
@@ -14,9 +16,7 @@ class RecentContact {
   final String initials;
 
   RecentContact({required this.name, this.avatarUrl})
-      : initials = name.isNotEmpty
-      ? name.trim().split(' ').map((l) => l.isNotEmpty ? l[0] : '').take(2).join().toUpperCase()
-      : '';
+      : initials = name.isNotEmpty ? name.trim().split(' ').map((l) => l.isNotEmpty ? l[0] : '').take(2).join().toUpperCase() : '';
 }
 
 class AppContact {
@@ -61,16 +61,14 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
       vsync: this,
     );
 
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
-        CurvedAnimation(parent: _animationController, curve: Curves.easeInOut)
-    );
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(CurvedAnimation(parent: _animationController, curve: Curves.easeInOut));
 
     // Check permission immediately on page load
     _checkPermissionAndShowDialog();
 
     // Setup search listener
     _searchController.addListener(_filterContacts);
-    
+
     // Fetch recent persons
     _personBloc = BlocProvider.of<PersonBloc>(context);
     _personBloc.add(FetchRecentPersonsEvent());
@@ -171,17 +169,15 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
     } else if (status.isPermanentlyDenied) {
       _showSettingsDialog();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Contact access denied', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white)),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            action: SnackBarAction(
-              label: 'TRY AGAIN',
-              onPressed: _requestPermission,
-            ),
-          )
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Contact access denied', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.white)),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        action: SnackBarAction(
+          label: 'TRY AGAIN',
+          onPressed: _requestPermission,
+        ),
+      ));
     }
   }
 
@@ -193,11 +189,7 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Row(
-          children: [
-            Icon(Icons.settings, color: Theme.of(context).colorScheme.error),
-            const SizedBox(width: 12),
-            const Text('Permission Required')
-          ],
+          children: [Icon(Icons.settings, color: Theme.of(context).colorScheme.error), const SizedBox(width: 12), const Text('Permission Required')],
         ),
         content: const Text(
           'Contact permission was permanently denied. Please go to app settings to enable it.',
@@ -225,17 +217,17 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
     if (!_permissionStatus.isGranted) return;
 
     if (!mounted) return;
-    setState(() { _isLoading = true; });
+    setState(() {
+      _isLoading = true;
+    });
 
     try {
-      List<ContactInfo> deviceContacts = await FlutterContactsService.getContacts(
-        withThumbnails: false
-      );
+      List<ContactInfo> deviceContacts = await FlutterContactsService.getContacts(withThumbnails: false);
 
       List<AppContact> formattedContacts = [];
       for (var contact in deviceContacts) {
-        if ((contact.givenName != null || contact.familyName != null) &&  contact.phones !=null && contact.phones!.isNotEmpty) {
-          String phoneNumber = contact.phones?.first.value ??'';
+        if ((contact.givenName != null || contact.familyName != null) && contact.phones != null && contact.phones!.isNotEmpty) {
+          String phoneNumber = contact.phones?.first.value ?? '';
           formattedContacts.add(AppContact(
             firstName: contact.givenName ?? "",
             lastName: contact.familyName ?? "",
@@ -260,14 +252,14 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
     } catch (e) {
       print("Error fetching contacts: $e");
       if (!mounted) return;
-      setState(() { _isLoading = false; });
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error loading contacts: ${e.toString()}'),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: Theme.of(context).colorScheme.error,
-          )
-      );
+      setState(() {
+        _isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Error loading contacts: ${e.toString()}'),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Theme.of(context).colorScheme.error,
+      ));
     }
   }
 
@@ -282,8 +274,7 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
       } else {
         // Filter by name or phone number
         _filteredContacts = _contacts.where((contact) {
-          return contact.fullName.toLowerCase().contains(query) ||
-              contact.phone.replaceAll(RegExp(r'[^0-9+]'), '').contains(query);
+          return contact.fullName.toLowerCase().contains(query) || contact.phone.replaceAll(RegExp(r'[^0-9+]'), '').contains(query);
         }).toList();
       }
     });
@@ -324,8 +315,8 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
               Text(
                 'Create a contact for this number',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
               ),
               const SizedBox(height: 24),
               TextField(
@@ -406,13 +397,15 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
 
                         if (mounted) {
                           Navigator.pop(context);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Contact saved'),
-                                behavior: SnackBarBehavior.floating,
-                                backgroundColor: Theme.of(context).colorScheme.primary,
-                              )
-                          );
+                          
+                          // Navigate to person history page with the new contact
+                          final fullName = '${firstNameController.text} ${lastNameController.text}'.trim();
+                          final phone = phoneController.text.replaceAll(RegExp(r'[^0-9+]'), '');
+                          
+                          Get.toNamed(AppRouter.personHistoryRoute, parameters: {
+                            'personName': fullName,
+                            'phoneNumber': phone
+                          });
                         }
                       } catch (e) {
                         if (mounted) {
@@ -492,9 +485,7 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
                           hintText: 'Pay by name or phone number',
                           border: InputBorder.none,
                           contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                          hintStyle: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant.withOpacity(0.7)
-                          ),
+                          hintStyle: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant.withOpacity(0.7)),
                           prefixIcon: const Icon(Icons.search, size: 18),
                         ),
                         style: textTheme.bodyMedium,
@@ -511,86 +502,79 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
 
             // Recents section - UPDATED
             SliverToBoxAdapter(
-              child: _hasSearched ? Container() : Padding(
-                padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Recents',
-                      style: textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      height: 90, // Reduced height
-                      child: BlocBuilder<PersonBloc, PersonState>(
-                        bloc: _personBloc,
-                        builder: (context, state) {
-                          if (state is FetchingRecentPersonsState) {
-                            return Center(
-                              child: SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2, 
-                                  color: colorScheme.primary
-                                ),
-                              ),
-                            );
-                          } else if (state is RecentPersonsFetchedState) {
-                            final persons = state.persons;
-                            
-                            if (persons.isEmpty) {
-                              return Center(
-                                child: Text(
-                                  'People you pay will appear here',
-                                  style: textTheme.bodySmall?.copyWith(
-                                    color: colorScheme.onSurfaceVariant
-                                  ),
-                                ),
-                              );
-                            }
-                            
-                            return ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: persons.length,
-                              separatorBuilder: (context, index) => const SizedBox(width: 12),
-                              itemBuilder: (context, index) {
-                                // Convert Person model to RecentContact model
-                                final recentContact = RecentContact(
-                                  name: persons[index].name,
-                                  // We could also use avatarUrl from API if available
-                                );
-                                return _buildAnimatedContactItem(recentContact, theme);
+              child: _hasSearched
+                  ? Container()
+                  : Padding(
+                      padding: EdgeInsets.symmetric(horizontal: Device.margin(context)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Recents',
+                            style: textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            height: 90, // Reduced height
+                            child: BlocBuilder<PersonBloc, PersonState>(
+                              bloc: _personBloc,
+                              builder: (context, state) {
+                                if (state is FetchingRecentPersonsState) {
+                                  return Center(
+                                    child: SizedBox(
+                                      height: 20,
+                                      width: 20,
+                                      child: CircularProgressIndicator(strokeWidth: 2, color: colorScheme.primary),
+                                    ),
+                                  );
+                                } else if (state is RecentPersonsFetchedState) {
+                                  final persons = state.persons;
+
+                                  if (persons.isEmpty) {
+                                    return Center(
+                                      child: Text(
+                                        'People you pay will appear here',
+                                        style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                                      ),
+                                    );
+                                  }
+
+                                  return ListView.separated(
+                                    scrollDirection: Axis.horizontal,
+                                    itemCount: persons.length,
+                                    separatorBuilder: (context, index) => const SizedBox(width: 12),
+                                    itemBuilder: (context, index) {
+                                      // Convert Person model to RecentContact model
+                                      final recentContact = RecentContact(
+                                        name: persons[index].name,
+                                        // We could also use avatarUrl from API if available
+                                      );
+                                      return _buildAnimatedContactItem(recentContact, theme);
+                                    },
+                                  );
+                                } else if (state is FetchingRecentPersonsErrorState) {
+                                  return Center(
+                                    child: Text(
+                                      'Could not load recent contacts',
+                                      style: textTheme.bodySmall?.copyWith(color: colorScheme.error),
+                                    ),
+                                  );
+                                } else {
+                                  // Initial or other states
+                                  return Center(
+                                    child: Text(
+                                      'People you pay will appear here',
+                                      style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                                    ),
+                                  );
+                                }
                               },
-                            );
-                          } else if (state is FetchingRecentPersonsErrorState) {
-                            return Center(
-                              child: Text(
-                                'Could not load recent contacts',
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.error
-                                ),
-                              ),
-                            );
-                          } else {
-                            // Initial or other states
-                            return Center(
-                              child: Text(
-                                'People you pay will appear here',
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant
-                                ),
-                              ),
-                            );
-                          }
-                        },
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 20),
-                  ],
-                ),
-              ),
             ),
 
             // Contacts section title - UPDATED
@@ -660,17 +644,15 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
                 child: CircleAvatar(
                   radius: 25, // Reduced size
                   backgroundColor: _getAvatarColor(recent.initials),
-                  backgroundImage: recent.avatarUrl != null
-                      ? NetworkImage(recent.avatarUrl!)
-                      : null,
+                  backgroundImage: recent.avatarUrl != null ? NetworkImage(recent.avatarUrl!) : null,
                   child: recent.avatarUrl == null
                       ? Text(
-                    recent.initials,
-                    style: textTheme.labelLarge?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  )
+                          recent.initials,
+                          style: textTheme.labelLarge?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        )
                       : null,
                 ),
               ),
@@ -732,11 +714,7 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 20),
-                FilledButton.icon(
-                  icon: const Icon(Icons.check_circle_outline, size: 16),
-                  onPressed: _requestPermission,
-                  label: Text('ENABLE ACCESS')
-                ),
+                FilledButton.icon(icon: const Icon(Icons.check_circle_outline, size: 16), onPressed: _requestPermission, label: Text('ENABLE ACCESS')),
                 if (_permissionStatus.isPermanentlyDenied) ...[
                   const SizedBox(height: 8),
                   TextButton(
@@ -771,78 +749,57 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
         bool isPhone = RegExp(r'^\+?[0-9]{8,}$').hasMatch(searchQuery);
 
         return SliverFillRemaining(
-          child: Center(
-            child: Padding(
-              padding: EdgeInsets.all(Device.margin(context)),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.search_off_rounded,
-                    size: 44, // Reduced size
-                    color: colorScheme.onSurfaceVariant.withOpacity(0.4),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No contacts found',
-                    style: textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    isPhone
-                        ? 'No contact found with this number'
-                        : 'Try a different search term',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 20),
-                  if (isPhone) FilledButton.icon(
-                    icon: const Icon(Icons.person_add, size: 16),
-                    onPressed: () => _showAddContactDialog(searchQuery),
-                    label: Text('ADD NEW CONTACT', style: textTheme.labelMedium),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(180, 40),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
+            child: Center(
+                child: Padding(
+                    padding: EdgeInsets.all(Device.margin(context)),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(
+                        Icons.search_off_rounded,
+                        size: 44, // Reduced size
+                        color: colorScheme.onSurfaceVariant.withOpacity(0.4),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'No contacts found',
+                        style: textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        isPhone ? 'No contact found with this number' : 'Try a different search term',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 20),
+                      if (isPhone)
+                        FilledButton.icon(
+                            icon: const Icon(Icons.person_add, size: 16), onPressed: () => _showAddContactDialog(searchQuery), label: Text('ADD NEW CONTACT'))
+                    ]))));
       } else {
         // Empty contacts list
         return SliverFillRemaining(
           child: Center(
-            child: Padding(
-              padding: EdgeInsets.all(Device.margin(context)),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.people_outline_rounded,
-                    size: 44, // Reduced size
-                    color: colorScheme.onSurfaceVariant.withOpacity(0.4),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No contacts available',
-                    style: textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Add contacts to your phone to see them here',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+              child: Padding(
+                  padding: EdgeInsets.all(Device.margin(context)),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(
+                      Icons.people_outline_rounded,
+                      size: 44, // Reduced size
+                      color: colorScheme.onSurfaceVariant.withOpacity(0.4),
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
-          ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'No contacts available',
+                      style: textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    Text('Add contacts to your phone to see them here',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center)
+                  ]))),
         );
       }
     }
@@ -850,7 +807,7 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
     // Show contacts list
     return SliverList(
       delegate: SliverChildBuilderDelegate(
-            (context, index) {
+        (context, index) {
           final contact = contactsToShow[index];
           return _buildContactListItem(contact, theme);
         },
@@ -898,18 +855,12 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
         final cleanedPhone = contact.phone.replaceAll(RegExp(r'[^0-9+]'), '');
         _phoneController.text = cleanedPhone;
         _searchController.text = contact.fullName;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Selected ${contact.fullName}', style: textTheme.bodySmall?.copyWith(color: Colors.white)),
-            behavior: SnackBarBehavior.floating,
-            action: SnackBarAction(
-              label: 'PROCEED',
-              onPressed: () {
-                // Navigate to payment amount screen
-              },
-            ),
-          )
-        );
+        
+        // Navigate to person history
+        Get.toNamed(AppRouter.personHistoryRoute, parameters: {
+          'personName': contact.fullName,
+          'phoneNumber': cleanedPhone
+        });
       },
       trailing: Icon(
         Icons.arrow_forward_ios_rounded,
@@ -1017,8 +968,7 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
                   } else {
                     setState(() {
                       _filteredContacts = _contacts.where((contact) {
-                        return contact.fullName.toLowerCase().contains(value.toLowerCase()) ||
-                            contact.phone.contains(value);
+                        return contact.fullName.toLowerCase().contains(value.toLowerCase()) || contact.phone.contains(value);
                       }).toList();
                     });
                   }
@@ -1031,36 +981,36 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator(strokeWidth: 2.5))
                   : _contacts.isEmpty
-                  ? Center(
-                child: Text(
-                  'No contacts found',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              )
-                  : ListView.builder(
-                itemCount: _filteredContacts.length,
-                itemBuilder: (context, index) {
-                  final contact = _filteredContacts[index];
-                  return ListTile(
-                    dense: true,
-                    leading: CircleAvatar(
-                      radius: 18,
-                      backgroundColor: _getAvatarColor(contact.initials),
-                      child: Text(
-                        contact.initials,
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.white),
-                      ),
-                    ),
-                    title: Text(contact.fullName, style: Theme.of(context).textTheme.bodyMedium),
-                    subtitle: Text(contact.phone, style: Theme.of(context).textTheme.bodySmall),
-                    onTap: () {
-                      _phoneController.text = contact.phone.replaceAll(RegExp(r'[^0-9+]'), '');
-                      _searchController.text = contact.fullName;
-                      Navigator.pop(context);
-                    },
-                  );
-                },
-              ),
+                      ? Center(
+                          child: Text(
+                            'No contacts found',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        )
+                      : ListView.builder(
+                          itemCount: _filteredContacts.length,
+                          itemBuilder: (context, index) {
+                            final contact = _filteredContacts[index];
+                            return ListTile(
+                              dense: true,
+                              leading: CircleAvatar(
+                                radius: 18,
+                                backgroundColor: _getAvatarColor(contact.initials),
+                                child: Text(
+                                  contact.initials,
+                                  style: Theme.of(context).textTheme.labelMedium?.copyWith(color: Colors.white),
+                                ),
+                              ),
+                              title: Text(contact.fullName, style: Theme.of(context).textTheme.bodyMedium),
+                              subtitle: Text(contact.phone, style: Theme.of(context).textTheme.bodySmall),
+                              onTap: () {
+                                _phoneController.text = contact.phone.replaceAll(RegExp(r'[^0-9+]'), '');
+                                _searchController.text = contact.fullName;
+                                Navigator.pop(context);
+                              },
+                            );
+                          },
+                        ),
             ),
           ],
         ),

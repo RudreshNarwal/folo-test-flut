@@ -85,6 +85,8 @@ class ListTileShimmer extends StatelessWidget {
 }
 
 class AppBarTitleShimmer extends StatelessWidget {
+  const AppBarTitleShimmer({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -94,19 +96,25 @@ class AppBarTitleShimmer extends StatelessWidget {
           baseColor: Colors.grey.shade300,
           highlightColor: Colors.grey.shade100,
           child: Container(
-            width: 150,
-            height: 20,
-            color: Colors.white,
+            width: 120,
+            height: 18,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(4),
+            ),
           ),
         ),
-        SizedBox(height: 4),
+        const SizedBox(height: 4),
         Shimmer.fromColors(
           baseColor: Colors.grey.shade300,
           highlightColor: Colors.grey.shade100,
           child: Container(
-            width: 120,
-            height: 16,
-            color: Colors.white,
+            width: 80,
+            height: 14,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(4),
+            ),
           ),
         ),
       ],

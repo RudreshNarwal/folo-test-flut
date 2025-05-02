@@ -20,4 +20,18 @@ class FetchingRecentPersonsErrorState extends PersonState {
   FetchingRecentPersonsErrorState({required this.message});
 
   List<Object> get props => [message];
+}
+
+class CheckingContactWalletState extends PersonState {}
+
+class ContactWalletCheckedState extends PersonState {
+  final ContactWalletResponse response;
+
+  ContactWalletCheckedState({required this.response});
+}
+
+class CheckingContactWalletErrorState extends PersonState {
+  final String error;
+
+  CheckingContactWalletErrorState({required this.error});
 } 

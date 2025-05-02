@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import '../config/endpoint.dart';
 import '../models/api_exception.dart';
+import '../models/contact_wallet_response.dart';
 import '../models/recent_person_response.dart';
 import 'api_client.dart';
 
@@ -15,6 +16,24 @@ class PersonService {
       return data.map((e) => RecentPersonResponse.fromJson(e)).toList();
     } on DioException catch (e) {
       throw ApiException(e.message);
+    }
+  }
+
+  Future<ContactWalletResponse> checkContactWallet({
+    required String phoneNumber,
+    required String name,
+  }) async {
+    try {
+      final response = await _client.post(
+        Endpoint.checkContactWallet,
+        data: {
+          'phone_number': phoneNumber,
+          'name': name,
+        },
+      );
+      return ContactWalletResponse.fromJson(response.data);
+    } catch (e) {
+      throw Exception('Failed to check contact wallet: $e');
     }
   }
 } 

@@ -266,6 +266,11 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
               );
             }
             
+            // Define max visible contacts and determine if we need "More" button
+            const int maxVisibleContacts = 7; // Show max 7 contacts in the grid
+            final bool shouldShowMoreButton = persons.length > maxVisibleContacts;
+            final int displayCount = shouldShowMoreButton ? maxVisibleContacts : persons.length;
+            
             return GridView.count(
               padding: EdgeInsets.symmetric(horizontal: 8),
               physics: NeverScrollableScrollPhysics(),
@@ -274,21 +279,24 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
               mainAxisSpacing: 16,
               crossAxisSpacing: 16,
               children: [
-                ...persons.map((person) => _buildPerson(
+                // Only show the first maxVisibleContacts persons if we have more
+                ...persons.take(displayCount).map((person) => _buildPerson(
                   name: person.name,
-                  // We could also navigate to person details on tap
                   onTap: () {
-                    // Optional: Navigate to person payment screen
-                    Get.toNamed(AppRouter.payViaPhoneRoute, arguments: {
-                      'name': person.name,
-                      'phone': person.phoneNumber
+                    // Navigate to person history page instead of pay via phone
+                    Get.toNamed(AppRouter.personHistoryRoute, parameters: {
+                      'personName': person.name,
+                      'phoneNumber': person.phoneNumber
                     });
                   }
                 )),
-                if (persons.length < 7) ...[
-                  ...List.generate(7 - persons.length, (_) => Container()),
-                ],
-                _buildMoreButton(),
+                
+                // Show "More" button only if needed
+                if (shouldShowMoreButton)
+                  _buildMoreButton(onTap: () {
+                    // Navigate to a screen showing all contacts
+                    Get.toNamed(AppRouter.payViaPhoneRoute);
+                  }),
               ],
             );
           } else if (state is FetchingRecentPersonsErrorState) {
@@ -327,16 +335,30 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
     );
   }
 
-  Widget _buildMoreButton() {
+  Widget _buildMoreButton({VoidCallback? onTap}) {
     return Column(children: [
       GestureDetector(
-          onTap: () {},
-          child: Container(
-              padding: const EdgeInsets.all(9),
-              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white, border: Border.all(color: const Color(0xFF70709A), width: 1)),
-              child: const Icon(Icons.expand_more, size: 23, color: Color(0xFF3C4043)))),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(9),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle, 
+            color: Colors.white, 
+            border: Border.all(color: const Color(0xFF70709A), width: 1)
+          ),
+          child: const Icon(Icons.expand_more, size: 23, color: Color(0xFF3C4043))
+        )
+      ),
       const SizedBox(height: 8),
-      const Text('More', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF3C4043), letterSpacing: 0.1), textAlign: TextAlign.center)
+      const Text('More', 
+        style: TextStyle(
+          fontSize: 12, 
+          fontWeight: FontWeight.w500, 
+          color: Color(0xFF3C4043), 
+          letterSpacing: 0.1
+        ), 
+        textAlign: TextAlign.center
+      )
     ]);
   }
 
