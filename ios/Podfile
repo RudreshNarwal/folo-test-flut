@@ -49,5 +49,11 @@ post_install do |installer|
         end
       end
     end
+    target.build_configurations.each do |config|      
+      config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= [
+        '$(inherited)',
+        'PERMISSION_CONTACTS=1',
+      ]
+    end
   end
 end

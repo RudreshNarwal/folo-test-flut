@@ -213,7 +213,7 @@ class _AddMoneyStatusPageState extends State<AddMoneyStatusPage> {
                       ),
                       onPressed: () {
                         // Navigate to transaction history
-                        // Get.toNamed();
+                        Get.toNamed(AppRouter.addMoneyHistoryPageRoute);
                       },
                       child: const Text('View History')))
             ])

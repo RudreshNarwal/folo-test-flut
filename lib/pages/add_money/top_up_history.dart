@@ -8,6 +8,7 @@ import 'package:folomoney/app_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../models/transaction_response.dart';
+import '../../utilities/helper.dart';
 
 class TopUpHistoryPage extends StatefulWidget {
   const TopUpHistoryPage({super.key});
@@ -278,26 +279,17 @@ class _TopUpHistoryPageState extends State<TopUpHistoryPage> {
     }
 
     return ActionChip(
-        label: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (isSelected) ...[
-              Icon(
-                Icons.check,
-                size: 16,
-                color: getTextColor(label),
-              ),
-              const SizedBox(width: 4),
-            ],
-            Text(
-              label,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: getTextColor(label),
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              ),
+        label: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (isSelected) ...[
+            Icon(
+              Icons.check,
+              size: 16,
+              color: getTextColor(label),
             ),
+            const SizedBox(width: 4),
           ],
-        ),
+          Text(label, style: theme.textTheme.labelLarge?.copyWith(color: getTextColor(label), fontWeight: isSelected ? FontWeight.bold : FontWeight.normal))
+        ]),
         backgroundColor: getChipColor(label),
         side: BorderSide(
           color: isSelected ? Colors.transparent : theme.colorScheme.outline.withOpacity(0.3),
@@ -344,7 +336,7 @@ class _TopUpHistoryPageState extends State<TopUpHistoryPage> {
     }
 
     // Format amount with currency
-    final amount = '${transaction.currency} ${transaction.amount}';
+    final amount = '${transaction.amount}';
 
     return InkWell(
         onTap: () => _showTransactionDetailsDialog(context, transaction),
@@ -373,7 +365,7 @@ class _TopUpHistoryPageState extends State<TopUpHistoryPage> {
                         ),
                       ),
                       Text(
-                        amount,
+                        Helper.displayAmount(amount, showKesSymbol: true),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
