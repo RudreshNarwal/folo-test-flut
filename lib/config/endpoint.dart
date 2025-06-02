@@ -37,6 +37,11 @@ class Endpoint {
   static const withdrawalFee = '/api/v1/wallet/transfers/withdrawal-fee/';
   static const updateMpin = '/api/v1/wallet/mpin/update/';
   static const transferHistory = '/api/v1/wallet/transfers/history/';
+  static const walletToBankTransfer = '/api/v1/wallet/transfers/wallet-to-bank/';
+  
+  //Beneficiary
+  static const beneficiaries = '/api/v1/wallet/beneficiaries/';
+  static const beneficiaryDetail = '/api/v1/wallet/beneficiaries/:id/';
   
   //Contact
   static const recentContacts = '/api/v1/wallet/contacts/recent/';

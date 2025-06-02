@@ -132,11 +132,17 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       final walletId = queryParams[Keys.walletId];
       final name = queryParams['name'];
       final phoneNumber = queryParams['phoneNumber'];
+      final beneficiaryId = queryParams['beneficiaryId'];
+      final bankName = queryParams['bankName'];
+      final paymentType = queryParams['paymentType'];
       return _getPageRoute(
         EnterAmountPage(
           walletId: walletId != null ? Helper.toInt(walletId) : null,
           personName: name,
-          phoneNumber: phoneNumber
+          phoneNumber: phoneNumber,
+          beneficiaryId: beneficiaryId != null ? Helper.toInt(beneficiaryId) : null,
+          bankName: bankName,
+          paymentType: paymentType,
         ), 
         settings
       );
@@ -148,6 +154,9 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       final paymentOption = queryParams[Keys.paymentOption] ?? '';
       final description = queryParams[Keys.description] ?? '';
       final toWalletId = queryParams[Keys.toWalletId] ?? '';
+      final beneficiaryId = queryParams['beneficiaryId'] ?? '';
+      final bankName = queryParams['bankName'] ?? '';
+      final paymentType = queryParams['paymentType'] ?? '';
       return _getPageRoute(
         MpinPage(
           amount: amount,
@@ -157,6 +166,9 @@ Route<dynamic> generateRoute(RouteSettings settings) {
           description: description,
           toWalletId: toWalletId,
           recipientPhone: recipientPhone,
+          beneficiaryId: beneficiaryId,
+          bankName: bankName,
+          paymentType: paymentType,
         ),
         settings
       );

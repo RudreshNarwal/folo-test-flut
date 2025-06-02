@@ -6,6 +6,7 @@ import 'package:folomoney/reactive/blocs/tu/tu_bloc.dart';
 import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
 import 'package:folomoney/reactive/blocs/wallet/wallet_bloc.dart';
 import 'package:folomoney/reactive/blocs/person/person_bloc.dart';
+import 'package:folomoney/reactive/blocs/bank/bank_bloc.dart';
 // import 'package:folomoney/utilities/connection_handler.dart';
 import 'package:form_builder_validators/localization/l10n.dart';
 import 'package:get/get.dart';
@@ -51,6 +52,7 @@ class FoloAppState extends State<FoloApp> {
           BlocProvider<PaymentBloc>(create: (context) => PaymentBloc()),
           BlocProvider<WalletBloc>(create: (context) => WalletBloc()),
           BlocProvider<PersonBloc>(create: (context) => PersonBloc()),
+          BlocProvider<BankBloc>(create: (context) => BankBloc()),
         ],
         child: MultiProvider(
           providers: [

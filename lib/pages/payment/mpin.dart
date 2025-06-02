@@ -4,9 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/reactive/blocs/wallet/wallet_bloc.dart';
 import 'package:folomoney/services/wallet_service.dart';
-import 'package:folomoney/utilities/helper.dart';
 import 'package:folomoney/widgets/loader.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
+import 'package:get/get.dart';
+import 'package:folomoney/app_router.dart';
 
 import '../../config/images.dart';
 import '../../config/keys.dart';
@@ -26,6 +27,9 @@ class MpinPage extends StatefulWidget {
   final String paymentOption;
   final String toWalletId;
   final String recipientPhone; // New field for recipient phone
+  final String beneficiaryId; // For bank transfers
+  final String bankName; // For bank transfers  
+  final String paymentType; // 'bank' or 'wallet'
 
   const MpinPage(
       {super.key,
@@ -38,7 +42,10 @@ class MpinPage extends StatefulWidget {
       required this.description,
       required this.paymentOption,
       required this.sourceAccountMasked,
-      required this.recipientPhone});
+      required this.recipientPhone,
+      this.beneficiaryId = '',
+      this.bankName = '',
+      this.paymentType = ''});
 
   @override
   State<MpinPage> createState() => _MpinPageState();
@@ -69,15 +76,45 @@ class _MpinPageState extends State<MpinPage> {
   }
 
   // Function to handle PIN submission
-  void _submitPin(String pin) {
+  void _submitPin(String pin) async {
     // --- Add your actual PIN verification and submission logic here ---
     print("Submitting PIN: $pin");
     FocusScope.of(context).unfocus(); // Hide keyboard
 
-    // Show feedback to the user
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text("Processing payment with PIN $pin...")),
-    );
+    // Show loading
+    GetFolo.loadingSnackBar(context, content: "Processing payment...");
+
+    try {
+      final walletService = WalletService();
+      
+      if (widget.paymentType == 'bank' && widget.beneficiaryId.isNotEmpty) {
+        // Handle bank transfer
+        await walletService.walletToBankTransfer(
+          beneficiaryId: int.parse(widget.beneficiaryId),
+          amount: double.parse(widget.amount),
+          transferType: 'PESALINK',
+          description: widget.description.isEmpty ? 'Transfer to bank' : widget.description,
+          reference: 'REF${DateTime.now().millisecondsSinceEpoch}', // Generate unique reference
+          mpin: pin,
+        );
+        
+        GetFolo.dismissSnackBar(context);
+        GetFolo.successSnackBar(context, content: 'Bank transfer successful!');
+        
+        // Navigate to success page or back to home
+        Future.delayed(Duration(seconds: 2), () {
+          Get.offNamedUntil(AppRouter.homePageRoute, (route) => false);
+        });
+        
+      } else {
+        // Handle wallet-to-wallet transfer (existing logic)
+        GetFolo.dismissSnackBar(context);
+        GetFolo.errorSnackBar(context, content: 'Wallet transfers not yet implemented');
+      }
+    } catch (e) {
+      GetFolo.dismissSnackBar(context);
+      GetFolo.errorSnackBar(context, content: 'Transfer failed: ${e.toString()}');
+    }
   }
 
   @override
@@ -110,7 +147,11 @@ class _MpinPageState extends State<MpinPage> {
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: [
                       // Bank Name and Account Number (Left Aligned)
                       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(widget.sourceBankName, style: textTheme.titleMedium),
+                        Text(
+                          // Show appropriate source based on payment option
+                          widget.paymentOption == 'pesaLink' ? 'Folo Wallet' : widget.sourceBankName, 
+                          style: textTheme.titleMedium
+                        ),
                         const SizedBox(height: 2),
                         Text(
                           // If account number is empty or too short, show current user's phone instead
@@ -141,7 +182,9 @@ class _MpinPageState extends State<MpinPage> {
                           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text("To", style: textTheme.bodySmall),
                             const SizedBox(height: 2),
-                            Text(widget.recipientName, style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500))
+                            Text(widget.recipientName, style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
+                            if (widget.paymentType == 'bank' && widget.bankName.isNotEmpty)
+                              Text(widget.bankName, style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant))
                           ]),
                           // Amount (Right Aligned)
                           Text("Ksh ${widget.amount}", style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold))

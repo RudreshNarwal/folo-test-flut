@@ -114,4 +114,29 @@ class WalletService {
       throw ApiException(e.message);
     }
   }
+
+  Future<void> walletToBankTransfer({
+    required int beneficiaryId,
+    required double amount,
+    required String transferType,
+    required String description,
+    required String reference,
+    required String mpin,
+  }) async {
+    try {
+      await _client.post(
+        Endpoint.walletToBankTransfer,
+        data: {
+          'beneficiary_id': beneficiaryId,
+          'amount': amount,
+          'transfer_type': transferType,
+          'description': description,
+          'reference': reference,
+          'mpin': mpin,
+        },
+      );
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
 }

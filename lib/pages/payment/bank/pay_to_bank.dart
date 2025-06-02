@@ -1,20 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/layout/device.dart';
-
-// Model for bank account data
-class BankAccount {
-  final String holderName;
-  final String accountNumber;
-  final String bankName;
-  final String initials;
-
-  BankAccount({
-    required this.holderName,
-    required this.accountNumber,
-    required this.bankName,
-  }) : initials = holderName.isNotEmpty ? holderName.trim().split(' ').map((l) => l.isNotEmpty ? l[0] : '').take(1).join().toUpperCase() : '';
-}
+import 'package:folomoney/models/beneficiary_response.dart';
+import 'package:folomoney/reactive/blocs/bank/bank_bloc.dart';
+import 'package:folomoney/utilities/get_folo.dart';
+import 'package:get/get.dart';
+import 'package:folomoney/app_router.dart';
+import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 
 class PayToBankPage extends StatefulWidget {
   const PayToBankPage({super.key});
@@ -24,20 +18,20 @@ class PayToBankPage extends StatefulWidget {
 }
 
 class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProviderStateMixin {
-  List<BankAccount> _bankAccounts = [];
-  List<BankAccount> _filteredAccounts = [];
-  bool _isLoading = false;
-  bool _hasSearched = false;
-
   final TextEditingController _searchController = TextEditingController();
   late AnimationController _animationController;
 
-  // Add these variables to the State class
+  // Add BankBloc instance
+  late final BankBloc _bankBloc;
+
+  // Form controllers
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _accountNumberController = TextEditingController();
   final _bankCodeController = TextEditingController();
   final _branchCodeController = TextEditingController();
+  final _bankNameController = TextEditingController();
+  final _nicknameController = TextEditingController();
 
   @override
   void initState() {
@@ -49,11 +43,9 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
       vsync: this,
     );
 
-    // Load bank accounts
-    _loadBankAccounts();
-
-    // Setup search listener
-    _searchController.addListener(_filterAccounts);
+    // Initialize BankBloc
+    _bankBloc = BankBloc();
+    _bankBloc.add(FetchBeneficiariesEvent());
   }
 
   @override
@@ -64,64 +56,26 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
     _accountNumberController.dispose();
     _bankCodeController.dispose();
     _branchCodeController.dispose();
+    _bankNameController.dispose();
+    _nicknameController.dispose();
+    _bankBloc.close();
     super.dispose();
   }
 
-  // Load saved bank accounts
-  Future<void> _loadBankAccounts() async {
-    setState(() {
-      _isLoading = true;
-    });
-
-    // Simulate network delay
-    await Future.delayed(const Duration(milliseconds: 800));
-
-    // Placeholder data - in a real app, fetch from API or local storage
-    final accounts = [
-      BankAccount(
-        holderName: "Anamika Dangi",
-        accountNumber: "*******396",
-        bankName: "Yes Bank1",
-      ),
-      BankAccount(
-        holderName: "Kevin",
-        accountNumber: "*******396",
-        bankName: "Yes Bank",
-      ),
-      BankAccount(
-        holderName: "Bunny",
-        accountNumber: "*******396",
-        bankName: "Yes Bank",
-      ),
-      BankAccount(
-        holderName: "Joe",
-        accountNumber: "*******396",
-        bankName: "Yes Bank",
-      ),
-    ];
-
-    setState(() {
-      _bankAccounts = accounts;
-      _filteredAccounts = accounts;
-      _isLoading = false;
-    });
-  }
-
-  // Filter accounts based on search query
-  void _filterAccounts() {
+  // Filter beneficiaries based on search query
+  List<BeneficiaryResponse> _getFilteredBeneficiaries(List<BeneficiaryResponse> beneficiaries) {
     final query = _searchController.text.toLowerCase();
 
-    setState(() {
-      _hasSearched = query.isNotEmpty;
-
       if (query.isEmpty) {
-        _filteredAccounts = _bankAccounts;
-      } else {
-        _filteredAccounts = _bankAccounts.where((account) {
-          return account.holderName.toLowerCase().contains(query) || account.accountNumber.contains(query) || account.bankName.toLowerCase().contains(query);
+      return beneficiaries;
+    }
+    
+    return beneficiaries.where((beneficiary) {
+      return beneficiary.accountHolderName.toLowerCase().contains(query) || 
+             beneficiary.accountNumber.contains(query) || 
+             beneficiary.bankName.toLowerCase().contains(query) ||
+             beneficiary.nickname.toLowerCase().contains(query);
         }).toList();
-      }
-    });
   }
 
   void _showAddBankAccountBottomSheet() {
@@ -130,12 +84,24 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
     _accountNumberController.clear();
     _bankCodeController.clear();
     _branchCodeController.clear();
+    _bankNameController.clear();
+    _nicknameController.clear();
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
+      builder: (context) => BlocListener<BankBloc, BankState>(
+        bloc: _bankBloc,
+        listener: (context, state) {
+          if (state is BeneficiaryAddedState) {
+            Navigator.pop(context);
+            GetFolo.successSnackBar(context, content: 'Bank account added successfully');
+          } else if (state is AddingBeneficiaryErrorState) {
+            GetFolo.errorSnackBar(context, content: state.message);
+          }
+        },
+        child: Container(
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(context).viewInsets.bottom,
         ),
@@ -220,7 +186,7 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                   controller: _bankCodeController,
                   decoration: InputDecoration(
                     labelText: 'Bank Code',
-                    hintText: 'Enter Bank code',
+                      hintText: 'Enter bank code',
                     prefixIcon: Icon(
                       Icons.account_balance_outlined,
                       color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
@@ -242,7 +208,7 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                   controller: _branchCodeController,
                   decoration: InputDecoration(
                     labelText: 'Branch Code',
-                    hintText: 'Enter Branch Code',
+                      hintText: 'Enter branch code',
                     prefixIcon: Icon(
                       Icons.business_outlined,
                       color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
@@ -259,6 +225,44 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                     return null;
                   },
                 ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _bankNameController,
+                    decoration: InputDecoration(
+                      labelText: 'Bank Name',
+                      hintText: 'Enter bank name',
+                      prefixIcon: Icon(
+                        Icons.account_balance,
+                        color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    textCapitalization: TextCapitalization.words,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Bank name is required';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _nicknameController,
+                    decoration: InputDecoration(
+                      labelText: 'Nickname (Optional)',
+                      hintText: 'Enter a nickname for this account',
+                      prefixIcon: Icon(
+                        Icons.label_outline,
+                        color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    textCapitalization: TextCapitalization.words,
+                  ),
                 const SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -268,55 +272,302 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                       child: const Text('Cancel'),
                     ),
                     const SizedBox(width: 16),
-                    FilledButton.icon(
-                      icon: const Icon(Icons.check, size: 18),
-                      onPressed: () {
+                      BlocBuilder<BankBloc, BankState>(
+                        bloc: _bankBloc,
+                        builder: (context, state) {
+                          final isLoading = state is AddingBeneficiaryState;
+                          return FilledButton.icon(
+                            icon: isLoading 
+                                ? SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Icon(Icons.check, size: 18),
+                            onPressed: isLoading ? null : () {
                         // Validate form before proceeding
                         if (_formKey.currentState!.validate()) {
                           // Save form data
                           _formKey.currentState!.save();
 
-                          // Create new account
-                          final newAccount = BankAccount(
-                            holderName: _nameController.text.trim(),
-                            accountNumber:
-                                "*******${_accountNumberController.text.substring(_accountNumberController.text.length > 3 ? _accountNumberController.text.length - 3 : 0)}",
-                            bankName: "Bank Name", // In a real app, use bank name from code
-                          );
-
-                          // Add account to list
-                          setState(() {
-                            _bankAccounts.add(newAccount);
-                            _filteredAccounts = _bankAccounts;
-                          });
-
-                          // Close bottom sheet
-                          Navigator.pop(context);
-
-                          // Show success message
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: Text('Bank account added successfully'),
-                            behavior: SnackBarBehavior.floating,
-                            backgroundColor: Theme.of(context).colorScheme.primary,
-                            action: SnackBarAction(
-                              label: 'VIEW',
-                              textColor: Colors.white,
-                              onPressed: () {
-                                // Scroll to new account
-                              },
+                                // Add beneficiary via bloc
+                                _bankBloc.add(AddBeneficiaryEvent(
+                                  accountHolderName: _nameController.text.trim(),
+                                  accountNumber: _accountNumberController.text.trim(),
+                                  bankCode: _bankCodeController.text.trim(),
+                                  branchCode: _branchCodeController.text.trim(),
+                                  bankName: _bankNameController.text.trim(),
+                                  branchName: '', // Default value since branch name is removed from form
+                                  nickname: _nicknameController.text.trim().isEmpty 
+                                      ? _nameController.text.trim() 
+                                      : _nicknameController.text.trim(),
+                                ));
+                              }
+                            },
+                            label: Text(isLoading ? 'Adding...' : 'Add Account'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: kPrimaryLight,
+                              minimumSize: const Size(120, 45),
                             ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showEditBankAccountBottomSheet(BeneficiaryResponse beneficiary) {
+    // Pre-fill form controllers with existing data
+    _nameController.text = beneficiary.accountHolderName;
+    _accountNumberController.text = beneficiary.accountNumber;
+    _bankCodeController.text = beneficiary.bankCode;
+    _branchCodeController.text = beneficiary.branchCode;
+    _bankNameController.text = beneficiary.bankName;
+    _nicknameController.text = beneficiary.nickname;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => BlocListener<BankBloc, BankState>(
+        bloc: _bankBloc,
+        listener: (context, state) {
+          if (state is BeneficiaryUpdatedState) {
+                          Navigator.pop(context);
+            GetFolo.successSnackBar(context, content: 'Bank account updated successfully');
+          } else if (state is UpdatingBeneficiaryErrorState) {
+            GetFolo.errorSnackBar(context, content: state.message);
+          }
+        },
+        child: Container(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(24),
+              topRight: Radius.circular(24),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Edit Bank Account',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Update account details',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                  const SizedBox(height: 24),
+                  TextFormField(
+                    controller: _nameController,
+                    decoration: InputDecoration(
+                      labelText: 'Account Holder Name',
+                      hintText: 'Enter full name as per bank records',
+                      prefixIcon: Icon(
+                        Icons.person_outline,
+                        color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    textCapitalization: TextCapitalization.words,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Account holder name is required';
+                      }
+                      if (value.trim().length < 3) {
+                        return 'Name must be at least 3 characters';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _accountNumberController,
+                    decoration: InputDecoration(
+                      labelText: 'Account Number',
+                      hintText: 'Enter account number',
+                      prefixIcon: Icon(
+                        Icons.credit_card_outlined,
+                        color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    keyboardType: TextInputType.number,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Account number is required';
+                      }
+                      if (!RegExp(r'^\d{4,}$').hasMatch(value.trim())) {
+                        return 'Enter a valid account number';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _bankCodeController,
+                    decoration: InputDecoration(
+                      labelText: 'Bank Code',
+                      hintText: 'Enter bank code',
+                      prefixIcon: Icon(
+                        Icons.account_balance_outlined,
+                        color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    textCapitalization: TextCapitalization.characters,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Bank code is required';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _branchCodeController,
+                    decoration: InputDecoration(
+                      labelText: 'Branch Code',
+                      hintText: 'Enter branch code',
+                      prefixIcon: Icon(
+                        Icons.business_outlined,
+                        color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    textCapitalization: TextCapitalization.characters,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Branch code is required';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _bankNameController,
+                    decoration: InputDecoration(
+                      labelText: 'Bank Name',
+                      hintText: 'Enter bank name',
+                      prefixIcon: Icon(
+                        Icons.account_balance,
+                        color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    textCapitalization: TextCapitalization.words,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Bank name is required';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _nicknameController,
+                    decoration: InputDecoration(
+                      labelText: 'Nickname (Optional)',
+                      hintText: 'Enter a nickname for this account',
+                      prefixIcon: Icon(
+                        Icons.label_outline,
+                        color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    textCapitalization: TextCapitalization.words,
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Cancel'),
+                      ),
+                      const SizedBox(width: 16),
+                      BlocBuilder<BankBloc, BankState>(
+                        bloc: _bankBloc,
+                        builder: (context, state) {
+                          final isLoading = state is UpdatingBeneficiaryState;
+                          return FilledButton.icon(
+                            icon: isLoading 
+                                ? SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Icon(Icons.check, size: 18),
+                            onPressed: isLoading ? null : () {
+                              // Validate form before proceeding
+                              if (_formKey.currentState!.validate()) {
+                                // Save form data
+                                _formKey.currentState!.save();
+
+                                // Update beneficiary via bloc
+                                _bankBloc.add(UpdateBeneficiaryEvent(
+                                  beneficiaryId: beneficiary.id!,
+                                  accountHolderName: _nameController.text.trim(),
+                                  accountNumber: _accountNumberController.text.trim(),
+                                  bankCode: _bankCodeController.text.trim(),
+                                  branchCode: _branchCodeController.text.trim(),
+                                  bankName: _bankNameController.text.trim(),
+                                  branchName: beneficiary.branchName, // Keep existing branch name
+                                  nickname: _nicknameController.text.trim().isEmpty 
+                                      ? _nameController.text.trim() 
+                                      : _nicknameController.text.trim(),
                           ));
                         }
                       },
-                      label: const Text('Add Account'),
+                            label: Text(isLoading ? 'Updating...' : 'Update Account'),
                       style: FilledButton.styleFrom(
                         backgroundColor: kPrimaryLight,
                         minimumSize: const Size(120, 45),
                       ),
+                          );
+                        },
                     ),
                   ],
                 ),
               ],
+              ),
             ),
           ),
         ),
@@ -330,7 +581,9 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
 
-    return Scaffold(
+    return BlocProvider.value(
+      value: _bankBloc,
+      child: Scaffold(
       appBar: AppBar(
         title: Text('To Bank Account', style: textTheme.titleMedium),
         actions: [
@@ -387,7 +640,71 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                 ])),
 
             Expanded(
-              child: CustomScrollView(
+                child: BlocBuilder<BankBloc, BankState>(
+                  bloc: _bankBloc,
+                  builder: (context, state) {
+                    if (state is FetchingBeneficiariesState) {
+                      return Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: kPrimaryLight,
+                            ),
+                            const SizedBox(height: 24),
+                            Text(
+                              'Loading bank accounts...',
+                              style: textTheme.bodyLarge?.copyWith(
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    } else if (state is FetchingBeneficiariesErrorState) {
+                      return Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.error_outline,
+                              size: 64,
+                              color: colorScheme.error,
+                            ),
+                            const SizedBox(height: 24),
+                            Text(
+                              'Error loading accounts',
+                              style: textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 32),
+                              child: Text(
+                                state.message,
+                                textAlign: TextAlign.center,
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 32),
+                            FilledButton.icon(
+                              onPressed: () {
+                                _bankBloc.add(FetchBeneficiariesEvent());
+                              },
+                              icon: Icon(Icons.refresh_rounded),
+                              label: Text('Try Again'),
+                            ),
+                          ],
+                        ),
+                      );
+                    } else if (state is BeneficiariesFetchedState) {
+                      final filteredBeneficiaries = _getFilteredBeneficiaries(state.beneficiaries);
+                      
+                      return CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
                   // Search box
@@ -413,6 +730,9 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                           style: textTheme.bodyMedium,
                           textInputAction: TextInputAction.search,
                           keyboardType: TextInputType.text,
+                                  onChanged: (value) {
+                                    setState(() {});
+                                  },
                         ),
                       ),
                     ),
@@ -436,29 +756,25 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                   ),
 
                   // Bank Accounts List
-                  _isLoading
-                      ? SliverFillRemaining(
-                          child: Center(
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              color: kPrimaryLight,
-                            ),
-                          ),
-                        )
-                      : _filteredAccounts.isEmpty
+                          filteredBeneficiaries.isEmpty
                           ? SliverFillRemaining(
                               child: _buildEmptyState(theme),
                             )
                           : SliverList(
                               delegate: SliverChildBuilderDelegate(
                                 (context, index) {
-                                  final account = _filteredAccounts[index];
-                                  return _buildAccountListItem(account, theme);
+                                      final beneficiary = filteredBeneficiaries[index];
+                                      return _buildBeneficiaryListItem(beneficiary, theme);
                                 },
-                                childCount: _filteredAccounts.length,
+                                    childCount: filteredBeneficiaries.length,
                               ),
                             ),
                 ],
+                      );
+                    } else {
+                      return _buildEmptyState(theme);
+                    }
+                  },
               ),
             ),
 
@@ -484,6 +800,7 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
               ),
             ),
           ],
+          ),
         ),
       ),
     );
@@ -493,7 +810,7 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
 
-    final isSearching = _hasSearched;
+    final isSearching = _searchController.text.isNotEmpty;
 
     return Center(
       child: Padding(
@@ -538,9 +855,14 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
     );
   }
 
-  Widget _buildAccountListItem(BankAccount account, ThemeData theme) {
+  Widget _buildBeneficiaryListItem(BeneficiaryResponse beneficiary, ThemeData theme) {
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
+
+    // Generate initials from account holder name
+    final initials = beneficiary.accountHolderName.isNotEmpty 
+        ? beneficiary.accountHolderName.trim().split(' ').map((l) => l.isNotEmpty ? l[0] : '').take(2).join().toUpperCase() 
+        : '';
 
     return Padding(
       padding: EdgeInsets.only(left: 8.0),
@@ -551,9 +873,9 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
         ),
         leading: CircleAvatar(
           radius: 20,
-          backgroundColor: _getAvatarColor(account.initials),
+          backgroundColor: _getAvatarColor(initials),
           child: Text(
-            account.initials,
+            initials,
             style: textTheme.labelMedium?.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w600,
@@ -561,13 +883,13 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
           ),
         ),
         title: Text(
-          account.holderName,
+          beneficiary.nickname.isNotEmpty ? beneficiary.nickname : beneficiary.accountHolderName,
           style: textTheme.bodyMedium?.copyWith(
             fontWeight: FontWeight.w500,
           ),
         ),
         subtitle: Text(
-          '${account.accountNumber} | ${account.bankName}',
+          '${_maskAccountNumber(beneficiary.accountNumber)} | ${beneficiary.bankName}',
           style: textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
           ),
@@ -575,31 +897,35 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
         trailing: IconButton(
           icon: const Icon(Icons.more_vert, size: 18),
           onPressed: () {
-            _showAccountOptionsMenu(account);
+            _showBeneficiaryOptionsMenu(beneficiary);
           },
         ),
         onTap: () {
-          // Handle bank account selection
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(
-              'Selected account: ${account.holderName}',
-              style: textTheme.bodySmall?.copyWith(color: Colors.white),
-            ),
-            behavior: SnackBarBehavior.floating,
-            action: SnackBarAction(
-              label: 'PROCEED',
-              onPressed: () {
-                // Navigate to payment amount screen
-              },
-            ),
-          ));
+          // Navigate to payment amount screen after a short delay
+            Get.toNamed(AppRouter.enterAmountPageRoute, parameters: {
+              'name': beneficiary.accountHolderName,
+              'phoneNumber': beneficiary.accountNumber, // Using account number as identifier
+              'beneficiaryId': beneficiary.id.toString(),
+              'bankName': beneficiary.bankName,
+              'paymentType': 'bank', // Indicate this is a bank transfer
+            });
         },
         dense: true,
       ),
     );
   }
 
-  void _showAccountOptionsMenu(BankAccount account) {
+  String _maskAccountNumber(String accountNumber) {
+    if (accountNumber.length <= 4) {
+      return accountNumber;
+    }
+    
+    final lastFour = accountNumber.substring(accountNumber.length - 4);
+    final maskedPart = '*' * (accountNumber.length - 4);
+    return '$maskedPart$lastFour';
+  }
+
+  void _showBeneficiaryOptionsMenu(BeneficiaryResponse beneficiary) {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -615,7 +941,7 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                 title: const Text('Edit Account'),
                 onTap: () {
                   Navigator.pop(context);
-                  // Navigate to edit account screen
+                  _showEditBankAccountBottomSheet(beneficiary);
                 },
               ),
               ListTile(
@@ -623,7 +949,7 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                 title: const Text('Share Account Details'),
                 onTap: () {
                   Navigator.pop(context);
-                  _shareAccountDetails(account);
+                  _shareAccountDetails(beneficiary);
                 },
               ),
               ListTile(
@@ -631,17 +957,19 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                 title: const Text('Delete Account'),
                 onTap: () {
                   Navigator.pop(context);
-                  _showDeleteConfirmationDialog(account);
+                  _showDeleteConfirmationDialog(beneficiary);
                 },
               ),
+              if (beneficiary.lastUsed != null) ...[
               ListTile(
                 leading: const Icon(Icons.history),
-                title: const Text('Transaction History'),
-                onTap: () {
-                  Navigator.pop(context);
-                  // Navigate to transaction history screen
-                },
-              ),
+                  title: const Text('Last Used'),
+                  subtitle: Text(
+                    DateFormat('MMM dd, yyyy').format(DateTime.parse(beneficiary.lastUsed!)),
+                  ),
+                  enabled: false,
+                ),
+              ],
             ],
           ),
         );
@@ -649,61 +977,79 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
     );
   }
 
-  // Add this new method for sharing account details
-  void _shareAccountDetails(BankAccount account) {
-    // In a real app, you would use a package like share_plus to share the text
-    // For now, show a snackbar as placeholder
-    final shareText = "Bank Account Details:\n"
-        "Name: ${account.holderName}\n"
-        "Account: ${account.accountNumber}\n"
-        "Bank: ${account.bankName}";
+  void _shareAccountDetails(BeneficiaryResponse beneficiary) {
+    // Format the bank details in a readable way
+    final String shareText = '''
+BANK ACCOUNT DETAILS
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Sharing: $shareText'),
-        action: SnackBarAction(
-          label: 'CLOSE',
-          onPressed: () {},
-        ),
-      ),
+Account Holder: ${beneficiary.accountHolderName}
+Account Number: ${beneficiary.accountNumber}
+Bank Name: ${beneficiary.bankName}
+Bank Code: ${beneficiary.bankCode}
+Branch Code: ${beneficiary.branchCode}
+${beneficiary.nickname.isNotEmpty && beneficiary.nickname != beneficiary.accountHolderName ? 'Nickname: ${beneficiary.nickname}\n' : ''}
+Sent via Folo Money
+    ''';
+
+    // Share the text using share_plus
+    Share.share(
+      shareText.trim(),
+      subject: 'Bank Account Details - ${beneficiary.accountHolderName}',
     );
-
-    // Implement actual sharing functionality
-    // In production, you would use:
-    // Share.share(shareText);
   }
 
-  void _showDeleteConfirmationDialog(BankAccount account) {
+  void _showDeleteConfirmationDialog(BeneficiaryResponse beneficiary) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => BlocListener<BankBloc, BankState>(
+        bloc: _bankBloc,
+        listener: (context, state) {
+          if (state is BeneficiaryRemovedState) {
+            Navigator.of(dialogContext).pop();
+            GetFolo.successSnackBar(context, content: 'Account deleted successfully');
+          } else if (state is RemovingBeneficiaryErrorState) {
+            Navigator.of(dialogContext).pop();
+            GetFolo.errorSnackBar(context, content: state.message);
+          }
+        },
+        child: AlertDialog(
         title: const Text('Delete Bank Account'),
         content: Text(
-          'Are you sure you want to delete ${account.holderName}\'s account?',
+            'Are you sure you want to delete ${beneficiary.accountHolderName}\'s account?',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+              onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text('CANCEL'),
           ),
-          FilledButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              // Delete account logic here
-              setState(() {
-                _bankAccounts.removeWhere((a) => a.holderName == account.holderName && a.accountNumber == account.accountNumber);
-                _filteredAccounts = _bankAccounts;
-              });
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Account deleted')),
-              );
+            BlocBuilder<BankBloc, BankState>(
+              bloc: _bankBloc,
+              builder: (context, state) {
+                final isDeleting = state is RemovingBeneficiaryState;
+                return FilledButton(
+                  onPressed: isDeleting ? null : () {
+                    if (beneficiary.id != null) {
+                      _bankBloc.add(RemoveBeneficiaryEvent(beneficiary.id!));
+                    }
             },
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
-            child: const Text('DELETE'),
-          ),
-        ],
+                  child: isDeleting 
+                      ? SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text('DELETE'),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

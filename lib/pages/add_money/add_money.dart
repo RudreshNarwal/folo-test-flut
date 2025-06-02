@@ -24,10 +24,12 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
   final ValueNotifier<String?> _amountNotifier = ValueNotifier(null);
   int? walletId;
   final FocusNode _amountFocusNode = FocusNode();
+  late WalletBloc _walletBloc;
 
   @override
   void initState() {
     super.initState();
+    _walletBloc = BlocProvider.of<WalletBloc>(context);
     // Dispatch the event to retrieve wallet information when the page loads
     context.read<WalletBloc>().add(RetrieveWalletEvent());
 

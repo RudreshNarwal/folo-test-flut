@@ -12,18 +12,24 @@ import '../../config/keys.dart';
 import '../../reactive/blocs/wallet/wallet_bloc.dart';
 
 // Define enum for payment options (can be outside the class)
-enum PaymentOption { dtbBank, mpesa, airtelMoney }
+enum PaymentOption { dtbBank, mpesa, airtelMoney, pesaLink }
 
 class EnterAmountPage extends StatefulWidget {
   final int? walletId;
   final String? personName;
   final String? phoneNumber;
+  final int? beneficiaryId; // For bank transfers
+  final String? bankName; // For bank transfers
+  final String? paymentType; // 'bank' or 'wallet'
 
   const EnterAmountPage({
     super.key, 
     this.walletId,
     this.personName,
     this.phoneNumber,
+    this.beneficiaryId,
+    this.bankName,
+    this.paymentType,
   });
 
   @override
@@ -52,19 +58,25 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
       });
     });
     
-    // Set default payment option based on walletId presence
-    _selectedPaymentOption = widget.walletId != null 
-        ? PaymentOption.dtbBank 
-        : PaymentOption.mpesa;
+    // Set default payment option based on walletId presence or payment type
+    if (widget.paymentType == 'bank') {
+      _selectedPaymentOption = PaymentOption.pesaLink; // Use PESALINK for bank transfers
+    } else {
+      _selectedPaymentOption = widget.walletId != null 
+          ? PaymentOption.dtbBank 
+          : PaymentOption.mpesa;
+    }
     
     // Pre-fill data if available or fetch from API if not
     if (widget.personName != null && widget.phoneNumber != null) {
         _name = widget.personName!;
         _phoneNumber = widget.phoneNumber!;
-        _isVerified = widget.walletId != null;
+        _isVerified = widget.walletId != null || widget.paymentType == 'bank';
         _isLoading = false;
         if (widget.walletId != null) {
           _account = widget.phoneNumber!;  // Use phone number as account if wallet exists
+        } else if (widget.paymentType == 'bank') {
+          _account = widget.phoneNumber!;  // Use account number for bank transfers
         }
     } else if (widget.walletId != null) {
       // Only fetch wallet details if we don't have person info but have wallet ID
@@ -216,7 +228,7 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
                               ],
                               decoration: InputDecoration(
                                 hintText: 'Add note',
-                                hintStyle: TextStyle(color: Colors.blue.shade700?.withOpacity(0.9)),
+                                hintStyle: TextStyle(color: Colors.blue.shade700.withOpacity(0.9)),
                                 filled: true,
                                 fillColor: Colors.blue.shade50.withOpacity(0.8),
                                 border: OutlineInputBorder(
@@ -253,9 +265,20 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
                             icon: const Icon(Icons.payments), // Payment icon
                             label: state is FetchingWithdrawalFeeState ? FoloLoader() :  const Text('Pay now'),
                             onPressed: () {
-                              if (_amountString != null && _amountString!.isNotEmpty) {
+                              if (_amountString != null && _amountString!.isNotEmpty && _amountString != "0") {
                                 double amount = double.tryParse(_amountString!) ?? 0.0;
-                                context.read<WalletBloc>().add(GetWithdrawalFeeEvent(amount: amount));
+                                
+                                // For bank transfers, go directly to MPIN page (no fee)
+                                if (widget.paymentType == 'bank') {
+                                  // Fetch withdrawal fee for PESALINK transfers
+                                  context.read<WalletBloc>().add(GetWithdrawalFeeEvent(
+                                    amount: amount,
+                                    withdrawalType: 'PESALINK',
+                                  ));
+                                } else {
+                                  // For wallet transfers, fetch fee and show bottom sheet
+                                  context.read<WalletBloc>().add(GetWithdrawalFeeEvent(amount: amount));
+                                }
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter an amount')));
                               }
@@ -288,7 +311,22 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
       builder: (context) {
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter sheetSetState) {
-            return _buildPaymentOptionsSheetContent(context, sheetSetState, _amountController.text);
+            return BlocConsumer<WalletBloc, WalletState>(
+              listener: (context, state) {
+                if (state is WithdrawalFeeReceivedState) {
+                  sheetSetState(() {
+                    _paymentFee = state.feeAmount;
+                  });
+                } else if (state is FetchingWithdrawalFeeErrorState) {
+                  sheetSetState(() {
+                    _paymentFee = 0.0;
+                  });
+                }
+              },
+              builder: (context, state) {
+                return _buildPaymentOptionsSheetContent(context, sheetSetState, _amountController.text);
+              },
+            );
           },
         );
       },
@@ -301,24 +339,14 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
-    // Calculate total amount inside the builder, using the passed currentAmount
-    double amountValue = double.tryParse(currentAmount) ?? 0.0;
 
     // This will be updated based on API response
-    double totalAmount = amountValue;
     bool isLoadingFee = false;
-
-    // Helper function to get withdrawal type based on payment option
-    String getWithdrawalType(PaymentOption option) {
-      switch (option) {
-        case PaymentOption.mpesa:
-          return 'KE_DTB_MPESA';
-        case PaymentOption.airtelMoney:
-          return 'KE_DTB_AIRTEL';
-        case PaymentOption.dtbBank:
-        default:
-          return '';
-      }
+    
+    // Check if we're currently loading fee
+    final walletState = context.watch<WalletBloc>().state;
+    if (walletState is FetchingWithdrawalFeeState) {
+      isLoadingFee = true;
     }
 
     // Helper function nested inside the builder to create styled ListTiles
@@ -341,20 +369,39 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
           if (_selectedPaymentOption != value) {
             _selectedPaymentOption = value;
 
-            // No need to fetch fee for bank transfers (they're free)
+            // Fetch fee for non-wallet transfers (M-Pesa, Airtel Money, and PESALINK)
             if (value != PaymentOption.dtbBank) {
+              String withdrawalType = '';
+              switch (value) {
+                case PaymentOption.mpesa:
+                  withdrawalType = 'KE_DTB_MPESA';
+                  break;
+                case PaymentOption.airtelMoney:
+                  withdrawalType = 'KE_DTB_AIRTEL';
+                  break;
+                case PaymentOption.pesaLink:
+                  withdrawalType = 'PESALINK';
+                  break;
+                default:
+                  break;
+              }
+              
+              if (withdrawalType.isNotEmpty) {
+                // Fetch the fee with the appropriate withdrawal type
+                context.read<WalletBloc>().add(GetWithdrawalFeeEvent(
+                  amount: double.tryParse(currentAmount) ?? 0.0,
+                  withdrawalType: withdrawalType,
+                ));
+              }
+
               sheetSetState(() {
-                isLoadingFee = true;
+                _selectedPaymentOption = value;
+              });
+
+              setState(() {
+                _selectedPaymentOption = value;
               });
             }
-
-            sheetSetState(() {
-              _selectedPaymentOption = value;
-            });
-
-            setState(() {
-              _selectedPaymentOption = value;
-            });
           }
         },
       );
@@ -384,42 +431,60 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
           // Title
           Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8.0), // Padding for title
-              child: Text("Select ${_name} Account to Top Up", style: textTheme.titleMedium)),
+              child: Text(
+                widget.paymentType == 'bank' 
+                  ? "Select Payment Method" 
+                  : "Select ${_name} Account to Top Up", 
+                style: textTheme.titleMedium
+              )),
           const SizedBox(height: 16),
           Card(
               elevation: 0,
               child: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: Column(children: [
-                    // Only show DTB Bank option if wallet ID exists
-                    if (widget.walletId != null)
+                    // Show PESALINK for bank transfers
+                    if (widget.paymentType == 'bank') 
                       buildPaymentOptionTile(
-                        value: PaymentOption.dtbBank,
-                        title: "Folo Wallet",
+                        value: PaymentOption.pesaLink,
+                        title: "PesaLink Transfer",
                         leadingIcon: CircleAvatar(
-                          backgroundColor: Colors.blue.shade100,
-                          child: Text("F", style: TextStyle(color: kPrimaryLight, fontWeight: FontWeight.bold)),
+                          backgroundColor: Colors.orange.shade100,
+                          child: Text("P", style: TextStyle(color: Colors.orange.shade900, fontWeight: FontWeight.bold)),
                         ),
                       ),
-                    if (widget.walletId != null)
-                      const SizedBox(height: 8),
-                    buildPaymentOptionTile(
-                      value: PaymentOption.mpesa,
-                      title: "M pesa",
-                      leadingIcon: CircleAvatar(
-                        backgroundColor: Colors.green.shade100,
-                        child: Text("M", style: TextStyle(color: Colors.green.shade900, fontWeight: FontWeight.bold)),
+                    // Show wallet and other options for non-bank transfers
+                    if (widget.paymentType != 'bank') ...[
+                      // Only show DTB Bank option if wallet ID exists
+                      if (widget.walletId != null)
+                        buildPaymentOptionTile(
+                          value: PaymentOption.dtbBank,
+                          title: "Folo Wallet",
+                          leadingIcon: CircleAvatar(
+                            backgroundColor: Colors.blue.shade100,
+                            child: Text("F", style: TextStyle(color: kPrimaryLight, fontWeight: FontWeight.bold)),
+                          ),
+                        ),
+                      if (widget.walletId != null)
+                        const SizedBox(height: 8),
+                      buildPaymentOptionTile(
+                        value: PaymentOption.mpesa,
+                        title: "M-Pesa",
+                        leadingIcon: CircleAvatar(
+                          backgroundColor: Colors.green.shade100,
+                          child: Text("M", style: TextStyle(color: Colors.green.shade900, fontWeight: FontWeight.bold)),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    // Uncomment if you want to include Airtel Money option
-                    // buildPaymentOptionTile(
-                    //     value: PaymentOption.airtelMoney,
-                    //     title: "Airtel Money",
-                    //     leadingIcon: CircleAvatar(
-                    //       backgroundColor: Colors.red.shade100,
-                    //       child: Text("A", style: TextStyle(color: Colors.red.shade900, fontWeight: FontWeight.bold)),
-                    //     ))
+                      const SizedBox(height: 8),
+                      // Uncomment if you want to include Airtel Money option
+                      // buildPaymentOptionTile(
+                      //     value: PaymentOption.airtelMoney,
+                      //     title: "Airtel Money",
+                      //     leadingIcon: CircleAvatar(
+                      //       backgroundColor: Colors.red.shade100,
+                      //       child: Text("A", style: TextStyle(color: Colors.red.shade900, fontWeight: FontWeight.bold)),
+                      //     ))
+                    ],
                   ]))),
 
           const SizedBox(height: 12),
@@ -469,6 +534,9 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
                               Keys.paymentOption: selectedOptionName, 
                               Keys.description: _messageController.text,
                               Keys.toWalletId: widget.walletId?.toString() ?? '',
+                              'beneficiaryId': widget.beneficiaryId?.toString() ?? '',
+                              'bankName': widget.bankName ?? '',
+                              'paymentType': widget.paymentType ?? '',
                             });
                         })),
           const SizedBox(height: 8)

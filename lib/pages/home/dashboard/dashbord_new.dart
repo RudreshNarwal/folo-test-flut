@@ -148,7 +148,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
                       return Text('KES ${Helper.displayAmount(_balance)}', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold));
                     }
                     if (state is RetrievingWalletErrorState) {
-                      return Text('KES 0.00}', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold));
+                      return Text('KES 0.00', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.bold));
                     }
                     return FoloLoader();
                   }),
