@@ -640,27 +640,30 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
             const SizedBox(height: 32),
 
             // Transaction details with MD3 styling
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Column(
-                children: [
-                  _buildDetailRowMD3('Date', transaction.date),
-                  const SizedBox(height: 12),
-                  _buildDetailRowMD3('Transaction ID', transaction.transactionId.length > 12 
-                      ? '${transaction.transactionId.substring(0, 12)}...' 
-                      : transaction.transactionId),
-                  const SizedBox(height: 12),
-                  _buildDetailRowMD3('Type', _getTransactionTypeDisplayText(transaction.transactionType)),
-                  if (transaction.description != null && transaction.description!.isNotEmpty) ...[
+            Card(
+              color: kCardBgColor,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  children: [
+                    _buildDetailRowMD3('Date', transaction.date),
                     const SizedBox(height: 12),
-                    _buildDetailRowMD3('Note', transaction.description!),
+                    _buildDetailRowMD3('Transaction ID', transaction.transactionId.length > 12 
+                        ? '${transaction.transactionId.substring(0, 12)}...' 
+                        : transaction.transactionId),
+                    const SizedBox(height: 12),
+                    _buildDetailRowMD3('Type', _getTransactionTypeDisplayText(transaction.transactionType)),
+                    if (transaction.description != null && transaction.description!.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      _buildDetailRowMD3('Note', transaction.description!),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
 
