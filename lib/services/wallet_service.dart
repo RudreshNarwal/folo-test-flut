@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:folomoney/models/transaction_response.dart';
+import 'package:folomoney/models/paginated_wallet_history_response.dart';
 
 import '../config/endpoint.dart';
 import '../config/keys.dart';
@@ -135,6 +136,27 @@ class WalletService {
           'mpin': mpin,
         },
       );
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<PaginatedWalletHistoryResponse> getWalletHistory({
+    int page = 1,
+    int pageSize = 40,
+  }) async {
+    try {
+      final queryParams = {
+        'page': page.toString(),
+        'page_size': pageSize.toString(),
+      };
+      
+      final response = await _client.get(
+        Endpoint.walletHistory,
+        queryParameters: queryParams,
+      );
+      
+      return PaginatedWalletHistoryResponse.fromJson(response.data);
     } on DioException catch (e) {
       throw ApiException(e.message);
     }

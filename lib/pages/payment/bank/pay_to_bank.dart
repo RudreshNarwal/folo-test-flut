@@ -116,123 +116,30 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
           padding: const EdgeInsets.all(24.0),
           child: Form(
             key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Add Bank Account',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Enter account details to add a new beneficiary',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                ),
-                const SizedBox(height: 24),
-                TextFormField(
-                  controller: _nameController,
-                  decoration: InputDecoration(
-                    labelText: 'Account Holder Name',
-                    hintText: 'Enter full name as per bank records',
-                    prefixIcon: Icon(
-                      Icons.person_outline,
-                      color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Add Bank Account',
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  textCapitalization: TextCapitalization.words,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Account holder name is required';
-                    }
-                    if (value.trim().length < 3) {
-                      return 'Name must be at least 3 characters';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _accountNumberController,
-                  decoration: InputDecoration(
-                    labelText: 'Account Number',
-                    hintText: 'Enter account number',
-                    prefixIcon: Icon(
-                      Icons.credit_card_outlined,
-                      color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Enter account details to add a new beneficiary',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                   ),
-                  keyboardType: TextInputType.number,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Account number is required';
-                    }
-                    if (!RegExp(r'^\d{4,}$').hasMatch(value.trim())) {
-                      return 'Enter a valid account number';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _bankCodeController,
-                  decoration: InputDecoration(
-                    labelText: 'Bank Code',
-                      hintText: 'Enter bank code',
-                    prefixIcon: Icon(
-                      Icons.account_balance_outlined,
-                      color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  textCapitalization: TextCapitalization.characters,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Bank code is required';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _branchCodeController,
-                  decoration: InputDecoration(
-                    labelText: 'Branch Code',
-                      hintText: 'Enter branch code',
-                    prefixIcon: Icon(
-                      Icons.business_outlined,
-                      color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  textCapitalization: TextCapitalization.characters,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Branch code is required';
-                    }
-                    return null;
-                  },
-                ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 24),
                   TextFormField(
-                    controller: _bankNameController,
+                    controller: _nameController,
                     decoration: InputDecoration(
-                      labelText: 'Bank Name',
-                      hintText: 'Enter bank name',
+                      labelText: 'Account Holder Name',
+                      hintText: 'Enter full name as per bank records',
                       prefixIcon: Icon(
-                        Icons.account_balance,
+                        Icons.person_outline,
                         color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
                       ),
                       border: OutlineInputBorder(
@@ -242,83 +149,178 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                     textCapitalization: TextCapitalization.words,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Bank name is required';
+                        return 'Account holder name is required';
+                      }
+                      if (value.trim().length < 3) {
+                        return 'Name must be at least 3 characters';
                       }
                       return null;
                     },
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
-                    controller: _nicknameController,
+                    controller: _accountNumberController,
                     decoration: InputDecoration(
-                      labelText: 'Nickname (Optional)',
-                      hintText: 'Enter a nickname for this account',
+                      labelText: 'Account Number',
+                      hintText: 'Enter account number',
                       prefixIcon: Icon(
-                        Icons.label_outline,
+                        Icons.credit_card_outlined,
                         color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    textCapitalization: TextCapitalization.words,
+                    keyboardType: TextInputType.number,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Account number is required';
+                      }
+                      if (!RegExp(r'^\d{4,}$').hasMatch(value.trim())) {
+                        return 'Enter a valid account number';
+                      }
+                      return null;
+                    },
                   ),
-                const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Cancel'),
-                    ),
-                    const SizedBox(width: 16),
-                      BlocBuilder<BankBloc, BankState>(
-                        bloc: _bankBloc,
-                        builder: (context, state) {
-                          final isLoading = state is AddingBeneficiaryState;
-                          return FilledButton.icon(
-                            icon: isLoading 
-                                ? SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : const Icon(Icons.check, size: 18),
-                            onPressed: isLoading ? null : () {
-                        // Validate form before proceeding
-                        if (_formKey.currentState!.validate()) {
-                          // Save form data
-                          _formKey.currentState!.save();
-
-                                // Add beneficiary via bloc
-                                _bankBloc.add(AddBeneficiaryEvent(
-                                  accountHolderName: _nameController.text.trim(),
-                                  accountNumber: _accountNumberController.text.trim(),
-                                  bankCode: _bankCodeController.text.trim(),
-                                  branchCode: _branchCodeController.text.trim(),
-                                  bankName: _bankNameController.text.trim(),
-                                  branchName: '', // Default value since branch name is removed from form
-                                  nickname: _nicknameController.text.trim().isEmpty 
-                                      ? _nameController.text.trim() 
-                                      : _nicknameController.text.trim(),
-                                ));
-                              }
-                            },
-                            label: Text(isLoading ? 'Adding...' : 'Add Account'),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: kPrimaryLight,
-                              minimumSize: const Size(120, 45),
-                            ),
-                          );
-                        },
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _bankCodeController,
+                    decoration: InputDecoration(
+                      labelText: 'Bank Code',
+                        hintText: 'Enter bank code',
+                      prefixIcon: Icon(
+                        Icons.account_balance_outlined,
+                        color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
                       ),
-                    ],
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    textCapitalization: TextCapitalization.characters,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Bank code is required';
+                      }
+                      return null;
+                    },
                   ),
-                ],
-              ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _branchCodeController,
+                    decoration: InputDecoration(
+                      labelText: 'Branch Code',
+                        hintText: 'Enter branch code',
+                      prefixIcon: Icon(
+                        Icons.business_outlined,
+                        color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    textCapitalization: TextCapitalization.characters,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Branch code is required';
+                      }
+                      return null;
+                    },
+                  ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _bankNameController,
+                      decoration: InputDecoration(
+                        labelText: 'Bank Name',
+                        hintText: 'Enter bank name',
+                        prefixIcon: Icon(
+                          Icons.account_balance,
+                          color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      textCapitalization: TextCapitalization.words,
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Bank name is required';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _nicknameController,
+                      decoration: InputDecoration(
+                        labelText: 'Nickname (Optional)',
+                        hintText: 'Enter a nickname for this account',
+                        prefixIcon: Icon(
+                          Icons.label_outline,
+                          color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      textCapitalization: TextCapitalization.words,
+                    ),
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Cancel'),
+                      ),
+                      const SizedBox(width: 16),
+                        BlocBuilder<BankBloc, BankState>(
+                          bloc: _bankBloc,
+                          builder: (context, state) {
+                            final isLoading = state is AddingBeneficiaryState;
+                            return FilledButton.icon(
+                              icon: isLoading 
+                                  ? SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Icon(Icons.check, size: 18),
+                              onPressed: isLoading ? null : () {
+                          // Validate form before proceeding
+                          if (_formKey.currentState!.validate()) {
+                            // Save form data
+                            _formKey.currentState!.save();
+              
+                                  // Add beneficiary via bloc
+                                  _bankBloc.add(AddBeneficiaryEvent(
+                                    accountHolderName: _nameController.text.trim(),
+                                    accountNumber: _accountNumberController.text.trim(),
+                                    bankCode: _bankCodeController.text.trim(),
+                                    branchCode: _branchCodeController.text.trim(),
+                                    bankName: _bankNameController.text.trim(),
+                                    branchName: '', // Default value since branch name is removed from form
+                                    nickname: _nicknameController.text.trim().isEmpty 
+                                        ? _nameController.text.trim() 
+                                        : _nicknameController.text.trim(),
+                                  ));
+                                }
+                              },
+                              label: Text(isLoading ? 'Adding...' : 'Add Account'),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: kPrimaryLight,
+                                minimumSize: const Size(120, 45),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+            ),
             ),
           ),
         ),

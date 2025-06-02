@@ -6,6 +6,39 @@ import '../config/keys.dart';
 part 'wallet_history_response.g.dart';
 
 @JsonSerializable()
+class BankBeneficiaryInfo {
+  BankBeneficiaryInfo({
+    required this.id,
+    required this.accountHolderName,
+    required this.accountNumber,
+    required this.bankName,
+    required this.branchName,
+    required this.nickname,
+  });
+
+  factory BankBeneficiaryInfo.fromJson(Map<String, dynamic> json) =>
+      _$BankBeneficiaryInfoFromJson(json);
+
+  final int id;
+
+  @JsonKey(name: 'account_holder_name')
+  final String accountHolderName;
+
+  @JsonKey(name: 'account_number')
+  final String accountNumber;
+
+  @JsonKey(name: 'bank_name')
+  final String bankName;
+
+  @JsonKey(name: 'branch_name')
+  final String branchName;
+
+  final String nickname;
+
+  Map<String, dynamic> toJson() => _$BankBeneficiaryInfoToJson(this);
+}
+
+@JsonSerializable()
 class WalletHistoryResponse {
   WalletHistoryResponse({
     required this.transactionId,
@@ -22,6 +55,10 @@ class WalletHistoryResponse {
     this.gatewayTransactionId,
     this.contactName,
     this.contactPhone,
+    this.bankBeneficiaryInfo,
+    this.transactionDirection,
+    this.otherPartyInfo,
+    required this.transactionCategory,
   });
 
   factory WalletHistoryResponse.fromJson(Map<String, dynamic> json) =>
@@ -65,6 +102,18 @@ class WalletHistoryResponse {
 
   @JsonKey(name: 'contact_phone')
   final String? contactPhone;
+
+  @JsonKey(name: 'bank_beneficiary_info')
+  final BankBeneficiaryInfo? bankBeneficiaryInfo;
+
+  @JsonKey(name: 'transaction_direction')
+  final String? transactionDirection;
+
+  @JsonKey(name: 'other_party_info')
+  final dynamic otherPartyInfo;
+
+  @JsonKey(name: 'transaction_category')
+  final String transactionCategory;
 
   Map<String, dynamic> toJson() => _$WalletHistoryResponseToJson(this);
 }

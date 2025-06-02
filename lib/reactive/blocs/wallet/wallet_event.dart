@@ -70,3 +70,17 @@ class GetTransferHistoryEvent extends WalletEvent {
 
   List<Object> get props => [page, pageSize];
 }
+
+class GetWalletHistoryEvent extends WalletEvent {
+  final int page;
+  final int pageSize;
+  final bool loadMore;
+
+  GetWalletHistoryEvent({
+    this.page = 1,
+    this.pageSize = 40,
+    this.loadMore = false,
+  });
+
+  List<Object> get props => [page, pageSize, loadMore];
+}

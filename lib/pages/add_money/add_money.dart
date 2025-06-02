@@ -25,13 +25,14 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
   int? walletId;
   final FocusNode _amountFocusNode = FocusNode();
   late WalletBloc _walletBloc;
+  String? _availableBalance;
 
   @override
   void initState() {
     super.initState();
     _walletBloc = BlocProvider.of<WalletBloc>(context);
     // Dispatch the event to retrieve wallet information when the page loads
-    context.read<WalletBloc>().add(RetrieveWalletEvent());
+    _walletBloc.add(RetrieveWalletEvent());
 
     // Set initial focus on amount field
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -76,7 +77,13 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
                 padding: EdgeInsets.all(Device.margin(context)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   // Enhanced wallet balance card
-                  BlocBuilder<WalletBloc, WalletState>(
+                  BlocConsumer<WalletBloc, WalletState>(
+                    bloc: _walletBloc,
+                    listener: (context, state) {
+                      if (state is WalletRetrievedState) {
+                        _availableBalance = state.wallet.availableBalance;
+                      }
+                    },
                     builder: (context, state) {
                       return Card(
                           elevation: 2,
@@ -122,9 +129,9 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
                                       Text('Loading balance...', style: Theme.of(context).textTheme.bodyMedium),
                                     ],
                                   )
-                                else if (state is WalletRetrievedState)
+                                else if (state is WalletRetrievedState || _availableBalance!=null)
                                   Text(
-                                    'Ksh ${state.wallet.availableBalance}',
+                                    'Ksh ${_availableBalance}',
                                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                                           fontWeight: FontWeight.w500,
                                         ),

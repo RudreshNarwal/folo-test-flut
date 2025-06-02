@@ -38,6 +38,7 @@ class Endpoint {
   static const updateMpin = '/api/v1/wallet/mpin/update/';
   static const transferHistory = '/api/v1/wallet/transfers/history/';
   static const walletToBankTransfer = '/api/v1/wallet/transfers/wallet-to-bank/';
+  static const walletHistory = '/api/v1/wallet/history/';
   
   //Beneficiary
   static const beneficiaries = '/api/v1/wallet/beneficiaries/';

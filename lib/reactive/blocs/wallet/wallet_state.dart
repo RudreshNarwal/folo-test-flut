@@ -163,3 +163,38 @@ class FetchingTransferHistoryErrorState extends WalletState {
   List<Object> get props => [message];
 }
 
+// New states for paginated wallet history
+class FetchingWalletHistoryState extends WalletState {}
+
+class WalletHistoryFetchedState extends WalletState {
+  final List<WalletHistoryResponse> transactions;
+  final int totalCount;
+  final bool hasMore;
+  final int currentPage;
+
+  WalletHistoryFetchedState({
+    required this.transactions,
+    required this.totalCount,
+    required this.hasMore,
+    required this.currentPage,
+  });
+
+  List<Object> get props => [transactions, totalCount, hasMore, currentPage];
+}
+
+class LoadingMoreWalletHistoryState extends WalletState {
+  final List<WalletHistoryResponse> existingTransactions;
+
+  LoadingMoreWalletHistoryState({required this.existingTransactions});
+
+  List<Object> get props => [existingTransactions];
+}
+
+class FetchingWalletHistoryErrorState extends WalletState {
+  final String message;
+
+  FetchingWalletHistoryErrorState({required this.message});
+
+  List<Object> get props => [message];
+}
+

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:folomoney/models/transaction_response.dart';
+import 'package:folomoney/models/paginated_wallet_history_response.dart';
 import '../../../models/top_up_response.dart';
 import '../../../models/topup_status_response.dart';
 import '../../../models/wallet_details_response.dart';
@@ -23,6 +24,7 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
     on<GetWithdrawalFeeEvent>(_onGetWithdrawalFeeEvent);
     on<UpdateMpinEvent>(_onUpdateMpinEvent);
     on<GetTransferHistoryEvent>(_onGetTransferHistoryEvent);
+    on<GetWalletHistoryEvent>(_onGetWalletHistoryEvent);
   }
 
   final _walletService = WalletService();
@@ -129,6 +131,46 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
       emit(TransferHistoryFetchedState(transfers: transfers));
     } on Exception catch (e) {
       emit(FetchingTransferHistoryErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onGetWalletHistoryEvent(
+    GetWalletHistoryEvent event, Emitter<WalletState> emit) async {
+    
+    // If loading more, emit loading more state with existing transactions
+    if (event.loadMore && state is WalletHistoryFetchedState) {
+      final currentState = state as WalletHistoryFetchedState;
+      emit(LoadingMoreWalletHistoryState(existingTransactions: currentState.transactions));
+    } else {
+      emit(FetchingWalletHistoryState());
+    }
+    
+    try {
+      final response = await _walletService.getWalletHistory(
+        page: event.page,
+        pageSize: event.pageSize,
+      );
+      
+      // Calculate if there are more pages
+      final hasMore = response.next != null;
+      
+      // If loading more, append to existing transactions
+      List<WalletHistoryResponse> allTransactions;
+      if (event.loadMore && state is LoadingMoreWalletHistoryState) {
+        final loadingState = state as LoadingMoreWalletHistoryState;
+        allTransactions = [...loadingState.existingTransactions, ...response.results];
+      } else {
+        allTransactions = response.results;
+      }
+      
+      emit(WalletHistoryFetchedState(
+        transactions: allTransactions,
+        totalCount: response.count,
+        hasMore: hasMore,
+        currentPage: event.page,
+      ));
+    } on Exception catch (e) {
+      emit(FetchingWalletHistoryErrorState(message: e.toString()));
     }
   }
 }
