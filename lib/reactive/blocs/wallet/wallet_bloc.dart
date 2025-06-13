@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:folomoney/models/transaction_response.dart';
 import 'package:folomoney/models/paginated_wallet_history_response.dart';
+import 'package:folomoney/models/transaction_status_response.dart';
+import 'package:folomoney/models/transfer_response.dart';
 import '../../../models/top_up_response.dart';
 import '../../../models/topup_status_response.dart';
 import '../../../models/wallet_details_response.dart';
@@ -25,6 +27,8 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
     on<UpdateMpinEvent>(_onUpdateMpinEvent);
     on<GetTransferHistoryEvent>(_onGetTransferHistoryEvent);
     on<GetWalletHistoryEvent>(_onGetWalletHistoryEvent);
+    on<MakeTransferEvent>(_onMakeTransferEvent);
+    on<GetTransactionStatusEvent>(_onGetTransactionStatusEvent);
   }
 
   final _walletService = WalletService();
@@ -131,6 +135,52 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
       emit(TransferHistoryFetchedState(transfers: transfers));
     } on Exception catch (e) {
       emit(FetchingTransferHistoryErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onMakeTransferEvent(MakeTransferEvent event, Emitter<WalletState> emit) async {
+    emit(TransferInProgressState());
+    try {
+      late TransferResponse response;
+      if (event.transferType == 'bank') {
+        response = await _walletService.walletToBankTransfer(
+          beneficiaryId: event.beneficiaryId!,
+          amount: event.amount,
+          transferType: 'PESALINK',
+          description: event.description,
+          reference: event.reference!,
+          mpin: event.mpin,
+        );
+      } else if (event.transferType == 'wallet') {
+        response = await _walletService.walletToWalletTransfer(
+          toWalletId: event.toWalletId!,
+          amount: event.amount,
+          description: event.description,
+          mpin: event.mpin,
+        );
+      } else if (event.transferType == 'mpesa') {
+        response = await _walletService.walletToMpesaTransfer(
+          amount: event.amount,
+          phoneNumber: event.phoneNumber!,
+          mpin: event.mpin,
+          contactName: event.contactName!,
+          description: event.description,
+        );
+      }
+      emit(TransferSuccessfulState(transferResponse: response));
+    } on Exception catch (e) {
+      emit(TransferFailedState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onGetTransactionStatusEvent(
+      GetTransactionStatusEvent event, Emitter<WalletState> emit) async {
+    emit(GettingTransactionStatusState());
+    try {
+      final response = await _walletService.getTransactionStatus(transactionId: event.transactionId);
+      emit(TransactionStatusReceivedState(statusResponse: response));
+    } on Exception catch (e) {
+      emit(GettingTransactionStatusErrorState(message: e.toString()));
     }
   }
 

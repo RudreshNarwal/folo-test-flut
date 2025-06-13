@@ -391,4 +391,4 @@ class _AddMoneyStatusPageState extends State<AddMoneyStatusPage> {
       Expanded(child: Text(value, textAlign: TextAlign.right, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: valueColor)))
     ]);
   }
-}
+} 

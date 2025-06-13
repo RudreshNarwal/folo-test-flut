@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:folomoney/models/transaction_response.dart';
 import 'package:folomoney/models/paginated_wallet_history_response.dart';
+import 'package:folomoney/models/transaction_status_response.dart';
+import 'package:folomoney/models/transfer_response.dart';
 
 import '../config/endpoint.dart';
 import '../config/keys.dart';
@@ -116,7 +118,7 @@ class WalletService {
     }
   }
 
-  Future<void> walletToBankTransfer({
+  Future<TransferResponse> walletToBankTransfer({
     required int beneficiaryId,
     required double amount,
     required String transferType,
@@ -125,7 +127,7 @@ class WalletService {
     required String mpin,
   }) async {
     try {
-      await _client.post(
+      final response = await _client.post(
         Endpoint.walletToBankTransfer,
         data: {
           'beneficiary_id': beneficiaryId,
@@ -136,6 +138,64 @@ class WalletService {
           'mpin': mpin,
         },
       );
+      return TransferResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<TransferResponse> walletToWalletTransfer({
+    required int toWalletId,
+    required double amount,
+    required String description,
+    required String mpin,
+  }) async {
+    try {
+      final response = await _client.post(
+        Endpoint.walletToWalletTransfer,
+        data: {
+          'to_wallet_id': toWalletId,
+          'amount': amount,
+          'description': description,
+          'mpin': mpin,
+        },
+      );
+      return TransferResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<TransferResponse> walletToMpesaTransfer({
+    required double amount,
+    required String phoneNumber,
+    required String mpin,
+    required String contactName,
+    required String description,
+  }) async {
+    try {
+      final response = await _client.post(
+        Endpoint.walletToMpesaTransfer,
+        data: {
+          'amount': amount.toString(),
+          'phone_number': phoneNumber,
+          'mpin': mpin,
+          'contact_name': contactName,
+          'description': description,
+        },
+      );
+      return TransferResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<TransactionStatusResponse> getTransactionStatus({required String transactionId}) async {
+    try {
+      final response = await _client.get(
+        Endpoint.transactionStatus.replaceAll(':transaction_id', transactionId),
+      );
+      return TransactionStatusResponse.fromJson(response.data);
     } on DioException catch (e) {
       throw ApiException(e.message);
     }

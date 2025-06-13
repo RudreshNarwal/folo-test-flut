@@ -63,9 +63,9 @@ class _MpinPageState extends State<MpinPage> {
 
   @override
   void initState() {
+    super.initState();
     print('Has MPIN: ${GetFolo.wallet().hasMpin} ${GetFolo.wallet().toJson()}');
     _walletBloc = BlocProvider.of<WalletBloc>(context);
-    super.initState();
   }
 
   @override
@@ -76,44 +76,41 @@ class _MpinPageState extends State<MpinPage> {
   }
 
   // Function to handle PIN submission
-  void _submitPin(String pin) async {
-    // --- Add your actual PIN verification and submission logic here ---
-    print("Submitting PIN: $pin");
-    FocusScope.of(context).unfocus(); // Hide keyboard
-
-    // Show loading
-    GetFolo.loadingSnackBar(context, content: "Processing payment...");
-
-    try {
-      final walletService = WalletService();
-      
-      if (widget.paymentType == 'bank' && widget.beneficiaryId.isNotEmpty) {
-        // Handle bank transfer
-        await walletService.walletToBankTransfer(
+  void _submitPin(String pin) {
+    if (widget.paymentType == 'bank' && widget.beneficiaryId.isNotEmpty) {
+      _walletBloc.add(
+        MakeTransferEvent(
+          transferType: 'bank',
           beneficiaryId: int.parse(widget.beneficiaryId),
           amount: double.parse(widget.amount),
-          transferType: 'PESALINK',
           description: widget.description.isEmpty ? 'Transfer to bank' : widget.description,
-          reference: 'REF${DateTime.now().millisecondsSinceEpoch}', // Generate unique reference
+          reference: 'REF${DateTime.now().millisecondsSinceEpoch}',
           mpin: pin,
-        );
-        
-        GetFolo.dismissSnackBar(context);
-        GetFolo.successSnackBar(context, content: 'Bank transfer successful!');
-        
-        // Navigate to success page or back to home
-        Future.delayed(Duration(seconds: 2), () {
-          Get.offNamedUntil(AppRouter.homePageRoute, (route) => false);
-        });
-        
-      } else {
-        // Handle wallet-to-wallet transfer (existing logic)
-        GetFolo.dismissSnackBar(context);
-        GetFolo.errorSnackBar(context, content: 'Wallet transfers not yet implemented');
-      }
-    } catch (e) {
-      GetFolo.dismissSnackBar(context);
-      GetFolo.errorSnackBar(context, content: 'Transfer failed: ${e.toString()}');
+        ),
+      );
+    } else if (widget.paymentType == 'wallet' && widget.toWalletId.isNotEmpty) {
+      _walletBloc.add(
+        MakeTransferEvent(
+          transferType: 'wallet',
+          toWalletId: int.parse(widget.toWalletId),
+          amount: double.parse(widget.amount),
+          description: widget.description.isEmpty ? 'Transfer to wallet' : widget.description,
+          mpin: pin,
+        ),
+      );
+    } else if (widget.paymentType == 'mpesa' && widget.recipientPhone.isNotEmpty) {
+      _walletBloc.add(
+        MakeTransferEvent(
+          transferType: 'mpesa',
+          amount: double.parse(widget.amount),
+          phoneNumber: widget.recipientPhone,
+          contactName: widget.recipientName,
+          description: widget.description.isEmpty ? 'Transfer to M-Pesa' : widget.description,
+          mpin: pin,
+        ),
+      );
+    } else {
+      GetFolo.errorSnackBar(context, content: 'Invalid payment type or missing details.');
     }
   }
 
@@ -329,13 +326,33 @@ class _MpinPageState extends State<MpinPage> {
                       hasMpin: true
                   );
                   Preferences.setString(Keys.wallet, jsonEncode(updatedWallet.toJson()));
+                  setState(() {
+                    hasMpin = true;
+                  });
                   _submitPin(_pinController.text);
                 }
                 if (state is UpdatingMpinErrorState) {
+                  GetFolo.dismissSnackBar(context);
                   GetFolo.errorSnackBar(context, content: 'Something went wrong!');
+                }
+                if (state is TransferSuccessfulState) {
+                  GetFolo.dismissSnackBar(context);
+                  Get.offAllNamed(
+                    AppRouter.paymentStatusPageRoute,
+                    parameters: {
+                      Keys.transaction_id: state.transferResponse.transactionId,
+                      Keys.amount: state.transferResponse.amount?.toString() ?? widget.amount,
+                      Keys.currency: GetFolo.wallet().currency,
+                    },
+                  );
+                }
+                if (state is TransferFailedState) {
+                  GetFolo.dismissSnackBar(context);
+                  GetFolo.errorSnackBar(context, content: state.message);
                 }
               },
               builder: (context, state) {
+                final isLoading = state is UpdatingMpinState || state is TransferInProgressState;
                 return FilledButton(
                     onPressed: () {
                       if (_currentPin.length == 4) {
@@ -344,7 +361,11 @@ class _MpinPageState extends State<MpinPage> {
                         } else {
                           // If setting new MPIN, check if PINs match
                           if (_pinController.text == _confirmPinController.text) {
-                            _walletBloc.add(UpdateMpinEvent(newMpin: _pinController.text, confirmMpin: _confirmPinController.text));
+                             if (_confirmPinController.text.length == 4) {
+                                _walletBloc.add(UpdateMpinEvent(newMpin: _pinController.text, confirmMpin: _confirmPinController.text));
+                             } else {
+                                GetFolo.errorSnackBar(context, content: "Please enter a 4-digit PIN.");
+                             }
                           } else {
                             // Show error message
                             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("PINs don't match. Please try again.")));
@@ -356,7 +377,7 @@ class _MpinPageState extends State<MpinPage> {
                         }
                       }
                     },
-                    child: state is UpdatingMpinState ? FoloLoader() : Text('Submit'));
+                    child: isLoading ? FoloLoader() : Text('Submit'));
               }),
         ));
   }

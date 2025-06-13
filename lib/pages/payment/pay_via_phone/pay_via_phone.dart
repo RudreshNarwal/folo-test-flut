@@ -613,11 +613,12 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
 
     return GestureDetector(
       onTap: () {
-        // When a recent contact is tapped, set the phone controller
-        // In a real app, you would get the phone from your recent contacts data
-        _phoneController.text = '+254123456789'; // Example
-        _searchController.text = recent.name;
-        _filterContacts();
+        // Navigate to enter amount page with contact details
+        Get.toNamed(AppRouter.enterAmountPageRoute, parameters: {
+          'name': recent.name,
+          'phoneNumber': '+254123456789', // Example - in real app, get from recent contacts data
+          'paymentType': 'mpesa',
+        });
       },
       onTapDown: (_) => _animationController.forward(),
       onTapUp: (_) => _animationController.reverse(),

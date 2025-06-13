@@ -13,7 +13,7 @@ class AuthService {
 
   Future<bool> sendOtp({required String mobile}) async {
     try {
-      final response = await _client.post(Endpoint.sendOtp, data: {Keys.mobile: mobile});
+      final response = await _client.post(Endpoint.sendOtp, data: {Keys.mobile: mobile, "country_code": "+254"});
       await Preferences.setBool(Keys.isRegistered, response.data[Keys.isRegistered]);
       await Preferences.setString(Keys.mobile, mobile);
       return response.data[Keys.isRegistered];

@@ -94,4 +94,25 @@ class Keys {
   static const toWalletId = 'to_wallet_id';
   static const hasMpin = 'has_mpin';
   static const recipientPhone = 'recipient_phone';
+  static const withdrawalId = 'withdrawal_id';
+  static const fromWallet = 'from_wallet';
+  static const toWallet = 'to_wallet';
+  static const contactName = 'contact_name';
+  static const contactPhone = 'contact_phone';
+  static const transferType = 'transfer_type';
+  static const beneficiary = 'beneficiary';
+  static const accountHolderName = 'account_holder_name';
+  static const bankName = 'bank_name';
+  static const nickname = 'nickname';
+  static const externalUniqueId = 'external_unique_id';
+  static const fromWalletId = 'from_wallet_id';
+  static const createdAt = 'created_at';
+  static const updatedAt = 'updated_at';
+  static const errorInfo = 'error_info';
+  static const errorMessage = 'error_message';
+  static const currency = 'currency';
+  static const beneficiaryId = 'beneficiaryId';
+  static const bankNameParam = 'bankName';
+  static const paymentType = 'paymentType';
+  static const phoneNumber = 'phoneNumber';
 }

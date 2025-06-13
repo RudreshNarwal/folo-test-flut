@@ -1,37 +1,41 @@
 import 'dart:async';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../config/colors.dart';
+import '../../../config/keys.dart';
 import '../../../config/lottie.dart';
 import '../../../layout/device.dart';
 import '../../../app_router.dart';
-import '../../../models/topup_status_response.dart';
+import '../../../models/transaction_status_response.dart';
 import '../../../reactive/blocs/wallet/wallet_bloc.dart';
 
 class PaymentStatusPage extends StatefulWidget {
-  final int paymentId;
-  final int walletId;
+  final String transactionId;
+  final String? amount;
+  final String? currency;
 
-  const PaymentStatusPage({Key? key, required this.paymentId, required this.walletId}) : super(key: key);
+  const PaymentStatusPage({
+    Key? key,
+    required this.transactionId,
+    this.amount,
+    this.currency,
+  }) : super(key: key);
 
   @override
   State<PaymentStatusPage> createState() => _PaymentStatusPageState();
 }
 
-enum TransactionStatus { processing, failed, success, pending }
+enum TransactionStatus { processing, failed, success, pending, timedOut }
 
 class _PaymentStatusPageState extends State<PaymentStatusPage> {
   late TransactionStatus _transactionStatus;
-  int _timerSeconds = 20;
-  Timer? _timer;
   Timer? _pollingTimer;
-  String? rpOrderId;
-  late WalletBloc _topUpStatusBloc;
-  TopupStatusResponse? _statusResponse;
+  late WalletBloc _walletBloc;
+  TransactionDetails? _transactionDetails;
+  int _pollingSeconds = 0;
 
   @override
   void initState() {
@@ -41,298 +45,231 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
 
   Future<void> _initialize() async {
     _transactionStatus = TransactionStatus.processing;
-    _startTimer();
-
-    // Create a private bloc for polling
-    _topUpStatusBloc = WalletBloc();
-
-    // Simulating processing -> pending transition after timer completes
-    await Future.delayed(Duration(seconds: _timerSeconds));
-    if (mounted) {
-      setState(() {
-        _transactionStatus = TransactionStatus.pending;
-
-        // Do initial status check
-        _fetchTopUpStatus();
-        // Start polling every 3 seconds
-        _startPollingTimer();
-      });
-    }
-  }
-
-  void _startTimer() {
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_timerSeconds > 0) {
-        setState(() {
-          _timerSeconds--;
-        });
-      } else {
-        _timer?.cancel();
-      }
-    });
+    _walletBloc = WalletBloc();
+    // Do initial status check
+    _fetchTransactionStatus();
+    // Start polling every 5 seconds
+    _startPollingTimer();
   }
 
   void _startPollingTimer() {
-    int _count = 0;
-    // Cancel any existing polling timer
     _pollingTimer?.cancel();
+    _pollingTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      _pollingSeconds += 5;
+      if (_pollingSeconds >= 50) {
+        _pollingTimer?.cancel();
+        setState(() {
+          _transactionStatus = TransactionStatus.timedOut;
+        });
+        return;
+      }
 
-    // Create a new polling timer that runs every 6 seconds
-    _pollingTimer = Timer.periodic(const Duration(seconds: 6), (_) {
-      // Only fetch status if we're still in pending state
-      if (_transactionStatus == TransactionStatus.pending && _count < 6) {
-        _count++;
-        _fetchTopUpStatus();
+      if (_transactionStatus == TransactionStatus.processing || _transactionStatus == TransactionStatus.pending) {
+        _fetchTransactionStatus();
       } else {
-        // If we're not in pending state anymore, cancel the timer
         _pollingTimer?.cancel();
       }
     });
   }
 
-  void _fetchTopUpStatus() {
-    // Direct event dispatch that doesn't rely on complex timer logic in the bloc
-    _topUpStatusBloc.add(GetTopUpStatusEvent(paymentId: widget.paymentId, walletId: widget.walletId));
+  void _fetchTransactionStatus() {
+    _walletBloc.add(GetTransactionStatusEvent(transactionId: widget.transactionId));
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
     _pollingTimer?.cancel();
-    _topUpStatusBloc.close();
+    _walletBloc.close();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocListener<WalletBloc, WalletState>(
-        bloc: _topUpStatusBloc,
-        listener: (context, state) {
-          if (state is TopUpStatusReceivedState) {
-            final status = state.statusResponse.status;
+      bloc: _walletBloc,
+      listener: (context, state) {
+        if (state is TransactionStatusReceivedState) {
+          final status = state.statusResponse.data?.status;
+          setState(() {
+            _transactionDetails = state.statusResponse.data;
+          });
+          if (status == 'SUCCESSFUL') {
             setState(() {
-              _statusResponse = state.statusResponse;
+              _transactionStatus = TransactionStatus.success;
             });
-            if (status == 'SUCCESSFUL') {
-              setState(() {
-                _transactionStatus = TransactionStatus.success;
-              });
-              _reRoute();
-            } else if (status == 'ERROR_PERM') {
-              setState(() {
-                _transactionStatus = TransactionStatus.failed;
-              });
-              _reRoute();
-            }
+            _reRoute();
+          } else if (status == 'FAILED' || status == 'ERROR_PERM') {
+            setState(() {
+              _transactionStatus = TransactionStatus.failed;
+            });
+            _reRoute();
+          } else if (status == 'PENDING') {
+            setState(() {
+              _transactionStatus = TransactionStatus.pending;
+            });
           }
-        },
-        child: Device(desktopMobileView: true, child: _desktop()));
+        } else if (state is GettingTransactionStatusErrorState) {
+          // Keep polling even if one request fails
+        }
+      },
+      child: Device(desktopMobileView: true, child: _desktop()),
+    );
   }
 
   Widget _desktop() => SafeArea(
-      child: WillPopScope(
-        // Wrap with WillPopScope to disable back navigation
-          onWillPop: () async => false, // This prevents back button/gesture from working
+        child: WillPopScope(
+          onWillPop: () async => false,
           child: Scaffold(
-              appBar: AppBar(
-                  backgroundColor: Colors.transparent,
-                  elevation: 0,
-                  automaticallyImplyLeading: false, // Disable automatic back button
-                  actions: [
-                    // Add cross icon for navigation
-                    IconButton(
-                        icon: const Icon(Icons.close, color: Colors.black),
-                        onPressed: () {
-                          if (_transactionStatus == TransactionStatus.processing) {
-                            _showCancelConfirmationDialog();
-                          } else {
-                            Get.offAllNamed(AppRouter.homePageRoute);
-                          }
-                        })
-                  ]),
-              body: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 600),
-                transitionBuilder: (Widget child, Animation<double> animation) {
-                  return ScaleTransition(scale: animation, child: child);
-                },
-                child: _renderBody(),
-              ),
-              bottomNavigationBar: _renderBottomButtons())));
+            appBar: AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              automaticallyImplyLeading: false,
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.close, color: Colors.black),
+                  onPressed: () => Get.offAllNamed(AppRouter.homePageRoute),
+                )
+              ],
+            ),
+            body: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 600),
+              transitionBuilder: (Widget child, Animation<double> animation) {
+                return ScaleTransition(scale: animation, child: child);
+              },
+              child: _renderBody(),
+            ),
+            bottomNavigationBar: _renderBottomButtons(),
+          ),
+        ),
+      );
 
   Widget? _renderBottomButtons() {
     if (_transactionStatus == TransactionStatus.processing) {
       return Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
             Text(
-              'Processing your transaction. Please wait...',
+              'Verifying transaction status. Please wait...',
               style: Theme.of(context).textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: (_timerSeconds <= 0) ? null : (20 - _timerSeconds) / 20,
+            const LinearProgressIndicator(),
+          ],
+        ),
+      );
+    }
+    
+    if (_transactionStatus == TransactionStatus.success || _transactionStatus == TransactionStatus.failed || _transactionStatus == TransactionStatus.pending) {
+      return Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          children: [
+            Expanded(
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                ),
+                onPressed: () => Get.offAllNamed(AppRouter.homePageRoute),
+                child: const Text('Go to Home'),
+              ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Time remaining: $_timerSeconds seconds',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 16),
-            OutlinedButton(
+            const SizedBox(width: 12),
+            Expanded(
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                ),
                 onPressed: () {
-                  // Handle cancel transaction
-                  _showCancelConfirmationDialog();
+                  Get.toNamed(AppRouter.paymentHistoryRoute);
                 },
-                child: const Text('Cancel Transaction'))
-          ]));
-    } else if (_transactionStatus == TransactionStatus.pending) {
-      return Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const SizedBox(height: 16),
-            Row(children: [
-              Expanded(
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                  ),
-                  onPressed: () => Get.offAllNamed(AppRouter.homePageRoute),
-                  child: const Text('Go to Home'),
-                ),
+                child: const Text('View History'),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                      ),
-                      onPressed: () {
-                        // Navigate to transaction history
-                        // Get.toNamed();
-                      },
-                      child: const Text('View History')))
-            ])
-          ]));
-    } else if (_transactionStatus == TransactionStatus.success || _transactionStatus == TransactionStatus.failed) {
-      return Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Row(children: [
-              Expanded(
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                  ),
-                  onPressed: () => Get.offAllNamed(AppRouter.homePageRoute),
-                  child: const Text('Go to Home'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
-                      onPressed: () {
-                        // Navigate to transaction history
-                        Get.toNamed(AppRouter.addMoneyHistoryPageRoute);
-                      },
-                      child: const Text('View History')))
-            ])
-          ]));
+            ),
+          ],
+        ),
+      );
     }
     return null;
   }
 
-  void _showCancelConfirmationDialog() {
-    showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return AlertDialog(
-              title: const Text('Cancel Transaction?'),
-              content: const Text(
-                'Are you sure you want to cancel this transaction? The process may still complete if it has been submitted to the payment gateway.',
-              ),
-              actions: [
-                TextButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      Get.offAllNamed(AppRouter.homePageRoute);
-                    },
-                    child: const Text('Yes, Cancel')),
-                FilledButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                    child: const Text('No, Continue'))
-              ]);
-        });
-  }
-
   Widget _renderBody() {
-    if (_transactionStatus == TransactionStatus.success) {
-      return _loadingScreen(
-        heading: 'Transaction Successful',
-        subHeading: 'Your wallet has been successfully topped up',
-        lottie: LottieLocal.success,
-        headingColor: Colors.green,
-        showInfo: true,
-      );
-    } else if (_transactionStatus == TransactionStatus.failed) {
-      return _loadingScreen(
-        heading: 'Transaction Failed!',
-        subHeading: 'There was an issue processing your payment. Please try again',
-        lottie: LottieLocal.failed,
-        headingColor: Colors.red,
-        showInfo: true,
-      );
-    } else if (_transactionStatus == TransactionStatus.pending) {
-      return _loadingScreen(
-        heading: 'Transaction Pending',
-        subHeading: 'Request initiated successfully. We will update payment status once payment is made and confirmed.',
-        lottie: LottieLocal.pending,
-        headingColor: Colors.orange,
-        showInfo: true,
-      );
+    switch (_transactionStatus) {
+      case TransactionStatus.success:
+        return _statusScreen(
+          heading: 'Transaction Successful',
+          subHeading: 'Your payment was completed successfully.',
+          lottie: LottieLocal.success,
+          headingColor: Colors.green,
+          showInfo: true,
+        );
+      case TransactionStatus.failed:
+        return _statusScreen(
+          heading: 'Transaction Failed!',
+          subHeading: _transactionDetails?.errorInfo?[Keys.errorMessage] as String? ?? 'There was an issue processing your payment. Please try again.',
+          lottie: LottieLocal.failed,
+          headingColor: Colors.red,
+          showInfo: true,
+        );
+      case TransactionStatus.pending:
+        return _statusScreen(
+          heading: 'Transaction Pending',
+          subHeading: 'Your transaction is being processed. We will notify you once completed.',
+          lottie: LottieLocal.pending,
+          headingColor: Colors.orange,
+          showInfo: true,
+        );
+      case TransactionStatus.timedOut:
+        return _statusScreen(
+          heading: 'Transaction Timed Out',
+          subHeading: 'We are still processing your request. The status will be updated in 10-15 minutes, and we will notify you once it is complete.',
+          lottie: LottieLocal.pending,
+          headingColor: Colors.blueGrey,
+          showInfo: true,
+        );
+      default: // Processing
+        return _statusScreen(
+          heading: 'Transaction in Progress',
+          subHeading: 'This may take a few moments. Please wait while we confirm the transaction status.',
+          lottie: LottieLocal.processingTransaction,
+        );
     }
-    return _loadingScreen(
-      heading: 'Transaction in Progress',
-      subHeading: 'This may take a few seconds. Please wait while we process your request.',
-      lottie: LottieLocal.processingTransaction,
-      timer: _timerSeconds,
-    );
   }
 
   Future<void> _reRoute() async {
     _pollingTimer?.cancel();
     await Future.delayed(const Duration(seconds: 8));
-    Get.offNamedUntil(AppRouter.homePageRoute, (route) => route.settings.name == AppRouter.homePageRoute);
+    if (mounted) {
+      Get.offNamedUntil(AppRouter.homePageRoute, (route) => false);
+    }
   }
 
-  Widget _loadingScreen(
-      {required String subHeading,
-        required String heading,
-        String lottie = LottieLocal.processingTransaction,
-        Color headingColor = Colors.black,
-        bool showInfo = false,
-        int? timer}) =>
+  Widget _statusScreen({
+    required String subHeading,
+    required String heading,
+    String lottie = LottieLocal.processingTransaction,
+    Color headingColor = Colors.black,
+    bool showInfo = false,
+  }) =>
       SingleChildScrollView(
-          padding: EdgeInsets.all(Device.margin(context)),
-          child: Column(children: [
+        padding: EdgeInsets.all(Device.margin(context)),
+        child: Column(
+          children: [
             SizedBox(height: Device.column(context) * .5, width: double.infinity),
             Device.isDesktop(context) ? Lottie.asset(lottie, height: 300) : Lottie.asset(lottie),
             SizedBox(height: Device.column(context) * .5),
             Text(
               heading,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: headingColor,
-                fontWeight: FontWeight.bold,
-              ),
+                    color: headingColor,
+                    fontWeight: FontWeight.bold,
+                  ),
               textAlign: TextAlign.center,
             ),
             SizedBox(height: Device.margin(context)),
@@ -341,54 +278,62 @@ class _PaymentStatusPageState extends State<PaymentStatusPage> {
               style: Theme.of(context).textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
-            if (timer != null) ...[
-              SizedBox(height: Device.column(context)),
-              Text('Processing will complete in $timer seconds',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontStyle: FontStyle.italic,
-                    color: Colors.grey[600],
-                  ),
-                  textAlign: TextAlign.center)
-            ],
-            if (showInfo && _statusResponse != null) ...[
+            if (showInfo)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10.0),
-                child: _buildTransactionInfoBox(isPending: heading == 'Transaction Pending', isSuccess: heading == 'Transaction Successful'),
+                padding: const EdgeInsets.symmetric(vertical: 24.0),
+                child: _buildTransactionInfoBox(),
               )
-            ]
-          ]));
-
-  Widget _buildTransactionInfoBox({bool isSuccess = false, bool isPending = false}) {
-    return Container(
-        margin: const EdgeInsets.symmetric(horizontal: 30),
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: kCardBgColor.withOpacity(0.5),
-          borderRadius: BorderRadius.circular(12),
+          ],
         ),
-        child: Column(children: [
-          _buildInfoRow(
-            'Amount:',
-            _statusResponse == null ? '...' : '${_statusResponse!.currency} ${_statusResponse!.amount.toStringAsFixed(2)}',
-            isSuccess || isPending ? kPrimaryLight : Colors.red[700],
-          ),
-          const SizedBox(height: 12),
-          _buildInfoRow('Transaction ID:', _statusResponse == null ? '...' : '${_statusResponse!.topupId}', Colors.black87)
-        ]));
+      );
+
+  Widget _buildTransactionInfoBox() {
+    final amountToShow = _transactionDetails?.amount ?? widget.amount;
+    final currencyToShow = _transactionDetails?.currency ?? widget.currency ?? '';
+    
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 30),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: kCardBgColor.withOpacity(0.5),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          if (amountToShow != null) ...[
+            _buildInfoRow(
+              'Amount:',
+              '$currencyToShow ${double.tryParse(amountToShow)?.toStringAsFixed(2) ?? amountToShow}',
+              _transactionStatus == TransactionStatus.success ? kPrimaryLight : (_transactionStatus == TransactionStatus.failed ? Colors.red[700] : Colors.black87),
+            ),
+            const SizedBox(height: 12),
+          ],
+          _buildInfoRow('Transaction ID:', widget.transactionId, Colors.black87),
+        ],
+      ),
+    );
   }
 
   Widget _buildInfoRow(String label, String value, Color? valueColor) {
-    return Row(children: [
-      Text(
-        label,
-        style: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          color: Colors.black54,
+    return Row(
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: Colors.black54,
+          ),
         ),
-      ),
-      const SizedBox(width: 8),
-      Expanded(child: Text(value, textAlign: TextAlign.right, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: valueColor)))
-    ]);
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: valueColor),
+          ),
+        ),
+      ],
+    );
   }
-}
+} 

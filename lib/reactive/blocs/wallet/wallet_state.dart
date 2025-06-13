@@ -198,3 +198,29 @@ class FetchingWalletHistoryErrorState extends WalletState {
   List<Object> get props => [message];
 }
 
+// Transfer states
+class TransferInProgressState extends WalletState {}
+
+class TransferSuccessfulState extends WalletState {
+  final TransferResponse transferResponse;
+  TransferSuccessfulState({required this.transferResponse});
+}
+
+class TransferFailedState extends WalletState {
+  final String message;
+  TransferFailedState({required this.message});
+}
+
+// Transaction status states
+class GettingTransactionStatusState extends WalletState {}
+
+class TransactionStatusReceivedState extends WalletState {
+  final TransactionStatusResponse statusResponse;
+  TransactionStatusReceivedState({required this.statusResponse});
+}
+
+class GettingTransactionStatusErrorState extends WalletState {
+  final String message;
+  GettingTransactionStatusErrorState({required this.message});
+}
+

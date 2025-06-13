@@ -84,3 +84,38 @@ class GetWalletHistoryEvent extends WalletEvent {
 
   List<Object> get props => [page, pageSize, loadMore];
 }
+
+class MakeTransferEvent extends WalletEvent {
+  final String transferType; // 'wallet', 'mpesa', 'bank'
+  final String mpin;
+  final double amount;
+  final String description;
+
+  // Wallet-to-wallet
+  final int? toWalletId;
+
+  // Wallet-to-Mpesa
+  final String? phoneNumber;
+  final String? contactName;
+
+  // Wallet-to-Bank
+  final int? beneficiaryId;
+  final String? reference;
+
+  MakeTransferEvent({
+    required this.transferType,
+    required this.mpin,
+    required this.amount,
+    required this.description,
+    this.toWalletId,
+    this.phoneNumber,
+    this.contactName,
+    this.beneficiaryId,
+    this.reference,
+  });
+}
+
+class GetTransactionStatusEvent extends WalletEvent {
+  final String transactionId;
+  GetTransactionStatusEvent({required this.transactionId});
+}

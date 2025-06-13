@@ -22,6 +22,7 @@ const Map<String, String> bankCodes = {
   "Spire Bank": "0049",
   "Paramount Bank": "0050",
   "Kingdom Bank": "0051",
+  "DTB bank": "0052",
   "Guaranty Trust Bank": "0053",
   "Victoria Commercial Bank": "0054",
   "Guardian Bank": "0055",

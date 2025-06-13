@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/config/colors.dart';
+import 'package:folomoney/config/utils.dart';
 import 'package:folomoney/layout/device.dart';
 import 'package:folomoney/models/beneficiary_response.dart';
 import 'package:folomoney/reactive/blocs/bank/bank_bloc.dart';
@@ -23,6 +24,7 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
 
   // Add BankBloc instance
   late final BankBloc _bankBloc;
+  bool _isUpdatingBankFields = false;
 
   // Form controllers
   final _formKey = GlobalKey<FormState>();
@@ -46,6 +48,8 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
     // Initialize BankBloc
     _bankBloc = BankBloc();
     _bankBloc.add(FetchBeneficiariesEvent());
+    _bankCodeController.addListener(_onBankCodeChanged);
+    _bankNameController.addListener(_onBankNameChanged);
   }
 
   @override
@@ -54,12 +58,56 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
     _animationController.dispose();
     _nameController.dispose();
     _accountNumberController.dispose();
+    _bankCodeController.removeListener(_onBankCodeChanged);
     _bankCodeController.dispose();
     _branchCodeController.dispose();
+    _bankNameController.removeListener(_onBankNameChanged);
     _bankNameController.dispose();
     _nicknameController.dispose();
     _bankBloc.close();
     super.dispose();
+  }
+
+  void _onBankCodeChanged() {
+    if (_isUpdatingBankFields) return;
+    _isUpdatingBankFields = true;
+
+    final code = _bankCodeController.text;
+    String? bankName;
+    if (code.isNotEmpty) {
+      bankCodes.forEach((key, value) {
+        if (value == code) {
+          bankName = key;
+        }
+      });
+    }
+
+    if (bankName != null) {
+      if (_bankNameController.text != bankName) {
+        _bankNameController.text = bankName!;
+      }
+    } else {
+      _bankNameController.clear();
+    }
+    _isUpdatingBankFields = false;
+  }
+
+  void _onBankNameChanged() {
+    if (_isUpdatingBankFields) return;
+    _isUpdatingBankFields = true;
+
+    final name = _bankNameController.text;
+    if (name.isEmpty) {
+      _bankCodeController.clear();
+    } else {
+      final code = bankCodes[name];
+      if (code != null) {
+        if (_bankCodeController.text != code) {
+          _bankCodeController.text = code;
+        }
+      }
+    }
+    _isUpdatingBankFields = false;
   }
 
   // Filter beneficiaries based on search query
@@ -76,6 +124,84 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
              beneficiary.bankName.toLowerCase().contains(query) ||
              beneficiary.nickname.toLowerCase().contains(query);
         }).toList();
+  }
+
+  void _showBankPicker(StateSetter setState) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        String searchQuery = "";
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter sheetSetState) {
+            final filteredBanks = bankCodes.keys.where((bankName) {
+              return bankName.toLowerCase().contains(searchQuery.toLowerCase());
+            }).toList();
+
+            return Container(
+              height: MediaQuery.of(context).size.height * 0.85,
+              padding: const EdgeInsets.only(top: 16),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(24),
+                  topRight: Radius.circular(24),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                    child: Text('Select Bank', style: Theme.of(context).textTheme.titleLarge),
+                  ),
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                    child: TextField(
+                      autofocus: true,
+                      onChanged: (value) {
+                        sheetSetState(() {
+                          searchQuery = value;
+                        });
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Search for a bank by name',
+                        prefixIcon: const Icon(Icons.search),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: filteredBanks.length,
+                      itemBuilder: (context, index) {
+                        final bankName = filteredBanks[index];
+                        final bankCode = bankCodes[bankName];
+                        return ListTile(
+                          title: Text(bankName),
+                          subtitle: Text('Code: $bankCode'),
+                          onTap: () {
+                            setState(() {
+                              _bankNameController.text = bankName;
+                            });
+                            Navigator.pop(context);
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   void _showAddBankAccountBottomSheet() {
@@ -101,7 +227,8 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
             GetFolo.errorSnackBar(context, content: state.message);
           }
         },
-        child: Container(
+        child: StatefulBuilder(builder: (context, setState) {
+          return Container(
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(context).viewInsets.bottom,
         ),
@@ -184,34 +311,36 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
-                    controller: _bankCodeController,
+                        controller: _bankNameController,
+                        readOnly: true,
+                        onTap: () => _showBankPicker(setState),
                     decoration: InputDecoration(
-                      labelText: 'Bank Code',
-                        hintText: 'Enter bank code',
+                          labelText: 'Bank Name',
+                          hintText: 'Select bank name',
                       prefixIcon: Icon(
-                        Icons.account_balance_outlined,
+                            Icons.account_balance,
                         color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
                       ),
+                          suffixIcon: const Icon(Icons.arrow_drop_down),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    textCapitalization: TextCapitalization.characters,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Bank code is required';
+                            return 'Bank name is required';
                       }
                       return null;
                     },
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
-                    controller: _branchCodeController,
+                        controller: _bankCodeController,
                     decoration: InputDecoration(
-                      labelText: 'Branch Code',
-                        hintText: 'Enter branch code',
+                          labelText: 'Bank Code',
+                          hintText: 'Enter bank code',
                       prefixIcon: Icon(
-                        Icons.business_outlined,
+                            Icons.account_balance_outlined,
                         color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
                       ),
                       border: OutlineInputBorder(
@@ -221,29 +350,29 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                     textCapitalization: TextCapitalization.characters,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Branch code is required';
+                            return 'Bank code is required';
                       }
                       return null;
                     },
                   ),
                     const SizedBox(height: 16),
                     TextFormField(
-                      controller: _bankNameController,
+                        controller: _branchCodeController,
                       decoration: InputDecoration(
-                        labelText: 'Bank Name',
-                        hintText: 'Enter bank name',
+                          labelText: 'Branch Code',
+                          hintText: 'Enter branch code',
                         prefixIcon: Icon(
-                          Icons.account_balance,
+                            Icons.business_outlined,
                           color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      textCapitalization: TextCapitalization.words,
+                        textCapitalization: TextCapitalization.characters,
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Bank name is required';
+                            return 'Branch code is required';
                         }
                         return null;
                       },
@@ -279,7 +408,7 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                             final isLoading = state is AddingBeneficiaryState;
                             return FilledButton.icon(
                               icon: isLoading 
-                                  ? SizedBox(
+                                    ? const SizedBox(
                                       width: 16,
                                       height: 16,
                                       child: CircularProgressIndicator(
@@ -288,7 +417,9 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                                       ),
                                     )
                                   : const Icon(Icons.check, size: 18),
-                              onPressed: isLoading ? null : () {
+                                onPressed: isLoading
+                                    ? null
+                                    : () {
                           // Validate form before proceeding
                           if (_formKey.currentState!.validate()) {
                             // Save form data
@@ -302,9 +433,7 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                                     branchCode: _branchCodeController.text.trim(),
                                     bankName: _bankNameController.text.trim(),
                                     branchName: '', // Default value since branch name is removed from form
-                                    nickname: _nicknameController.text.trim().isEmpty 
-                                        ? _nameController.text.trim() 
-                                        : _nicknameController.text.trim(),
+                                            nickname: _nicknameController.text.trim().isEmpty ? _nameController.text.trim() : _nicknameController.text.trim(),
                                   ));
                                 }
                               },
@@ -323,7 +452,8 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
             ),
             ),
           ),
-        ),
+          );
+        }),
       ),
     );
   }
@@ -351,7 +481,8 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
             GetFolo.errorSnackBar(context, content: state.message);
           }
         },
-        child: Container(
+        child: StatefulBuilder(builder: (context, setState) {
+          return Container(
           padding: EdgeInsets.only(
             bottom: MediaQuery.of(context).viewInsets.bottom,
           ),
@@ -433,12 +564,36 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
-                    controller: _bankCodeController,
+                      controller: _bankNameController,
+                      readOnly: true,
+                      onTap: () => _showBankPicker(setState),
                     decoration: InputDecoration(
-                      labelText: 'Bank Code',
-                      hintText: 'Enter bank code',
+                        labelText: 'Bank Name',
+                        hintText: 'Select bank name',
                       prefixIcon: Icon(
-                        Icons.account_balance_outlined,
+                          Icons.account_balance,
+                        color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
+                      ),
+                        suffixIcon: const Icon(Icons.arrow_drop_down),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                          return 'Bank name is required';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                      controller: _bankCodeController,
+                    decoration: InputDecoration(
+                        labelText: 'Bank Code',
+                        hintText: 'Enter bank code',
+                      prefixIcon: Icon(
+                          Icons.account_balance_outlined,
                         color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
                       ),
                       border: OutlineInputBorder(
@@ -448,51 +603,29 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                     textCapitalization: TextCapitalization.characters,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Bank code is required';
+                          return 'Bank code is required';
                       }
                       return null;
                     },
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
-                    controller: _branchCodeController,
+                      controller: _branchCodeController,
                     decoration: InputDecoration(
-                      labelText: 'Branch Code',
-                      hintText: 'Enter branch code',
+                        labelText: 'Branch Code',
+                        hintText: 'Enter branch code',
                       prefixIcon: Icon(
-                        Icons.business_outlined,
+                          Icons.business_outlined,
                         color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    textCapitalization: TextCapitalization.characters,
+                      textCapitalization: TextCapitalization.characters,
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Branch code is required';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _bankNameController,
-                    decoration: InputDecoration(
-                      labelText: 'Bank Name',
-                      hintText: 'Enter bank name',
-                      prefixIcon: Icon(
-                        Icons.account_balance,
-                        color: Theme.of(context).colorScheme.primary.withOpacity(0.8),
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    textCapitalization: TextCapitalization.words,
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Bank name is required';
+                          return 'Branch code is required';
                       }
                       return null;
                     },
@@ -528,7 +661,7 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                           final isLoading = state is UpdatingBeneficiaryState;
                           return FilledButton.icon(
                             icon: isLoading 
-                                ? SizedBox(
+                                  ? const SizedBox(
                                     width: 16,
                                     height: 16,
                                     child: CircularProgressIndicator(
@@ -537,7 +670,9 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                                     ),
                                   )
                                 : const Icon(Icons.check, size: 18),
-                            onPressed: isLoading ? null : () {
+                              onPressed: isLoading
+                                  ? null
+                                  : () {
                               // Validate form before proceeding
                               if (_formKey.currentState!.validate()) {
                                 // Save form data
@@ -552,9 +687,7 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
                                   branchCode: _branchCodeController.text.trim(),
                                   bankName: _bankNameController.text.trim(),
                                   branchName: beneficiary.branchName, // Keep existing branch name
-                                  nickname: _nicknameController.text.trim().isEmpty 
-                                      ? _nameController.text.trim() 
-                                      : _nicknameController.text.trim(),
+                                          nickname: _nicknameController.text.trim().isEmpty ? _nameController.text.trim() : _nicknameController.text.trim(),
                           ));
                         }
                       },
@@ -572,7 +705,8 @@ class _PayToBankPageState extends State<PayToBankPage> with SingleTickerProvider
               ),
             ),
           ),
-        ),
+          );
+        }),
       ),
     );
   }
