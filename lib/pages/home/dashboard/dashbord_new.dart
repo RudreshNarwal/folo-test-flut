@@ -58,8 +58,8 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
     WidgetsBinding.instance.addPostFrameCallback((_) {
       try {
         _user = GetFolo.user();
-        if (_user?.gender == null || _user?.email == null || _user!.documents.length <= 1) {
-          // _completeKycSheet();
+        if (_user!.gender == null || _user!.gender!.isEmpty || _user!.email.isEmpty || _user!.documents.length <= 1) {
+          _completeKycSheet();
         }
       } catch (e) {
         print('user Details doesn\'t exist');
@@ -518,6 +518,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
 
   Future<void> _completeKycSheet() => foloBottomSheet(context,
       isDismissible: true,
+      barrierColor: Color(0xCB151313),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Image.asset(Images.money, height: 200),
         SizedBox(height: Device.margin(context)),

@@ -525,6 +525,28 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
                       ? null
                       : () {
                           final selectedOptionName = _selectedPaymentOption.toString().split('.').last;
+                          
+                          // Determine payment type based on selected payment option
+                          String paymentType = widget.paymentType ?? '';
+                          if (paymentType.isEmpty) {
+                            switch (_selectedPaymentOption) {
+                              case PaymentOption.dtbBank:
+                                paymentType = 'wallet';
+                                break;
+                              case PaymentOption.mpesa:
+                                paymentType = 'mpesa';
+                                break;
+                              case PaymentOption.airtelMoney:
+                                paymentType = 'airtel';
+                                break;
+                              case PaymentOption.pesaLink:
+                                paymentType = 'bank';
+                                break;
+                              default:
+                                paymentType = '';
+                            }
+                          }
+                          
                           Get.toNamed(AppRouter.mpinPageRoute,
                             parameters: {
                               Keys.name: _name, 
@@ -536,7 +558,7 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
                               Keys.toWalletId: widget.walletId?.toString() ?? '',
                               'beneficiaryId': widget.beneficiaryId?.toString() ?? '',
                               'bankName': widget.bankName ?? '',
-                              'paymentType': widget.paymentType ?? '',
+                              'paymentType': paymentType,
                             });
                         })),
           const SizedBox(height: 8)

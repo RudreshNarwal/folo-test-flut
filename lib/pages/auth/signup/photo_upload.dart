@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/config/images.dart';
-import 'package:folomoney/widgets/heading_subHeading.dart';
 import 'package:folomoney/widgets/loader.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
@@ -18,7 +17,6 @@ import '../../../models/user.dart';
 import '../../../reactive/blocs/user/user_bloc.dart';
 import '../../../utilities/get_folo.dart';
 import '../../../utilities/helper.dart';
-import '../../../widgets/folo_button.dart';
 
 class PhotoUpload extends StatefulWidget {
   const PhotoUpload({super.key, this.pageController});
@@ -72,7 +70,7 @@ class _PhotoUploadState extends State<PhotoUpload> {
                 body: _body(state: state),
                 bottomNavigationBar: _userDocs.isNotEmpty && _userDocs.length == 1 && _userDocs.values.elementAt(0).isNotEmpty
                     ? Container(
-                        padding: EdgeInsets.all(Device.margin(context)),
+                        padding: EdgeInsets.symmetric(horizontal: Device.margin(context), vertical: Device.margin(context)*0.5),
                         width: double.infinity,
                         child: FilledButton(
                             onPressed: () {
@@ -87,7 +85,8 @@ class _PhotoUploadState extends State<PhotoUpload> {
                         child: FilledButton(
                             onPressed: () {
                               try {
-                                _uploadSheet(type: Keys.facialPhoto);
+                                _camera(type: Keys.facialPhoto);
+                                // _uploadSheet(type: Keys.facialPhoto);
                               } catch (e) {
                                 print(e);
                               }
@@ -95,7 +94,7 @@ class _PhotoUploadState extends State<PhotoUpload> {
                             child: Text('Upload Selfie'))))));
   }
 
-  Widget _body({required UserState state}) => Padding(
+  Widget _body({required UserState state}) => SingleChildScrollView(
       padding: EdgeInsets.all(Device.margin(context)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -129,7 +128,8 @@ class _PhotoUploadState extends State<PhotoUpload> {
         onTap: (state is UploadingUserDocumentState && (state.type == label))
             ? null
             : () {
-                _uploadSheet(type: label);
+                _camera(type: Keys.facialPhoto);
+                // _uploadSheet(type: label);
               },
         child: SizedBox(
           width: 150,
@@ -227,12 +227,12 @@ class _PhotoUploadState extends State<PhotoUpload> {
 
   Future<void> _camera({required String type}) async {
     final file =
-        await _picker.pickImage(source: ImageSource.camera, imageQuality: Helper.getPlatform() == Keys.android || Helper.getPlatform() == Keys.web ? 50 : 20);
+        await _picker.pickImage(source: ImageSource.camera, preferredCameraDevice: CameraDevice.front, imageQuality: Helper.getPlatform() == Keys.android || Helper.getPlatform() == Keys.web ? 50 : 20);
     final bytes = kIsWeb ? await file!.readAsBytes() : await File(file!.path).readAsBytes();
     final mimeType = kIsWeb ? file.mimeType : lookupMimeType(file.path);
     final base64EncodedDocument = 'data:${mimeType};base64,${base64Encode(bytes)}';
-    Get.back();
-    BlocProvider.of<UserBloc>(context).add(UploadUserDocumentEvent(type: type, data: {
+    // Get.back();
+    _userBloc.add(UploadUserDocumentEvent(type: type, data: {
       "document_type": type == Keys.nationId ? "NATIONAL_IDENTITY" : "FACIAL_PHOTO",
       "media_type": mimeType,
       "base64_encoded_document": base64EncodedDocument,

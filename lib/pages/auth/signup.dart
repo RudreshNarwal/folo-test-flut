@@ -56,8 +56,8 @@ class _SignUpState extends State<SignUp> {
                   return Scaffold(
                       body: Column(children: [
                     ConstrainedBox(
-                        constraints: BoxConstraints(maxHeight: 160),
-                        child: Stack(children: [Image.asset(Images.signupbg, height: 140, width: double.infinity, fit: BoxFit.cover), _appbarView()])),
+                        constraints: BoxConstraints(maxHeight: 170),
+                        child: Stack(children: [Image.asset(Images.signupbg, height: 155, width: double.infinity, fit: BoxFit.cover), _appbarView()])),
                     Flexible(child: _pageView(state: state))
                   ]));
                 })));
