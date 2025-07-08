@@ -55,4 +55,8 @@ class Endpoint {
 
   // Add this to the existing Endpoint class
   static const String contactsBase = '/api/v1/wallet/contacts';
+
+  // Bridge International Wallet
+  static const requestTosLink = '/api/v1/international-wallet/request-tos-link/';
+  static const internationalCustomer = '/international-customer/';
 }

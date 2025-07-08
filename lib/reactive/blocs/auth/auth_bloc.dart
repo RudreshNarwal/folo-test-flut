@@ -21,7 +21,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Future<void> _onSendOtpEvent(SendOtpEvent event, Emitter<AuthState> emit) async {
     emit(SendingOtpState());
     try {
-      final res = await _authService.sendOtp(mobile: event.mobile);
+      final res = await _authService.sendOtp(mobile: event.mobile, countryCode: event.countryCode);
       emit(OtpSentState(isRegistered: res));
     } on Exception catch (e) {
       emit(SendingOtpErrorState(message: e.toString()));

@@ -71,7 +71,15 @@ class _VerifyPageState extends State<VerifyPage> {
           if (Preferences.getBool(Keys.isRegistered) ?? false) {
             Get.offAllNamed(AppRouter.homePageRoute);
           } else {
-            Get.toNamed(AppRouter.signUpPageRoute);
+            // Check country code to determine signup flow
+            final countryCode = Preferences.getString(Keys.countryCode);
+            if (countryCode == '+254') {
+              // Kenya - use regular signup
+              Get.toNamed(AppRouter.signUpPageRoute);
+            } else {
+              // International - use bridge signup
+              Get.toNamed(AppRouter.bridgeSignUpPageRoute);
+            }
           }
         }
       },
@@ -94,7 +102,8 @@ class _VerifyPageState extends State<VerifyPage> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     SizedBox(height: Device.margin(context)),
                     Text('Verify your number', style: TextStyle(height: 1.45, fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xff0F172A))),
-                    Text('A verification code has been send to ***${Preferences.getString(Keys.mobile).substring(Preferences.getString(Keys.mobile).length - 3)}',
+                    Text(
+                        'A verification code has been send to ***${Preferences.getString(Keys.mobile).substring(Preferences.getString(Keys.mobile).length - 3)}',
                         style: TextStyle(height: 1.83, fontWeight: FontWeight.normal, fontSize: 12, color: Color(0xff94A3B8))),
                     SizedBox(height: 48),
                     FormBuilder(
@@ -113,21 +122,25 @@ class _VerifyPageState extends State<VerifyPage> {
                                 ? null
                                 : () {
                                     if (state is! SendingOtpState) {
-                                      BlocProvider.of<AuthBloc>(context).add(SendOtpEvent(mobile: Preferences.getString(Keys.mobile)));
+                                      BlocProvider.of<AuthBloc>(context)
+                                          .add(SendOtpEvent(mobile: Preferences.getString(Keys.mobile), countryCode: Preferences.getString(Keys.countryCode)));
                                     }
                                   },
                             child: Text(_start > 0 ? 'Resend in $_start secs '.toUpperCase() : 'Resend OTP'.toUpperCase())))
                   ])),
-              bottomNavigationBar: Container(
-                  padding: EdgeInsets.all(Device.margin(context)),
-                  width: double.infinity,
-                  child: FilledButton(
-                      onPressed: () {
-                        if ((state is! VerifyingOtpState || userState is! RetrievingUserState ) && _formKey.currentState!.saveAndValidate()) {
-                          BlocProvider.of<AuthBloc>(context).add(VerifyOtpEvent(otp: _formKey.currentState!.value[Keys.otp]));
-                        }
-                      },
-                      child: state is VerifyingOtpState || userState is RetrievingUserState ? FoloLoader() : Text('Verify'))))),
+              bottomNavigationBar: Padding(
+                padding: EdgeInsets.all(Device.margin(context)),
+                child: Container(
+                    height: 44,
+                    width: double.infinity,
+                    child: FilledButton(
+                        onPressed: () {
+                          if ((state is! VerifyingOtpState || userState is! RetrievingUserState) && _formKey.currentState!.saveAndValidate()) {
+                            BlocProvider.of<AuthBloc>(context).add(VerifyOtpEvent(otp: _formKey.currentState!.value[Keys.otp]));
+                          }
+                        },
+                        child: state is VerifyingOtpState || userState is RetrievingUserState ? FoloLoader() : Text('Verify'))),
+              ))),
     ));
   }
 }

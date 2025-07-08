@@ -49,6 +49,7 @@ dependencies:
   path_provider: ^2.1.5
   qr_code_scanner_plus: ^2.0.10+1
   flutter_contacts_service: ^0.0.3
+  webview_flutter: ^4.4.2
 
 
 dev_dependencies:

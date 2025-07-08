@@ -4,6 +4,7 @@ class Keys {
   static const ddMMyyyy = 'dd/MM/yyyy';
   static const dMMMy = 'd MMMM, y';
   static const mobile = 'mobile';
+  static const countryCode = 'country_code';
   static const otp = 'otp';
   static const web = 'web';
   static const android = 'android';
@@ -62,7 +63,6 @@ class Keys {
   static const isEmailVerified = 'is_email_verified';
   static const nationId = 'nation_id';
   static const nationIdBack = 'nation_id_back';
-  static const countryCode = 'country_code';
   static const maritalStatus = 'marital_status';
   static const createdOn = 'created_on';
   static const updatedOn = 'updated_on';

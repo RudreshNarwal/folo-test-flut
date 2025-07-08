@@ -11,11 +11,12 @@ class AuthService {
   static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl);
 
 
-  Future<bool> sendOtp({required String mobile}) async {
+  Future<bool> sendOtp({required String mobile, required String countryCode}) async {
     try {
-      final response = await _client.post(Endpoint.sendOtp, data: {Keys.mobile: mobile, "country_code": "+254"});
+      final response = await _client.post(Endpoint.sendOtp, data: {Keys.mobile: mobile, Keys.countryCode: countryCode});
       await Preferences.setBool(Keys.isRegistered, response.data[Keys.isRegistered]);
       await Preferences.setString(Keys.mobile, mobile);
+      await Preferences.setString(Keys.countryCode, countryCode);
       return response.data[Keys.isRegistered];
     } on DioException catch (e) {
       throw ApiException(e.message);

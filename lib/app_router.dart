@@ -14,6 +14,7 @@ import 'package:folomoney/pages/intro_and_splash/intro.dart';
 import 'package:folomoney/pages/intro_and_splash/splash.dart';
 import 'package:folomoney/pages/auth/signin.dart';
 import 'package:folomoney/pages/auth/signup.dart';
+import 'package:folomoney/pages/auth/bridge_signup/bridge_signup.dart';
 import 'package:folomoney/pages/auth/verify.dart';
 import 'package:folomoney/pages/payment/bank/pay_to_bank.dart';
 import 'package:folomoney/pages/payment/enter_amount.dart';
@@ -41,6 +42,7 @@ class AppRouter {
   static const introPageRoute = '/intro';
   static const signInPageRoute = '/sign-in';
   static const signUpPageRoute = '/sign-up';
+  static const bridgeSignUpPageRoute = '/bridge-sign-up';
   static const verifyPageRoute = '/verify';
   static const homePageRoute = '/home';
   static const premiumPageRoute = '/premium';
@@ -93,6 +95,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return _getPageRoute(const SignIn(), settings);
     case AppRouter.signUpPageRoute:
       return _getPageRoute(const SignUp(), settings);
+    case AppRouter.bridgeSignUpPageRoute:
+      return _getPageRoute(const BridgeSignUp(), settings);
     case AppRouter.verifyPageRoute:
       return _getPageRoute(const VerifyPage(), settings);
     case AppRouter.homePageRoute:
