@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/layout/device.dart';
-import 'package:folomoney/pages/auth/bridge_signup/tos_webview.dart';
+import 'package:folomoney/widgets/platform_webview/platform_webview.dart';
 import 'package:folomoney/services/bridge_service.dart';
 import 'package:folomoney/utilities/get_folo.dart';
 import 'package:folomoney/widgets/folo_button.dart';
-import 'package:folomoney/widgets/loader.dart';
 
 class BridgeWelcome extends StatefulWidget {
   final PageController pageController;
@@ -168,7 +167,7 @@ class _BridgeWelcomeState extends State<BridgeWelcome> {
                     const SizedBox(width: 8),
                     const Expanded(
                       child: Text(
-                        'This is a one-time setup that takes about 5-10 minutes.',
+                        'This is a one-time setup that takes about 2-3 minutes.',
                         style: TextStyle(fontSize: 12, color: Colors.blue),
                       ),
                     ),

@@ -1,13 +1,18 @@
+import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/layout/device.dart';
 import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
 import 'package:folomoney/utilities/get_folo.dart';
 import 'package:folomoney/widgets/folo_button.dart';
 import 'package:folomoney/widgets/loader.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:mime/mime.dart';
 
 class BridgeDocumentUpload extends StatefulWidget {
   final PageController pageController;
@@ -26,8 +31,9 @@ class BridgeDocumentUpload extends StatefulWidget {
 }
 
 class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
-  File? _frontImage;
-  File? _backImage;
+  XFile? _frontImage;
+  XFile? _backImage;
+  String? _documentNumber; // Single document number for both front and back
   bool _isUploading = false;
 
   String get _documentDisplayName {
@@ -105,52 +111,166 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
       if (image != null) {
         setState(() {
           if (isFront) {
-            _frontImage = File(image.path);
+            _frontImage = image;
           } else {
-            _backImage = File(image.path);
+            _backImage = image;
           }
         });
+
+        // For front side or single documents, ask for document number
+        if (isFront || !widget.hasFrontBack) {
+          await _showDocumentNumberDialog(isFront: isFront, imageFile: image);
+        } else {
+          // For back side when we already have document number, upload directly
+          await _uploadDocument(isFront: false, imageFile: image);
+        }
       }
     } catch (e) {
       GetFolo.errorSnackBar(context, content: 'Failed to capture image');
     }
   }
 
-  Future<void> _uploadDocuments() async {
-    if (!_canProceed()) return;
+  Future<void> _showDocumentNumberDialog({required bool isFront, required XFile imageFile}) async {
+    final GlobalKey<FormBuilderState> formKey = GlobalKey<FormBuilderState>();
+    
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      isDismissible: false,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (BuildContext context) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+            left: 24,
+            right: 24,
+            top: 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Enter Document Number',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: kPrimaryLight,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      // Remove the captured image if user cancels
+                      setState(() {
+                        if (isFront) {
+                          _frontImage = null;
+                        } else {
+                          _backImage = null;
+                        }
+                      });
+                    },
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Please enter the document number from your ${_documentDisplayName.toLowerCase()}',
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Color(0xff64748B),
+                ),
+              ),
+              const SizedBox(height: 20),
+              FormBuilder(
+                key: formKey,
+                child: FormBuilderTextField(
+                  name: 'documentNumber',
+                  decoration: InputDecoration(
+                    labelText: 'Document Number',
+                    hintText: 'Enter document number',
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: Colors.grey.shade300),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: kPrimaryLight, width: 2),
+                    ),
+                    filled: true,
+                    fillColor: Colors.grey.shade50,
+                  ),
+                  validator: FormBuilderValidators.compose([
+                    FormBuilderValidators.required(errorText: 'Document number is required'),
+                    FormBuilderValidators.minLength(3, errorText: 'Document number must be at least 3 characters'),
+                  ]),
+                  textCapitalization: TextCapitalization.characters,
+                ),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: FoloButton(
+                  onPressed: () async {
+                    if (formKey.currentState!.saveAndValidate()) {
+                      final documentNumber = formKey.currentState!.value['documentNumber'] as String;
+                      setState(() {
+                        _documentNumber = documentNumber;
+                      });
+                      Navigator.of(context).pop();
+                      await _uploadDocument(isFront: isFront, imageFile: imageFile);
+                    }
+                  },
+                  child: const Text('Continue'),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
+  Future<void> _uploadDocument({required bool isFront, required XFile imageFile}) async {
     setState(() {
       _isUploading = true;
     });
 
     try {
-      // Upload front image
-      if (_frontImage != null) {
-        BlocProvider.of<UserBloc>(context).add(
-          UploadUserDocumentEvent(
-            data: {'file': _frontImage!.path},
-            type: widget.documentType,
-          ),
-        );
-      }
+      final bytes = kIsWeb ? await imageFile.readAsBytes() : await File(imageFile.path).readAsBytes();
+      final mimeType = kIsWeb ? imageFile.mimeType : lookupMimeType(imageFile.path);
+      final base64EncodedDocument = 'data:${mimeType ?? "image/jpeg"};base64,${base64Encode(bytes)}';
 
-      // Upload back image if required
-      if (widget.hasFrontBack && _backImage != null) {
-        final backDocumentType = _getBackDocumentType();
-        BlocProvider.of<UserBloc>(context).add(
-          UploadUserDocumentEvent(
-            data: {'file': _backImage!.path},
-            type: backDocumentType,
-          ),
-        );
-      }
+      final documentType = isFront ? widget.documentType : _getBackDocumentType();
+
+      BlocProvider.of<UserBloc>(context).add(
+        UploadUserDocumentEvent(
+          data: {
+            "document_type": documentType,
+            "media_type": mimeType ?? "image/jpeg",
+            "document_number": _documentNumber,
+            "base64_encoded_document": base64EncodedDocument,
+          },
+          type: documentType,
+        ),
+      );
     } catch (e) {
       setState(() {
         _isUploading = false;
       });
-      GetFolo.errorSnackBar(context, content: 'Failed to upload documents');
+      GetFolo.errorSnackBar(context, content: 'Failed to upload document');
     }
   }
+
+
 
   String _getBackDocumentType() {
     switch (widget.documentType) {
@@ -165,9 +285,9 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
 
   bool _canProceed() {
     if (widget.hasFrontBack) {
-      return _frontImage != null && _backImage != null;
+      return _frontImage != null && _backImage != null && _documentNumber != null;
     }
-    return _frontImage != null;
+    return _frontImage != null && _documentNumber != null;
   }
 
   void _proceedToNext() {
@@ -185,7 +305,17 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
           setState(() {
             _isUploading = false;
           });
-          _proceedToNext();
+          
+          // Check if we have all required documents uploaded
+          if (!widget.hasFrontBack) {
+            // Single document - proceed immediately
+            _proceedToNext();
+          } else {
+            // Front/back documents - check if both are uploaded
+            if (_frontImage != null && _backImage != null && _documentNumber != null) {
+              _proceedToNext();
+            }
+          }
         } else if (state is UploadingUserDocumentErrorState) {
           setState(() {
             _isUploading = false;
@@ -296,7 +426,7 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
 
   Widget _buildUploadCard({
     required String title,
-    required File? image,
+    required XFile? image,
     required VoidCallback onTap,
   }) {
     return InkWell(
@@ -318,12 +448,27 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
-                    child: Image.file(
-                      image,
-                      width: double.infinity,
-                      height: double.infinity,
-                      fit: BoxFit.cover,
-                    ),
+                    child: kIsWeb
+                        ? FutureBuilder<Uint8List>(
+                            future: image.readAsBytes(),
+                            builder: (context, snapshot) {
+                              if (snapshot.hasData) {
+                                return Image.memory(
+                                  snapshot.data!,
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  fit: BoxFit.cover,
+                                );
+                              }
+                              return const Center(child: CircularProgressIndicator());
+                            },
+                          )
+                        : Image.file(
+                            File(image.path),
+                            width: double.infinity,
+                            height: double.infinity,
+                            fit: BoxFit.cover,
+                          ),
                   ),
                   Positioned(
                     top: 8,
@@ -341,6 +486,28 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
                       ),
                     ),
                   ),
+                  if (_documentNumber != null)
+                    Positioned(
+                      bottom: 8,
+                      left: 8,
+                      right: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.7),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          'Doc #: $_documentNumber',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
                 ],
               )
             : Column(
@@ -418,7 +585,7 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
         child: SizedBox(
           width: double.infinity,
           child: FoloButton(
-            onPressed: _canProceed() && !_isUploading ? _uploadDocuments : null,
+            onPressed: _canProceed() && !_isUploading ? _proceedToNext : null,
             child: _isUploading
                 ? const FoloLoader()
                 : Text(_canProceed() ? 'Continue' : 'Capture ${widget.hasFrontBack ? 'Both Sides' : 'Document'}'),

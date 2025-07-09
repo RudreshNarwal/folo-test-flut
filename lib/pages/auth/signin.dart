@@ -163,7 +163,7 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
           const Text('👋', style: TextStyle(fontSize: 32)),
           const SizedBox(height: 12),
           Text(
-            'Welcome to Folo',
+            'Welcome to FoloMoney',
             style: theme.textTheme.headlineMedium?.copyWith(
               fontWeight: FontWeight.bold,
               color: theme.colorScheme.onSurface,
@@ -211,23 +211,17 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
   Widget _buildPhoneInputRow() {
     return Row(
         crossAxisAlignment: CrossAxisAlignment.start, // Changed from start to stretch
-        children: [
-          _buildCountrySelector(), 
-          const SizedBox(width: 12), 
-          _buildPhoneNumberField()
-        ]
-      
-    );
+        children: [_buildCountrySelector(), const SizedBox(width: 12), _buildPhoneNumberField()]);
   }
 
   Widget _buildCountrySelector() {
     final theme = Theme.of(context);
-    
+
     return InkWell(
       onTap: _showCountryPicker,
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        height: Device.column(context)*0.84, // Fixed height to match phone input field
+        height: Device.column(context) * 0.84, // Fixed height to match phone input field
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           border: Border.all(color: theme.colorScheme.outline),
@@ -286,12 +280,12 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
           ),
           keyboardType: TextInputType.phone,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  validator: FormBuilderValidators.compose([
-          FormBuilderValidators.required(errorText: 'Phone number is required'),
-          FormBuilderValidators.numeric(errorText: 'Please enter a valid phone number'),
-          FormBuilderValidators.minLength(7, errorText: 'Phone number must be at least 7 digits'),
-          FormBuilderValidators.maxLength(15, errorText: 'Phone number cannot exceed 15 digits'),
-        ]),
+          validator: FormBuilderValidators.compose([
+            FormBuilderValidators.required(errorText: 'Phone number is required'),
+            FormBuilderValidators.numeric(errorText: 'Please enter a valid phone number'),
+            FormBuilderValidators.minLength(7, errorText: 'Phone number must be at least 7 digits'),
+            FormBuilderValidators.maxLength(15, errorText: 'Phone number cannot exceed 15 digits'),
+          ]),
         ),
       ),
     );
@@ -399,7 +393,7 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
         width: double.infinity,
         height: 44,
         child: FilledButton(
-          onPressed: state is SendingOtpState ? null : _handleContinue,
+          onPressed: state is SendingOtpState ? () {} : _handleContinue,
           style: FilledButton.styleFrom(
             elevation: state is SendingOtpState ? 0 : 2,
           ),

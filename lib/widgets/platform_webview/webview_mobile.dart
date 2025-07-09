@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:folomoney/config/colors.dart';
+import 'webview_stub.dart';
 
-class TosWebViewPage extends StatefulWidget {
+// Export the TosWebViewPage for mobile
+class TosWebViewPage extends StatelessWidget {
   final String url;
   final VoidCallback onAgreementSigned;
 
@@ -13,10 +15,45 @@ class TosWebViewPage extends StatefulWidget {
   });
 
   @override
-  State<TosWebViewPage> createState() => _TosWebViewPageState();
+  Widget build(BuildContext context) {
+    return PlatformWebView.create(
+      url: url,
+      onAgreementSigned: onAgreementSigned,
+      onClose: () => Navigator.of(context).pop(),
+    );
+  }
 }
 
-class _TosWebViewPageState extends State<TosWebViewPage> {
+class PlatformWebView {
+  static Widget create({
+    required String url,
+    required VoidCallback onAgreementSigned,
+    required VoidCallback onClose,
+  }) {
+    return _MobileWebView(
+      url: url,
+      onAgreementSigned: onAgreementSigned,
+      onClose: onClose,
+    );
+  }
+}
+
+class _MobileWebView extends StatefulWidget {
+  final String url;
+  final VoidCallback onAgreementSigned;
+  final VoidCallback onClose;
+
+  const _MobileWebView({
+    required this.url,
+    required this.onAgreementSigned,
+    required this.onClose,
+  });
+
+  @override
+  State<_MobileWebView> createState() => _MobileWebViewState();
+}
+
+class _MobileWebViewState extends State<_MobileWebView> {
   late final WebViewController _controller;
   bool _isLoading = true;
 
@@ -52,7 +89,7 @@ class _TosWebViewPageState extends State<TosWebViewPage> {
             // Check if URL has changed indicating agreement was signed
             if (request.url != widget.url && request.url.contains('bridge.xyz')) {
               // Agreement was signed, close webview
-              Navigator.of(context).pop();
+              widget.onClose();
               widget.onAgreementSigned();
               return NavigationDecision.prevent;
             }
@@ -79,7 +116,7 @@ class _TosWebViewPageState extends State<TosWebViewPage> {
         iconTheme: const IconThemeData(color: Colors.white),
         leading: IconButton(
           icon: const Icon(Icons.close),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: widget.onClose,
         ),
         actions: [
           IconButton(

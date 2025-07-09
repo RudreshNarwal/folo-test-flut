@@ -1,0 +1,154 @@
+# FoloMoney Flutter App - Cursor Rules
+
+## Overview
+This file defines coding standards and patterns for the FoloMoney Flutter application. Follow these rules to ensure consistency, maintainability, and adherence to established architecture patterns.
+
+## Architecture Guidelines
+
+### BLoC Pattern Implementation
+- Always use the BLoC pattern for state management with separate files for bloc, event, and state
+- Events should be descriptive action names (e.g., `RetrieveUserEvent`, `RegisterUserEvent`)
+- States should describe current status with clear naming:
+  - Loading states: `RetrievingUserState`, `RegisteringUserState`
+  - Success states: `UserRetrievedState`, `UserRegisteredState`
+  - Error states: `RetrievingUserErrorState` with message property
+- Use `BlocConsumer` for both listening and building UI components
+- Always emit loading state before async operations
+- Handle exceptions properly and emit error states with descriptive messages
+
+### Service Layer Standards
+- Use static `ApiClient` instance: `static final _client = ApiClient().init(baseUrl: Endpoint.baseUrl)`
+- Always catch `DioException` and throw `ApiException` for consistent error handling
+- Return typed models, never raw JSON
+- Validate required parameters in service methods
+- Use proper HTTP status code checking (200, 201 for success)
+
+### File Structure Requirements
+- Organize files according to the established structure:
+  - `/lib/reactive/blocs/feature_name/` for BLoC components
+  - `/lib/services/` for API integration
+  - `/lib/models/` for data models with JSON serialization
+  - `/lib/pages/` for UI screens grouped by feature
+  - `/lib/widgets/` for reusable components
+  - `/lib/utilities/` for helper functions and utilities
+
+## Coding Standards
+
+### Model Implementation
+- Always use `@JsonSerializable()` annotation for data models
+- Include both `fromJson` and `toJson` methods
+- Use `@JsonKey(name: Keys.fieldName)` for API field mapping
+- Generate `.g.dart` files using `build_runner`
+- Use const constructors where possible
+- Make all model fields final
+- Use proper null safety with nullable types when appropriate
+
+### Widget Standards
+- Use `required` for mandatory parameters
+- Provide sensible defaults for optional parameters
+- Always include `super.key` in constructors
+- Use null-aware operators consistently
+- Follow StatefulWidget pattern with proper state class naming
+
+### UI/UX Guidelines
+- Use Material Design 3 principles
+- Implement consistent spacing with `Device.margin(context)` and `Device.grid(context)`
+- Use theme colors instead of hardcoded values
+- Follow established color scheme:
+  - Primary: `kPrimaryLight` (0xFF6366F1), `kPrimaryDark` (0xFF4F46E5)
+  - Text: `kTextPrimary` (0xFF0F172A), `kTextSecondary` (0xFF64748B)
+- Use proper typography patterns with theme-based text styles
+- Implement consistent input field styling with rounded borders
+- Use `FoloButton` for action buttons and `FoloLoader` for loading states
+
+### Navigation Patterns
+- Use Get package for navigation with route constants in `AppRouter`
+- Use descriptive route names: `static const signInPageRoute = '/sign-in'`
+- Pass parameters using Get's parameter system
+- Use `Get.toNamed()`, `Get.offAllNamed()`, and `Get.back()` appropriately
+- Implement proper route generation with parameter parsing
+
+### Error Handling
+- Use `ApiException` class for API-related errors
+- Display errors using `GetFolo.errorSnackBar(context, content: message)`
+- Display success messages using `GetFolo.successSnackBar(context, content: message)`
+- Handle errors in BLoC listeners
+- Provide user-friendly error messages
+
+### Utility Usage
+- Use `Helper` class methods for common operations:
+  - `Helper.toInt()` and `Helper.toDouble()` for type conversions
+  - `Helper.isAuthenticated()` for auth checks
+  - `Helper.getPlatform()` for platform detection
+- Use `Preferences` class for SharedPreferences operations
+- Use `GetFolo.user()` for accessing current user data
+
+### Platform-Specific Implementation
+- Use conditional imports pattern for platform-specific features
+- Create stub, mobile, and web implementations
+- Export appropriate implementation based on platform
+- Use `kIsWeb` and `Platform.isAndroid/isIOS` for platform detection
+
+## Code Quality Requirements
+
+### General Practices
+- Use meaningful variable and function names
+- Follow Dart naming conventions (camelCase for variables, PascalCase for classes)
+- Use const constructors where possible
+- Implement proper null safety
+- Add proper documentation for public APIs
+- Keep functions focused and single-purpose
+
+### Performance Considerations
+- Use const widgets where possible
+- Avoid rebuilding widgets unnecessarily
+- Use `ListView.builder` for large lists
+- Implement proper memory management
+- Cache images appropriately
+
+### State Management
+- Keep UI logic separate from business logic
+- Use BLoC for complex state management
+- Emit states appropriately in async operations
+- Handle loading, success, and error states consistently
+- Use proper dependency injection for services
+
+## Specific Implementation Patterns
+
+### FormBuilder Usage
+- Use `FormBuilderTextField` with consistent styling
+- Apply proper validation using `FormBuilderValidators`
+- Use rounded borders (12px radius) and proper padding
+- Fill background with theme colors and opacity
+
+### API Integration
+- Structure requests with proper data formatting
+- Handle responses with status code checking
+- Return typed models from service methods
+- Use proper exception handling and error propagation
+
+### Animation Standards
+- Use 400ms duration for page transitions with `Curves.easeInOut`
+- Implement fade animations with 800ms duration
+- Use proper animation controllers with dispose cleanup
+
+### Testing Requirements
+- Write unit tests for services and utilities
+- Test BLoC state transitions
+- Implement widget tests for critical UI components
+- Use integration tests for complete user flows
+
+## Security and Best Practices
+- Validate all user inputs
+- Use secure storage for sensitive data
+- Implement proper authentication flows
+- Handle API tokens securely using Preferences
+- Follow platform security guidelines
+
+## Documentation Requirements
+- Document complex business logic
+- Add comments for non-obvious code sections
+- Update documentation when adding new features
+- Maintain clear README files for setup instructions
+
+Follow these rules consistently to maintain code quality, ensure proper architecture implementation, and provide a maintainable codebase for the FoloMoney Flutter application. 

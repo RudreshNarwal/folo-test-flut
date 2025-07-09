@@ -14,13 +14,9 @@ class FoloButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
         width: width ?? double.infinity,
-        height: height ?? 52,
-        child: ElevatedButton(
+        height: height ?? 46,
+        child: FilledButton(
             onPressed: onPressed,
-            style: Theme.of(context).elevatedButtonTheme.style?.copyWith(
-                shape: MaterialStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(kButtonRadius))),
-                backgroundColor: MaterialStateProperty.all(kPrimaryLight),
-                foregroundColor: MaterialStateProperty.all(Colors.white)),
             child: child));
   }
 }
