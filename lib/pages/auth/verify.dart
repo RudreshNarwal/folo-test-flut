@@ -70,15 +70,8 @@ class _VerifyPageState extends State<VerifyPage> {
           if (Preferences.getBool(Keys.isRegistered) ?? false) {
             Get.offAllNamed(AppRouter.homePageRoute);
           } else {
-            // Check country code to determine signup flow
-            final countryCode = Preferences.getString(Keys.countryCode);
-            if (countryCode == '+254') {
-              // Kenya - use regular signup
-              Get.toNamed(AppRouter.signUpPageRoute);
-            } else {
-              // International - use bridge signup
-              Get.toNamed(AppRouter.bridgeSignUpPageRoute);
-            }
+            // Use country-based routing for signup
+            AppRouter.navigateToSignup();
           }
         }
       },

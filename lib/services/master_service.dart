@@ -12,10 +12,16 @@ class MasterService {
   Future<List<CountryResponse>> getCountries() async {
     try {
       final response = await _client.get(Endpoint.countries);
-      final data = response.data as List;
-      return data.map((e) => CountryResponse.fromJson(e)).toList();
+      if (response.statusCode == 200) {
+        final data = response.data as List;
+        return data.map((e) => CountryResponse.fromJson(e)).toList();
+      } else {
+        throw ApiException('Failed to fetch countries: ${response.statusCode}');
+      }
     } on DioException catch (e) {
-      throw ApiException(e.message);
+      throw ApiException(e.message ?? 'Unknown error');
+    } catch (e) {
+      throw ApiException('Unexpected error: $e');
     }
   }
 

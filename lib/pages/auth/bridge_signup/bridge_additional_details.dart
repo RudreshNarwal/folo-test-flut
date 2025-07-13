@@ -53,10 +53,18 @@ class _BridgeAdditionalDetailsViewState extends State<_BridgeAdditionalDetailsVi
   List<OccupationResponse> _occupations = [];
   OccupationResponse? _selectedOccupation;
   final TextEditingController _occupationSearchController = TextEditingController();
+  final TextEditingController _occupationController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _occupationController.dispose();
+    _occupationSearchController.dispose();
+    super.dispose();
   }
 
   void _submitForm() {
@@ -123,11 +131,21 @@ class _BridgeAdditionalDetailsViewState extends State<_BridgeAdditionalDetailsVi
                       setState(() {
                         _occupations = state.occupations;
                         // Prefill occupation if user has one
+                        final user = GetFolo.user();
                         if (user.occupationId != null) {
-                          _selectedOccupation = _occupations.firstWhere(
-                            (occ) => occ.id == user.occupationId,
-                            orElse: () => _occupations.first,
-                          );
+                          try {
+                            _selectedOccupation = _occupations.firstWhere(
+                              (occ) => occ.id == user.occupationId,
+                            );
+                            // Update the controller with the selected occupation name
+                            _occupationController.text = _selectedOccupation!.name;
+                            print('Occupation prefilled: ${_selectedOccupation!.name} (ID: ${user.occupationId})');
+                          } catch (e) {
+                            // Occupation not found, keep null
+                            print('Occupation not found for ID: ${user.occupationId}');
+                          }
+                        } else {
+                          print('No occupation ID found for user');
                         }
                       });
                     }
@@ -365,8 +383,8 @@ class _BridgeAdditionalDetailsViewState extends State<_BridgeAdditionalDetailsVi
       child: AbsorbPointer(
         child: FormBuilderTextField(
           name: 'occupation',
+          controller: _occupationController,
           decoration: _inputDecoration('Occupation'),
-          initialValue: _selectedOccupation?.name,
           validator: FormBuilderValidators.required(errorText: 'Occupation is required'),
         ),
       ),
@@ -409,10 +427,13 @@ class _BridgeAdditionalDetailsViewState extends State<_BridgeAdditionalDetailsVi
                         final occupation = filteredOccupations[index];
                         return ListTile(
                           title: Text(occupation.name),
+                          trailing: _selectedOccupation?.id == occupation.id
+                              ? Icon(Icons.check, color: kPrimaryLight)
+                              : null,
                           onTap: () {
                             setState(() {
                               _selectedOccupation = occupation;
-                              _formKey.currentState?.fields['occupation']?.didChange(occupation.name);
+                              _occupationController.text = occupation.name;
                             });
                             Navigator.of(context).pop();
                           },
@@ -454,7 +475,7 @@ class _BridgeAdditionalDetailsViewState extends State<_BridgeAdditionalDetailsVi
         child: SizedBox(
           width: double.infinity,
           child: FoloButton(
-            onPressed: _isSubmitting ? null : _submitForm,
+            onPressed: _isSubmitting ? (){} : _submitForm,
             child: _isSubmitting ? const FoloLoader() : const Text('Continue'),
           ),
         ),

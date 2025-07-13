@@ -188,7 +188,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
     return InkWell(
         onTap: () {
           if (_user?.gender == null || _user!.email.isEmpty || _user!.documents.length <= 1) {
-            Get.toNamed(AppRouter.signUpPageRoute);
+            AppRouter.navigateToSignup();
           } else {
             if (route != null) {
               Get.toNamed(route);
@@ -530,7 +530,7 @@ class _DashboardNewPageState extends State<DashboardNewPage> with SingleTickerPr
             width: double.infinity,
             child: FilledButton(
                 onPressed: () async {
-                  Get.toNamed(AppRouter.signUpPageRoute);
+                  AppRouter.navigateToSignup();
                 },
                 child: const Text('Proceed')))
       ]));

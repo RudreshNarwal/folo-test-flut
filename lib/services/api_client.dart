@@ -19,8 +19,9 @@ class AppInterceptor extends QueuedInterceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     try {
       //Auth Token
-      if (Preferences.getString(Keys.token).isNotEmpty) {
-        options.headers.addAll({'Authorization': 'Bearer ${Preferences.getString(Keys.token)}'});
+      final token = Preferences.getString(Keys.token);
+      if (token.isNotEmpty) {
+        options.headers.addAll({'Authorization': 'Bearer $token'});
       }
     } catch (_) {}
     handler.next(options);

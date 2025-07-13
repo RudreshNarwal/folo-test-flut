@@ -27,6 +27,7 @@ import 'package:folomoney/pages/payment/qr/scan_qr_page.dart';
 import 'package:folomoney/pages/receiveMoney/receive_money.dart';
 import 'package:folomoney/utilities/preferences.dart';
 import 'package:folomoney/widgets/no_internet.dart';
+import 'package:get/get.dart';
 
 import 'pages/add_money/add_money.dart';
 import 'pages/add_money/add_money_status.dart';
@@ -70,6 +71,20 @@ class AppRouter {
   static const payToBankRoute = '/pay-to-bank';
   static const paymentHistoryRoute = '/payment-history';
   static const personHistoryRoute = '/person-history';
+
+
+  static String getSignupRoute() {
+    final countryCode = Preferences.getString(Keys.countryCode);
+    if (countryCode == '+254') {
+      return signUpPageRoute; // Kenya - regular signup
+    } else {
+      return bridgeSignUpPageRoute; // International - bridge signup
+    }
+  }
+
+  static void navigateToSignup() {
+    Get.toNamed(getSignupRoute());
+  }
 }
 
 Route<dynamic> generateRoute(RouteSettings settings) {
@@ -78,10 +93,11 @@ Route<dynamic> generateRoute(RouteSettings settings) {
   switch (uriData.path) {
     case AppRouter.landingPageRoute:
       if (Helper.isAuthenticated()) {
-        // if (Preferences.getBool(Keys.isRegistered) ?? false) {
+        if (Preferences.getBool(Keys.isRegistered) ?? false) {
         return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
-        // }
-        // return generateRoute(const RouteSettings(name: AppRouter.signUpPageRoute));
+        }
+        // Country-based routing for signup
+        return generateRoute(RouteSettings(name: AppRouter.getSignupRoute()));
       }
       if (Preferences.getBool(Keys.introCompleted) ?? false) {
         return generateRoute(const RouteSettings(name: AppRouter.signInPageRoute));

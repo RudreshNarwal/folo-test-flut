@@ -292,7 +292,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
             width: double.infinity,
             child: FoloButton(
                 onPressed: () async {
-                  Get.toNamed(AppRouter.signUpPageRoute);
+                  AppRouter.navigateToSignup();
                 },
                 child: const Text('Proceed')))
       ]));

@@ -9,6 +9,7 @@ import 'package:folomoney/pages/auth/bridge_signup/bridge_welcome.dart';
 import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
 import 'package:folomoney/utilities/preferences.dart';
 import 'package:folomoney/config/keys.dart';
+import 'package:folomoney/reactive/blocs/master/master_bloc.dart';
 import 'package:folomoney/widgets/heading_subHeading.dart';
 import 'package:get/get.dart';
 
@@ -96,33 +97,36 @@ class _BridgeSignUpState extends State<BridgeSignUp> {
     return WillPopScope(
       onWillPop: _onWillPopScope,
       child: SafeArea(
-        child: BlocConsumer<UserBloc, UserState>(
-          listener: (context, state) {},
-          builder: (context, state) {
-            return Scaffold(
-              body: Column(
-                children: [
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 170),
-                    child: Stack(
-                      children: [
-                        Image.asset(
-                          Images.signupbg,
-                          height: 155,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                        ),
-                        _appbarView(),
-                      ],
+        child: BlocProvider<MasterBloc>(
+          create: (context) => MasterBloc()..add(FetchCountriesEvent()),
+          child: BlocConsumer<UserBloc, UserState>(
+            listener: (context, state) {},
+            builder: (context, state) {
+              return Scaffold(
+                body: Column(
+                  children: [
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 170),
+                      child: Stack(
+                        children: [
+                          Image.asset(
+                            Images.signupbg,
+                            height: 155,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          ),
+                          _appbarView(),
+                        ],
+                      ),
                     ),
-                  ),
-                  Flexible(
-                    child: _pageView(state: state),
-                  ),
-                ],
-              ),
-            );
-          },
+                    Flexible(
+                      child: _pageView(state: state),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
