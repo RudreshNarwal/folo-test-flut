@@ -17,7 +17,6 @@ import '../../../reactive/blocs/user/user_bloc.dart';
 import '../../../utilities/get_folo.dart';
 import '../../../utilities/preferences.dart';
 import '../../../widgets/bottom_sheet.dart';
-import '../../../widgets/folo_button.dart';
 
 class CreateAccount extends StatefulWidget {
   const CreateAccount({super.key, this.pageController});

@@ -37,6 +37,13 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
           ? null
           : AddressResponse.fromJson(json['address'] as Map<String, dynamic>),
       districtOfBirth: json['district_of_birth'] as String?,
+      employmentStatus: json['employment_status'] as String?,
+      expectedMonthlyPayments: json['expected_monthly_payments'] as String?,
+      actingAsIntermediary: json['acting_as_intermediary'] as bool?,
+      occupationId: (json['occupation_id'] as num?)?.toInt(),
+      accountPurpose: json['account_purpose'] as String?,
+      accountPurposeOther: json['account_purpose_other'] as String?,
+      sourceOfFunds: json['source_of_funds'] as String?,
     );
 
 Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
@@ -61,4 +68,11 @@ Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
       'title': instance.title,
       'documents': instance.documents,
       'address': instance.address,
+      'employment_status': instance.employmentStatus,
+      'expected_monthly_payments': instance.expectedMonthlyPayments,
+      'acting_as_intermediary': instance.actingAsIntermediary,
+      'occupation_id': instance.occupationId,
+      'account_purpose': instance.accountPurpose,
+      'account_purpose_other': instance.accountPurposeOther,
+      'source_of_funds': instance.sourceOfFunds,
     };

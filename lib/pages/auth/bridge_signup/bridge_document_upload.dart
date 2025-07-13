@@ -36,6 +36,51 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
   String? _documentNumber; // Single document number for both front and back
   bool _isUploading = false;
 
+  @override
+  void initState() {
+    super.initState();
+    _prefillExistingDocuments();
+  }
+
+  void _prefillExistingDocuments() {
+    try {
+      final user = GetFolo.user();
+      
+      // Find front document
+      final frontDocument = user.documents.firstWhere(
+        (doc) => doc?.documentType == widget.documentType,
+        orElse: () => null,
+      );
+      
+      if (frontDocument != null) {
+        setState(() {
+          _documentNumber = frontDocument.documentNumber;
+          // Create XFile from URL for display purposes
+          if (frontDocument.signedS3Url != null) {
+            _frontImage = XFile(frontDocument.signedS3Url!);
+          }
+        });
+      }
+      
+      // Find back document if needed
+      if (widget.hasFrontBack) {
+        final backDocumentType = _getBackDocumentType();
+        final backDocument = user.documents.firstWhere(
+          (doc) => doc?.documentType == backDocumentType,
+          orElse: () => null,
+        );
+        
+        if (backDocument != null && backDocument.signedS3Url != null) {
+          setState(() {
+            _backImage = XFile(backDocument.signedS3Url!);
+          });
+        }
+      }
+    } catch (e) {
+      // Documents not found, do nothing
+    }
+  }
+
   String get _documentDisplayName {
     switch (widget.documentType) {
       case 'SOCIAL_SECURITY_NUMBER':
@@ -283,6 +328,51 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
     }
   }
 
+  Widget _buildImageWidget(XFile image) {
+    // Check if this is a URL (prefilled image) or local file
+    if (image.path.startsWith('http')) {
+      // This is a URL from backend
+      return Image.network(
+        image.path,
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return const Center(child: CircularProgressIndicator());
+        },
+        errorBuilder: (context, error, stackTrace) {
+          return const Center(
+            child: Icon(Icons.error, color: Colors.red, size: 48),
+          );
+        },
+      );
+    } else {
+      // This is a local file
+      return kIsWeb
+          ? FutureBuilder<Uint8List>(
+              future: image.readAsBytes(),
+              builder: (context, snapshot) {
+                if (snapshot.hasData) {
+                  return Image.memory(
+                    snapshot.data!,
+                    width: double.infinity,
+                    height: double.infinity,
+                    fit: BoxFit.cover,
+                  );
+                }
+                return const Center(child: CircularProgressIndicator());
+              },
+            )
+          : Image.file(
+              File(image.path),
+              width: double.infinity,
+              height: double.infinity,
+              fit: BoxFit.cover,
+            );
+    }
+  }
+
   bool _canProceed() {
     if (widget.hasFrontBack) {
       return _frontImage != null && _backImage != null && _documentNumber != null;
@@ -290,11 +380,62 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
     return _frontImage != null && _documentNumber != null;
   }
 
+  bool _hasNewImages() {
+    // Check if we have new images that need to be uploaded
+    final frontIsNew = _frontImage != null && !_frontImage!.path.startsWith('http');
+    final backIsNew = _backImage != null && !_backImage!.path.startsWith('http');
+    
+    if (widget.hasFrontBack) {
+      return frontIsNew || backIsNew;
+    }
+    return frontIsNew;
+  }
+
   void _proceedToNext() {
-    widget.pageController.nextPage(
-      duration: const Duration(milliseconds: 400),
-      curve: Curves.easeInOut,
-    );
+    // If we have prefilled images and no new images to upload, proceed directly
+    if (_canProceed() && !_hasNewImages()) {
+      widget.pageController.nextPage(
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
+    } else if (_canProceed() && _hasNewImages()) {
+      // Upload new images first
+      _uploadNewImages();
+    }
+  }
+
+  Future<void> _uploadNewImages() async {
+    setState(() {
+      _isUploading = true;
+    });
+
+    try {
+      // Upload front image if it's new
+      if (_frontImage != null && !_frontImage!.path.startsWith('http')) {
+        await _uploadDocument(isFront: true, imageFile: _frontImage!);
+      }
+
+      // Upload back image if it's new and exists
+      if (widget.hasFrontBack && _backImage != null && !_backImage!.path.startsWith('http')) {
+        await _uploadDocument(isFront: false, imageFile: _backImage!);
+      }
+
+      // If no new uploads needed, proceed directly
+      if (!_hasNewImages()) {
+        setState(() {
+          _isUploading = false;
+        });
+        widget.pageController.nextPage(
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeInOut,
+        );
+      }
+    } catch (e) {
+      setState(() {
+        _isUploading = false;
+      });
+      GetFolo.errorSnackBar(context, content: 'Failed to upload documents');
+    }
   }
 
   @override
@@ -402,6 +543,7 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
     return _buildUploadCard(
       title: 'Upload $_documentDisplayName',
       image: _frontImage,
+      isFront: true,
       onTap: () => _pickImage(isFront: true),
     );
   }
@@ -412,21 +554,71 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
         _buildUploadCard(
           title: 'Front Side',
           image: _frontImage,
+          isFront: true,
           onTap: () => _pickImage(isFront: true),
         ),
         const SizedBox(height: 16),
         _buildUploadCard(
           title: 'Back Side',
           image: _backImage,
+          isFront: false,
           onTap: () => _pickImage(isFront: false),
         ),
       ],
     );
   }
 
+  void _deleteImage({required bool isFront}) {
+    final imageToDelete = isFront ? _frontImage : _backImage;
+    
+    // Show confirmation dialog for prefilled images
+    if (imageToDelete != null && imageToDelete.path.startsWith('http')) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: const Text('Replace Document'),
+            content: const Text('This will replace your existing document. Are you sure?'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  _clearImage(isFront: isFront);
+                },
+                child: const Text('Replace'),
+              ),
+            ],
+          );
+        },
+      );
+    } else {
+      _clearImage(isFront: isFront);
+    }
+  }
+
+  void _clearImage({required bool isFront}) {
+    setState(() {
+      if (isFront) {
+        _frontImage = null;
+      } else {
+        _backImage = null;
+      }
+      
+      // If deleting front image or single document, also clear document number
+      if (isFront || !widget.hasFrontBack) {
+        _documentNumber = null;
+      }
+    });
+  }
+
   Widget _buildUploadCard({
     required String title,
     required XFile? image,
+    required bool isFront,
     required VoidCallback onTap,
   }) {
     return InkWell(
@@ -448,42 +640,44 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
-                    child: kIsWeb
-                        ? FutureBuilder<Uint8List>(
-                            future: image.readAsBytes(),
-                            builder: (context, snapshot) {
-                              if (snapshot.hasData) {
-                                return Image.memory(
-                                  snapshot.data!,
-                                  width: double.infinity,
-                                  height: double.infinity,
-                                  fit: BoxFit.cover,
-                                );
-                              }
-                              return const Center(child: CircularProgressIndicator());
-                            },
-                          )
-                        : Image.file(
-                            File(image.path),
-                            width: double.infinity,
-                            height: double.infinity,
-                            fit: BoxFit.cover,
-                          ),
+                    child: _buildImageWidget(image),
                   ),
                   Positioned(
                     top: 8,
                     right: 8,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: Colors.green,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Icon(
-                        Icons.check,
-                        color: Colors.white,
-                        size: 16,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Colors.red,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: InkWell(
+                            onTap: () => _deleteImage(isFront: isFront),
+                            borderRadius: BorderRadius.circular(20),
+                            child: const Icon(
+                              Icons.delete_forever,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Colors.green,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Icon(
+                            Icons.check,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   if (_documentNumber != null)
@@ -588,7 +782,9 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
             onPressed: _canProceed() && !_isUploading ? _proceedToNext : null,
             child: _isUploading
                 ? const FoloLoader()
-                : Text(_canProceed() ? 'Continue' : 'Capture ${widget.hasFrontBack ? 'Both Sides' : 'Document'}'),
+                : Text(_canProceed() 
+                    ? (_hasNewImages() ? 'Upload & Continue' : 'Continue')
+                    : 'Capture ${widget.hasFrontBack ? 'Both Sides' : 'Document'}'),
           ),
         ),
       ),

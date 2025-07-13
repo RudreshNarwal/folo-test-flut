@@ -9,6 +9,7 @@ class DocumentResponse {
     this.documentType = '',
     this.mediaType = '',
     this.signedS3Url='',
+    this.documentNumber,
   });
 
   factory DocumentResponse.fromJson(Map<String, dynamic> json) =>
@@ -21,6 +22,8 @@ class DocumentResponse {
   final String mediaType;
   @JsonKey(name: 'signed_s3_url')
   final String signedS3Url;
+  @JsonKey(name: 'document_number')
+  final String? documentNumber;
 
   Map<String, dynamic> toJson() => _$DocumentResponseToJson(this);
 }

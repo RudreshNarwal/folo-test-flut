@@ -14,7 +14,6 @@ import 'package:get/get.dart';
 import '../../config/keys.dart';
 import '../../reactive/blocs/auth/auth_bloc.dart';
 import '../../widgets/custom_otp_field.dart';
-import '../../widgets/folo_button.dart';
 
 class VerifyPage extends StatefulWidget {
   const VerifyPage({super.key});

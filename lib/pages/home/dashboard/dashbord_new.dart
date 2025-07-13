@@ -15,14 +15,12 @@ import 'package:folomoney/widgets/folo_button.dart';
 import 'package:folomoney/widgets/loader.dart';
 import 'package:geekyants_flutter_gauges/geekyants_flutter_gauges.dart';
 import 'package:get/get.dart';
-import 'package:shimmer/shimmer.dart';
 
 import '../../../config/colors.dart';
 import '../../../models/user.dart';
 import '../../../reactive/providers/app_provider.dart';
 import '../../../utilities/credit_info.dart';
 import '../../../utilities/helper.dart';
-import '../../../utilities/preferences.dart';
 import '../../../widgets/bottom_sheet.dart';
 import '../../../reactive/blocs/person/person_bloc.dart';
 import '../../../models/recent_person_response.dart';

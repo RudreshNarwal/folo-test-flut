@@ -10,6 +10,9 @@ import 'package:folomoney/widgets/loader.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 import 'package:folomoney/app_router.dart';
+import 'package:lottie/lottie.dart';
+import 'package:animate_do/animate_do.dart';
+import 'package:folomoney/utilities/helper.dart'; // Added import for Helper
 
 class BridgeAddress extends StatefulWidget {
   final PageController pageController;
@@ -36,15 +39,18 @@ class _BridgeAddressState extends State<BridgeAddress> {
       final formData = _formKey.currentState!.value;
       
       try {
-        // Update user with address data
+        // Update user with address data - backend expects address as separate object
         BlocProvider.of<UserBloc>(context).add(
           UpdateUserEvent(data: {
-            'street_line_1': formData['streetLine1'],
-            'street_line_2': formData['streetLine2'],
-            'city': formData['city'],
-            'state': formData['state'],
-            'postal_code': formData['postalCode'],
-            'country': 'US', // Default for now
+            'address': {
+              'address_type': 'PRIMARY',
+              'line1': formData['line1'],
+              'line2': formData['line2'],
+              'city': formData['city'],
+              'state': formData['state'],
+              'code': formData['code'],
+              'country': formData['country'],
+            }
           }),
         );
       } catch (e) {
@@ -56,21 +62,196 @@ class _BridgeAddressState extends State<BridgeAddress> {
     }
   }
 
+  void _showSuccessDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return FadeInUp(
+          duration: const Duration(milliseconds: 500),
+          child: AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
+            contentPadding: const EdgeInsets.all(24),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Lottie.asset(
+                  'assets/lottie/success_rocket.json', // Assuming you have a cool success animation
+                  height: 120,
+                  repeat: false,
+                ),
+                const SizedBox(height: 24),
+                const Text(
+                  'You\'re All Set! 🚀',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Your international wallet is ready. Time to conquer the world!',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Color(0xff64748B),
+                    height: 1.5,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                _buildFeatureHighlight(
+                  icon: Icons.flash_on,
+                  text: 'Global transfers at lightning speed',
+                ),
+                const SizedBox(height: 8),
+                _buildFeatureHighlight(
+                  icon: Icons.shield_moon,
+                  text: 'Bank-level security to keep your funds safe',
+                ),
+                const SizedBox(height: 8),
+                _buildFeatureHighlight(
+                  icon: Icons.local_offer,
+                  text: 'The lowest fees in the universe (probably)',
+                ),
+                const SizedBox(height: 32),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => Get.offAllNamed(AppRouter.homePageRoute),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: kPrimaryLight,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text('Let\'s Go!', style: TextStyle(fontSize: 16)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildFeatureHighlight({required IconData icon, required String text}) {
+    return Row(
+      children: [
+        Icon(icon, color: kPrimaryLight, size: 20),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(fontSize: 14),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _showErrorDialog(String message) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return FadeInUp(
+          duration: const Duration(milliseconds: 500),
+          child: AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+            ),
+            contentPadding: const EdgeInsets.all(24),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Lottie.asset(
+                  'assets/lottie/error_cloud.json', // Assuming you have an error animation
+                  height: 120,
+                  repeat: false,
+                ),
+                const SizedBox(height: 24),
+                const Text(
+                  'Uh Oh, Houston!',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'We have a problem. Your setup couldn\'t be completed.\n\nError: $message',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    color: Color(0xff64748B),
+                    height: 1.5,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 32),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      _submitAddress();
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: kPrimaryLight,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text('Try Again', style: TextStyle(fontSize: 16)),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton(
+                    onPressed: () {
+                      // Open WhatsApp support chat
+                      Helper.openUrl(url: 'https://wa.me/254111222333'); // Replace with your support number
+                    },
+                    child: const Text('Contact Support'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final address = GetFolo.user().address;
+    
     return BlocListener<UserBloc, UserState>(
       listener: (context, state) {
         if (state is UserUpdatedState) {
+          // Address updated, now create Bridge customer
+          context.read<UserBloc>().add(CreateBridgeCustomerEvent());
+        } else if (state is BridgeCustomerCreatedState) {
           setState(() {
             _isSubmitting = false;
           });
-          GetFolo.successSnackBar(context, content: 'Account setup completed! 🎉');
-          Get.offAllNamed(AppRouter.homePageRoute);
-        } else if (state is UpdatingUserErrorState) {
+          _showSuccessDialog();
+        } else if (state is UpdatingUserErrorState || state is CreatingBridgeCustomerErrorState) {
           setState(() {
             _isSubmitting = false;
           });
-          GetFolo.errorSnackBar(context, content: 'Setup failed. Please try again.');
+          final message = state is UpdatingUserErrorState ? state.message : (state as CreatingBridgeCustomerErrorState).message;
+          _showErrorDialog(message);
         }
       },
       child: Padding(
@@ -81,6 +262,16 @@ class _BridgeAddressState extends State<BridgeAddress> {
               child: SingleChildScrollView(
                 child: FormBuilder(
                   key: _formKey,
+                  initialValue: {
+                    if (address != null) ...{
+                      'line1': address.line1,
+                      'line2': address.line2,
+                      'city': address.city,
+                      'state': address.state,
+                      'code': address.code,
+                      'country': address.country,
+                    }
+                  },
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -151,13 +342,13 @@ class _BridgeAddressState extends State<BridgeAddress> {
     return Column(
       children: [
         FormBuilderTextField(
-          name: 'streetLine1',
+          name: 'line1',
           decoration: _inputDecoration('Street Address Line 1'),
           validator: FormBuilderValidators.required(),
         ),
         const SizedBox(height: 16),
         FormBuilderTextField(
-          name: 'streetLine2',
+          name: 'line2',
           decoration: _inputDecoration('Street Address Line 2 (Optional)'),
         ),
         const SizedBox(height: 16),
@@ -179,12 +370,27 @@ class _BridgeAddressState extends State<BridgeAddress> {
             const SizedBox(width: 16),
             Expanded(
               child: FormBuilderTextField(
-                name: 'postalCode',
+                name: 'code',
                 decoration: _inputDecoration('Postal Code'),
                 validator: FormBuilderValidators.required(),
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 16),
+        FormBuilderDropdown<String>(
+          name: 'country',
+          decoration: _inputDecoration('Country'),
+          items: const [
+            DropdownMenuItem(value: 'US', child: Text('United States')),
+            DropdownMenuItem(value: 'GB', child: Text('United Kingdom')),
+            DropdownMenuItem(value: 'CA', child: Text('Canada')),
+            DropdownMenuItem(value: 'AU', child: Text('Australia')),
+            DropdownMenuItem(value: 'DE', child: Text('Germany')),
+            DropdownMenuItem(value: 'FR', child: Text('France')),
+            // Add more countries as needed
+          ],
+          validator: FormBuilderValidators.required(),
         ),
       ],
     );

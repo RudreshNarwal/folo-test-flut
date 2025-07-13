@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/reactive/blocs/payment/payment_bloc.dart';
 import 'package:intl/intl.dart';
 
-import '../../../config/colors.dart';
 
 class ProfilePaymentHistory extends StatefulWidget {
   const ProfilePaymentHistory({super.key});

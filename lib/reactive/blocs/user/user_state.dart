@@ -90,3 +90,15 @@ class AnalyzingIdErrorState extends UserState {
 
   List<Object> get props => [message];
 }
+
+class CreatingBridgeCustomerState extends UserState {}
+
+class BridgeCustomerCreatedState extends UserState {}
+
+class CreatingBridgeCustomerErrorState extends UserState {
+  const CreatingBridgeCustomerErrorState({required this.message});
+
+  final String message;
+
+  List<Object> get props => [message];
+}

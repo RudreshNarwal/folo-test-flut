@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:folomoney/models/cr_response.dart';
 import 'package:folomoney/services/tu_service.dart';
-import '../../../services/user_service.dart';
 
 part 'tu_event.dart';
 part 'tu_state.dart';

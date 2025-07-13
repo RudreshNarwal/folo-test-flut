@@ -29,7 +29,14 @@ class User {
     this.title,
     this.documents = const [],
     this.address,
-    this.districtOfBirth
+    this.districtOfBirth,
+    this.employmentStatus,
+    this.expectedMonthlyPayments,
+    this.actingAsIntermediary,
+    this.occupationId,
+    this.accountPurpose,
+    this.accountPurposeOther,
+    this.sourceOfFunds,
   });
 
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
@@ -65,6 +72,20 @@ class User {
   final String? title;
   final List<DocumentResponse?> documents;
   final AddressResponse? address;
+  @JsonKey(name: 'employment_status')
+  final String? employmentStatus;
+  @JsonKey(name: 'expected_monthly_payments')
+  final String? expectedMonthlyPayments;
+  @JsonKey(name: 'acting_as_intermediary')
+  final bool? actingAsIntermediary;
+  @JsonKey(name: 'occupation_id')
+  final int? occupationId;
+  @JsonKey(name: 'account_purpose')
+  final String? accountPurpose;
+  @JsonKey(name: 'account_purpose_other')
+  final String? accountPurposeOther;
+  @JsonKey(name: 'source_of_funds')
+  final String? sourceOfFunds;
 
   Map<String, dynamic> toJson() => _$UserToJson(this);
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 
 import '../../../services/user_service.dart';
+import '../../../services/bridge_service.dart';
 
 part 'user_event.dart';
 
@@ -16,6 +17,7 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     on<UploadUserDocumentEvent>(_onUploadUserDocumentEvent);
     on<RegisterUserWithDtbEvent>(_onRegisterUserWithDtbEvent);
     on<AnalyzeIdEvent>(_onAnalyzeIdEvent);
+    on<CreateBridgeCustomerEvent>(_onCreateBridgeCustomer);
   }
 
   final _userService = UserService();
@@ -79,6 +81,16 @@ class UserBloc extends Bloc<UserEvent, UserState> {
       emit(AnalyzedIdState());
     } on Exception catch (e) {
       emit(AnalyzingIdErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onCreateBridgeCustomer(CreateBridgeCustomerEvent event, Emitter<UserState> emit) async {
+    emit(CreatingBridgeCustomerState());
+    try {
+      await BridgeService.createInternationalCustomer();
+      emit(BridgeCustomerCreatedState());
+    } on Exception catch (e) {
+      emit(CreatingBridgeCustomerErrorState(message: e.toString()));
     }
   }
 }

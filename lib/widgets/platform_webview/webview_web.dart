@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/utilities/get_folo.dart';
-import 'webview_stub.dart';
 
 // Export the TosWebViewPage for web
 class TosWebViewPage extends StatelessWidget {

@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/reactive/blocs/wallet/wallet_bloc.dart';
-import 'package:folomoney/services/wallet_service.dart';
 import 'package:folomoney/widgets/loader.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:get/get.dart';
@@ -77,7 +76,7 @@ class _MpinPageState extends State<MpinPage> {
 
   // Function to handle PIN submission
   void _submitPin(String pin) {
-    if (widget.paymentType == 'bank' && widget.beneficiaryId.isNotEmpty) {
+      if (widget.paymentType == 'bank' && widget.beneficiaryId.isNotEmpty) {
       _walletBloc.add(
         MakeTransferEvent(
           transferType: 'bank',
@@ -109,7 +108,7 @@ class _MpinPageState extends State<MpinPage> {
           mpin: pin,
         ),
       );
-    } else {
+      } else {
       GetFolo.errorSnackBar(context, content: 'Invalid payment type or missing details.');
     }
   }
@@ -362,7 +361,7 @@ class _MpinPageState extends State<MpinPage> {
                           // If setting new MPIN, check if PINs match
                           if (_pinController.text == _confirmPinController.text) {
                              if (_confirmPinController.text.length == 4) {
-                                _walletBloc.add(UpdateMpinEvent(newMpin: _pinController.text, confirmMpin: _confirmPinController.text));
+                            _walletBloc.add(UpdateMpinEvent(newMpin: _pinController.text, confirmMpin: _confirmPinController.text));
                              } else {
                                 GetFolo.errorSnackBar(context, content: "Please enter a 4-digit PIN.");
                              }

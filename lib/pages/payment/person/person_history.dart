@@ -3,13 +3,11 @@ import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/layout/device.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/layout/shimmer.dart';
-import 'package:folomoney/models/contact_wallet_response.dart';
 import 'package:folomoney/reactive/blocs/person/person_bloc.dart';
 import 'package:get/get.dart';
 import 'package:folomoney/app_router.dart';
 import 'package:folomoney/config/keys.dart';
 import 'package:folomoney/models/person_history_response.dart';
-import 'package:folomoney/services/person_service.dart';
 
 class PersonHistoryPage extends StatefulWidget {
   final String personName;

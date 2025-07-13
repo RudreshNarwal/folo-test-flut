@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:folomoney/pages/home/dashboard/dashboard.dart';
 import 'package:folomoney/pages/home/dashboard/dashbord_new.dart';
-import 'package:folomoney/pages/home/loan/loan.dart';
-import 'package:folomoney/pages/home/profile/profile.dart';
 
 import '../../reactive/providers/app_provider.dart';
-import '../../utilities/get_folo.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});

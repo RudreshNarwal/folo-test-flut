@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:folomoney/config/images.dart';
 import 'package:folomoney/utilities/get_folo.dart';
-import 'package:folomoney/utilities/helper.dart';
 import 'package:folomoney/widgets/folo_button.dart';
-import 'package:get/get.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../config/keys.dart';

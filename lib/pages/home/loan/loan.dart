@@ -1,12 +1,8 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:folomoney/config/colors.dart';
-import 'package:folomoney/config/lottie.dart';
 import 'package:folomoney/utilities/get_folo.dart';
-import 'package:folomoney/widgets/folo_button.dart';
 import 'package:get/get.dart';
-import 'package:lottie/lottie.dart';
 
 import '../../../config/images.dart';
 import '../../../config/keys.dart';

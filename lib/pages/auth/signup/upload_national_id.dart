@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/config/colors.dart';
-import 'package:folomoney/widgets/heading_subHeading.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
@@ -16,7 +15,6 @@ import '../../../models/user.dart';
 import '../../../reactive/blocs/user/user_bloc.dart';
 import '../../../utilities/get_folo.dart';
 import '../../../utilities/helper.dart';
-import '../../../widgets/folo_button.dart';
 import '../../../widgets/loader.dart';
 
 class UploadNationalId extends StatefulWidget {

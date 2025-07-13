@@ -14,7 +14,6 @@ import 'package:strings/strings.dart';
 import '../../../config/colors.dart';
 import '../../../models/user.dart';
 import '../../../utilities/credit_info.dart';
-import '../../../utilities/preferences.dart';
 import '../../../widgets/bottom_sheet.dart';
 
 class DashboardPage extends StatefulWidget {

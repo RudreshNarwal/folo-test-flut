@@ -171,7 +171,7 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 8),
           Text(
-            'Enter your phone number to get started with secure and fast transactions',
+            'Enter your phone number to get started',
             style: theme.textTheme.bodyLarge?.copyWith(
               color: theme.colorScheme.onSurface.withOpacity(0.7),
               height: 1.5,
@@ -190,13 +190,6 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Phone Number',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
           const SizedBox(height: 12),
           _buildPhoneInputRow(),
           if (_selectedCountry.dialCode == '+254') ...[
@@ -209,25 +202,48 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
   }
 
   Widget _buildPhoneInputRow() {
-    return Row(
-        crossAxisAlignment: CrossAxisAlignment.start, // Changed from start to stretch
-        children: [_buildCountrySelector(), const SizedBox(width: 12), _buildPhoneNumberField()]);
+    final theme = Theme.of(context);
+
+    return FormBuilderTextField(
+      name: Keys.mobile,
+      decoration: InputDecoration(
+        labelText: 'Phone Number',
+        hintText: 'Enter your phone number',
+        prefixIcon: _buildCountrySelector(),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: theme.colorScheme.outline),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: kPrimaryLight,
+            width: 2,
+          ),
+        ),
+        fillColor: theme.colorScheme.surfaceVariant.withOpacity(0.3),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      ),
+      keyboardType: TextInputType.phone,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      validator: FormBuilderValidators.compose([
+        FormBuilderValidators.required(errorText: 'Phone number is required'),
+        FormBuilderValidators.numeric(errorText: 'Please enter a valid phone number'),
+        FormBuilderValidators.minLength(7, errorText: 'Phone number must be at least 7 digits'),
+        FormBuilderValidators.maxLength(15, errorText: 'Phone number cannot exceed 15 digits'),
+      ]),
+    );
   }
 
   Widget _buildCountrySelector() {
     final theme = Theme.of(context);
 
-    return InkWell(
-      onTap: _showCountryPicker,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        height: Device.column(context) * 0.84, // Fixed height to match phone input field
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          border: Border.all(color: theme.colorScheme.outline),
-          borderRadius: BorderRadius.circular(12),
-          color: theme.colorScheme.surfaceVariant.withOpacity(0.3),
-        ),
+    return Padding(
+      padding: const EdgeInsets.only(left: 12),
+      child: InkWell(
+        onTap: _showCountryPicker,
+        borderRadius: BorderRadius.circular(12),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -253,42 +269,8 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
   }
 
   Widget _buildPhoneNumberField() {
-    final theme = Theme.of(context);
-
-    return Expanded(
-      child: SizedBox(
-        height: 56, // Fixed height to match country selector
-        child: FormBuilderTextField(
-          name: Keys.mobile,
-          decoration: InputDecoration(
-            labelText: 'Phone Number',
-            hintText: 'Enter your phone number',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: theme.colorScheme.outline),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color: kPrimaryLight,
-                width: 2,
-              ),
-            ),
-            fillColor: theme.colorScheme.surfaceVariant.withOpacity(0.3),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          ),
-          keyboardType: TextInputType.phone,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          validator: FormBuilderValidators.compose([
-            FormBuilderValidators.required(errorText: 'Phone number is required'),
-            FormBuilderValidators.numeric(errorText: 'Please enter a valid phone number'),
-            FormBuilderValidators.minLength(7, errorText: 'Phone number must be at least 7 digits'),
-            FormBuilderValidators.maxLength(15, errorText: 'Phone number cannot exceed 15 digits'),
-          ]),
-        ),
-      ),
-    );
+    // This widget is now obsolete and can be removed
+    return Container();
   }
 
   Widget _buildHelpText() {

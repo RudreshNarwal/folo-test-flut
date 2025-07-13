@@ -32,3 +32,5 @@ class UploadUserDocumentEvent extends UserEvent {
 class RegisterUserWithDtbEvent extends UserEvent {}
 
 class AnalyzeIdEvent extends UserEvent {}
+
+class CreateBridgeCustomerEvent extends UserEvent {}
