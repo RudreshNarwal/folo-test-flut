@@ -7,14 +7,12 @@ import 'package:folomoney/models/country_response.dart';
 import 'package:folomoney/models/state_response.dart';
 import 'package:folomoney/reactive/blocs/master/master_bloc.dart';
 import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
-import 'package:folomoney/services/master_service.dart';
 import 'package:folomoney/utilities/get_folo.dart';
 import 'package:folomoney/widgets/folo_button.dart';
 import 'package:folomoney/widgets/loader.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
 import 'package:folomoney/app_router.dart';
-import 'package:lottie/lottie.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:folomoney/utilities/helper.dart';
 
@@ -263,65 +261,67 @@ class _BridgeAddressState extends State<BridgeAddress> {
               borderRadius: BorderRadius.circular(24),
             ),
             contentPadding: const EdgeInsets.all(24),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Lottie.asset(
-                  'ssets/lottie/success.json', // Assuming you have a cool success animation
-                  height: 120,
-                  repeat: false,
-                ),
-                const SizedBox(height: 24),
-                const Text(
-                  'You\'re All Set! 🚀',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.check_circle_outline_rounded,
+                    color: Colors.green.shade400,
+                    size: 80,
                   ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Your international wallet is ready. Time to conquer the world!',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Color(0xff64748B),
-                    height: 1.5,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
-                _buildFeatureHighlight(
-                  icon: Icons.flash_on,
-                  text: 'Global transfers at lightning speed',
-                ),
-                const SizedBox(height: 8),
-                _buildFeatureHighlight(
-                  icon: Icons.shield_moon,
-                  text: 'Bank-level security to keep your funds safe',
-                ),
-                const SizedBox(height: 8),
-                _buildFeatureHighlight(
-                  icon: Icons.local_offer,
-                  text: 'The lowest fees in the universe (probably)',
-                ),
-                const SizedBox(height: 32),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () => Get.offAllNamed(AppRouter.homePageRoute),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: kPrimaryLight,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                  const SizedBox(height: 24),
+                  const Text(
+                    "You're All Set! 🚀",
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
                     ),
-                    child: const Text('Let\'s Go!', style: TextStyle(fontSize: 16)),
+                    textAlign: TextAlign.center,
                   ),
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Your international wallet is ready. Time to conquer the world!',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Color(0xff64748B),
+                      height: 1.5,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 24),
+                  _buildFeatureHighlight(
+                    icon: Icons.flash_on,
+                    text: 'Global transfers at lightning speed',
+                  ),
+                  const SizedBox(height: 8),
+                  _buildFeatureHighlight(
+                    icon: Icons.shield_moon,
+                    text: 'Bank-level security to keep your funds safe',
+                  ),
+                  const SizedBox(height: 8),
+                  _buildFeatureHighlight(
+                    icon: Icons.local_offer,
+                    text: 'The lowest fees in the universe (probably)',
+                  ),
+                  const SizedBox(height: 32),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () => Get.offAllNamed(AppRouter.homePageRoute),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: kPrimaryLight,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text("Let's Go!", style: TextStyle(fontSize: 16)),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -356,64 +356,66 @@ class _BridgeAddressState extends State<BridgeAddress> {
               borderRadius: BorderRadius.circular(24),
             ),
             contentPadding: const EdgeInsets.all(24),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Lottie.asset(
-                  'assets/lottie/failed.json', // Assuming you have an error animation
-                  height: 120,
-                  repeat: false,
-                ),
-                const SizedBox(height: 24),
-                const Text(
-                  'Uh Oh, Houston!',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.error_outline_rounded,
+                    color: Colors.red.shade400,
+                    size: 80,
                   ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'We have a problem. Your setup couldn\'t be completed.\n\nError: $message',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: Color(0xff64748B),
-                    height: 1.5,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 32),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      _submitAddress();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: kPrimaryLight,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
+                  const SizedBox(height: 24),
+                  const Text(
+                    'Oops! Something Went Wrong',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
                     ),
-                    child: const Text('Try Again', style: TextStyle(fontSize: 16)),
+                    textAlign: TextAlign.center,
                   ),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  child: TextButton(
-                    onPressed: () {
-                      // Open WhatsApp support chat
-                      Helper.openUrl(url: 'https://wa.me/254111222333'); // Replace with your support number
-                    },
-                    child: const Text('Contact Support'),
+                  const SizedBox(height: 12),
+                  const Text(
+                    "We couldn't complete your setup at this time. Please check your connection and try again.",
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Color(0xff64748B),
+                      height: 1.5,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                ),
-              ],
+                  const SizedBox(height: 32),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        _submitAddress();
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: kPrimaryLight,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text('Try Again', style: TextStyle(fontSize: 16)),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: TextButton(
+                      onPressed: () {
+                        // Open WhatsApp support chat
+                        Helper.openUrl(url: 'https://wa.me/254111222333'); // Replace with your support number
+                      },
+                      child: const Text('Contact Support'),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -492,8 +494,8 @@ class _BridgeAddressState extends State<BridgeAddress> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(height: Device.margin(context)),
-                      _buildAddressInfo(),
-                      SizedBox(height: Device.margin(context) * 2),
+                      // _buildAddressInfo(),
+                      // SizedBox(height: Device.margin(context) * 2),
                       _buildAddressForm(),
                     ],
                   ),

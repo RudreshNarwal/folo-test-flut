@@ -779,7 +779,7 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
         child: SizedBox(
           width: double.infinity,
           child: FoloButton(
-            onPressed: _canProceed() && !_isUploading ? _proceedToNext : null,
+            onPressed: _canProceed() && !_isUploading ? _proceedToNext : (){},
             child: _isUploading
                 ? const FoloLoader()
                 : Text(_canProceed() 

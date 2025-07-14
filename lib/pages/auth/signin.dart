@@ -161,7 +161,7 @@ class _SignInState extends State<SignIn> with TickerProviderStateMixin {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('👋', style: TextStyle(fontSize: 32)),
-          const SizedBox(height: 12),
+          const SizedBox(height: 12, width: double.infinity),
           Text(
             'Welcome to FoloMoney',
             style: theme.textTheme.headlineMedium?.copyWith(
