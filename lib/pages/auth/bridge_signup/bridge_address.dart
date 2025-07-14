@@ -237,6 +237,8 @@ class _BridgeAddressState extends State<BridgeAddress> {
               'state': _selectedState?.name ?? formData['state'],
               'code': formData['code'],
               'country': _selectedCountry!.name,
+              'country_master': _selectedCountry!.id,
+              'state_master': _selectedState?.id,
             }
           }),
         );
@@ -265,7 +267,7 @@ class _BridgeAddressState extends State<BridgeAddress> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Lottie.asset(
-                  'assets/lottie/success_rocket.json', // Assuming you have a cool success animation
+                  'ssets/lottie/success.json', // Assuming you have a cool success animation
                   height: 120,
                   repeat: false,
                 ),
@@ -358,7 +360,7 @@ class _BridgeAddressState extends State<BridgeAddress> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Lottie.asset(
-                  'assets/lottie/error_cloud.json', // Assuming you have an error animation
+                  'assets/lottie/failed.json', // Assuming you have an error animation
                   height: 120,
                   repeat: false,
                 ),

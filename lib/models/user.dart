@@ -78,7 +78,7 @@ class User {
   final String? expectedMonthlyPayments;
   @JsonKey(name: 'acting_as_intermediary')
   final bool? actingAsIntermediary;
-  @JsonKey(name: 'occupation_id')
+  @JsonKey(name: 'occupation')
   final int? occupationId;
   @JsonKey(name: 'account_purpose')
   final String? accountPurpose;

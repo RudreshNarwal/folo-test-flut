@@ -12,6 +12,8 @@ class AddressResponse {
     this.line2='',
     required this.state,
     required this.code,
+    this.countryMaster,
+    this.stateMaster,
   });
 
   factory AddressResponse.fromJson(Map<String, dynamic> json) =>
@@ -24,7 +26,11 @@ class AddressResponse {
   final String line1;
   final String line2;
   final String state;
-  final String code;
+  final String? code;
+  @JsonKey(name: 'country_master')
+  final int? countryMaster;
+  @JsonKey(name: 'state_master')
+  final int? stateMaster;
 
   Map<String, dynamic> toJson() => _$AddressResponseToJson(this);
 

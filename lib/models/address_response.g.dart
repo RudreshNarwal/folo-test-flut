@@ -14,7 +14,9 @@ AddressResponse _$AddressResponseFromJson(Map<String, dynamic> json) =>
       line1: json['line1'] as String,
       line2: json['line2'] as String? ?? '',
       state: json['state'] as String,
-      code: json['code'] as String,
+      code: json['code'] as String?,
+      countryMaster: (json['country_master'] as num?)?.toInt(),
+      stateMaster: (json['state_master'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$AddressResponseToJson(AddressResponse instance) =>
@@ -26,4 +28,6 @@ Map<String, dynamic> _$AddressResponseToJson(AddressResponse instance) =>
       'line2': instance.line2,
       'state': instance.state,
       'code': instance.code,
+      'country_master': instance.countryMaster,
+      'state_master': instance.stateMaster,
     };

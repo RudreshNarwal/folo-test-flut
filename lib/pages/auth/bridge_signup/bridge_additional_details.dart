@@ -89,7 +89,7 @@ class _BridgeAdditionalDetailsViewState extends State<_BridgeAdditionalDetailsVi
         'account_purpose_other': formData['account_purpose_other'],
         'source_of_funds': formData['source_of_funds'],
         'acting_as_intermediary': formData['acting_as_intermediary'],
-        'occupation_id': _selectedOccupation?.id,
+        'occupation': _selectedOccupation?.id,
       };
 
       BlocProvider.of<UserBloc>(context).add(
