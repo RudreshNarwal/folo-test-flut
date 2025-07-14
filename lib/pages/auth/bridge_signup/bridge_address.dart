@@ -47,20 +47,20 @@ class _BridgeAddressState extends State<BridgeAddress> {
 
   void _prefillAddressData() {
     final address = GetFolo.user().address;
-    if (address != null && address.country != null) {
+    if (address != null && address.countryMaster != null) {
       // We'll set the selected country after countries are loaded
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          _findAndSetCountryByName(address.country!);
+          _findAndSetCountryById(address.countryMaster!);
         }
       });
     }
   }
 
-  void _findAndSetCountryByName(String countryName) {
+  void _findAndSetCountryById(int countryId) {
     try {
       final country = _countries.firstWhere(
-        (c) => c.name.toLowerCase() == countryName.toLowerCase(),
+        (c) => c.id == countryId,
       );
       setState(() {
         _selectedCountry = country;
@@ -74,12 +74,15 @@ class _BridgeAddressState extends State<BridgeAddress> {
 
   void _findAndSetStateByName(String stateName) {
     try {
-      final state = _states.firstWhere(
-        (s) => s.name.toLowerCase() == stateName.toLowerCase(),
-      );
-      setState(() {
-        _selectedState = state;
-      });
+      final address = GetFolo.user().address;
+      if (address != null && address.stateMaster != null) {
+        final state = _states.firstWhere(
+          (s) => s.id == address.stateMaster,
+        );
+        setState(() {
+          _selectedState = state;
+        });
+      }
     } catch (e) {
       // State not found, do nothing
     }
@@ -244,7 +247,7 @@ class _BridgeAddressState extends State<BridgeAddress> {
         setState(() {
           _isSubmitting = false;
         });
-        GetFolo.errorSnackBar(context, content: 'Failed to update address');
+        _showErrorDialog('Failed to update address: ${e.toString()}');
       }
     }
   }

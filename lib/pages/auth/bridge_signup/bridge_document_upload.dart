@@ -165,9 +165,6 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
         // For front side or single documents, ask for document number
         if (isFront || !widget.hasFrontBack) {
           await _showDocumentNumberDialog(isFront: isFront, imageFile: image);
-        } else {
-          // For back side when we already have document number, upload directly
-          await _uploadDocument(isFront: false, imageFile: image);
         }
       }
     } catch (e) {
@@ -270,7 +267,6 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
                         _documentNumber = documentNumber;
                       });
                       Navigator.of(context).pop();
-                      await _uploadDocument(isFront: isFront, imageFile: imageFile);
                     }
                   },
                   child: const Text('Continue'),
@@ -380,61 +376,39 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
     return _frontImage != null && _documentNumber != null;
   }
 
-  bool _hasNewImages() {
-    // Check if we have new images that need to be uploaded
-    final frontIsNew = _frontImage != null && !_frontImage!.path.startsWith('http');
-    final backIsNew = _backImage != null && !_backImage!.path.startsWith('http');
-    
-    if (widget.hasFrontBack) {
-      return frontIsNew || backIsNew;
-    }
-    return frontIsNew;
-  }
-
   void _proceedToNext() {
     // If we have prefilled images and no new images to upload, proceed directly
-    if (_canProceed() && !_hasNewImages()) {
-      widget.pageController.nextPage(
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOut,
-      );
-    } else if (_canProceed() && _hasNewImages()) {
-      // Upload new images first
-      _uploadNewImages();
+    if (_canProceed()) {
+      _uploadAllDocuments();
     }
   }
 
-  Future<void> _uploadNewImages() async {
+  Future<void> _uploadAllDocuments() async {
     setState(() {
       _isUploading = true;
     });
 
     try {
-      // Upload front image if it's new
       if (_frontImage != null && !_frontImage!.path.startsWith('http')) {
         await _uploadDocument(isFront: true, imageFile: _frontImage!);
       }
 
-      // Upload back image if it's new and exists
       if (widget.hasFrontBack && _backImage != null && !_backImage!.path.startsWith('http')) {
         await _uploadDocument(isFront: false, imageFile: _backImage!);
       }
+      
+      // After all uploads are done, proceed
+      widget.pageController.nextPage(
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
 
-      // If no new uploads needed, proceed directly
-      if (!_hasNewImages()) {
-        setState(() {
-          _isUploading = false;
-        });
-        widget.pageController.nextPage(
-          duration: const Duration(milliseconds: 400),
-          curve: Curves.easeInOut,
-        );
-      }
     } catch (e) {
+      GetFolo.errorSnackBar(context, content: 'Failed to upload documents');
+    } finally {
       setState(() {
         _isUploading = false;
       });
-      GetFolo.errorSnackBar(context, content: 'Failed to upload documents');
     }
   }
 
@@ -446,17 +420,6 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
           setState(() {
             _isUploading = false;
           });
-          
-          // Check if we have all required documents uploaded
-          if (!widget.hasFrontBack) {
-            // Single document - proceed immediately
-            _proceedToNext();
-          } else {
-            // Front/back documents - check if both are uploaded
-            if (_frontImage != null && _backImage != null && _documentNumber != null) {
-              _proceedToNext();
-            }
-          }
         } else if (state is UploadingUserDocumentErrorState) {
           setState(() {
             _isUploading = false;
@@ -779,12 +742,10 @@ class _BridgeDocumentUploadState extends State<BridgeDocumentUpload> {
         child: SizedBox(
           width: double.infinity,
           child: FoloButton(
-            onPressed: _canProceed() && !_isUploading ? _proceedToNext : (){},
+            onPressed: _canProceed() && !_isUploading ? _proceedToNext : null,
             child: _isUploading
                 ? const FoloLoader()
-                : Text(_canProceed() 
-                    ? (_hasNewImages() ? 'Upload & Continue' : 'Continue')
-                    : 'Capture ${widget.hasFrontBack ? 'Both Sides' : 'Document'}'),
+                : Text(_canProceed() ? 'Continue' : 'Capture ${widget.hasFrontBack ? 'Both Sides' : 'Document'}'),
           ),
         ),
       ),
