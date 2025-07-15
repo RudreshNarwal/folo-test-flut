@@ -1,7 +1,16 @@
 # FoloMoney Flutter App - Cursor Rules
 
 ## Overview
-This file defines coding standards and patterns for the FoloMoney Flutter application. Follow these rules to ensure consistency, maintainability, and adherence to established architecture patterns.
+This file defines coding standards and patterns for the FoloMoney Flutter application - a financial mobile app providing digital wallet and payment services including money transfers, QR payments, credit building, and loan services. Follow these rules to ensure consistency, maintainability, and adherence to established architecture patterns.
+
+## Technology Stack
+- **Flutter** (Dart SDK >=3.1.3 <4.0.0) with Firebase backend
+- **State Management**: BLoC pattern (primary), Provider (secondary), GetX (navigation)
+- **HTTP Client**: Dio with custom interceptors
+- **Persistence**: SharedPreferences for local data
+- **Code Generation**: JSON serialization with build_runner
+- **UI/UX**: Material Design 3, Google Fonts, Lottie animations
+- **Firebase Project**: folomoney-7b5d0
 
 ## Architecture Guidelines
 
@@ -31,6 +40,13 @@ This file defines coding standards and patterns for the FoloMoney Flutter applic
   - `/lib/pages/` for UI screens grouped by feature
   - `/lib/widgets/` for reusable components
   - `/lib/utilities/` for helper functions and utilities
+
+## Naming Conventions
+- **Files**: snake_case (e.g., `payment_service.dart`)
+- **Classes**: PascalCase (e.g., `PaymentService`)
+- **Variables/Functions**: camelCase (e.g., `getUserData`)
+- **Constants**: SCREAMING_SNAKE_CASE with k prefix (e.g., `kAppName`)
+- **Routes**: kebab-case with descriptive names (e.g., `/sign-in`, `/enter-amount`)
 
 ## Coding Standards
 
