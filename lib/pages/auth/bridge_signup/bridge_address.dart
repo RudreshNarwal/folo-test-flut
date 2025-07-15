@@ -72,6 +72,24 @@ class _BridgeAddressState extends State<BridgeAddress> {
     }
   }
 
+  void _findAndSetCountryByName(String countryName) {
+    try {
+      final country = _countries.firstWhere(
+        (c) => c.name.toLowerCase().trim() == countryName.toLowerCase().trim(),
+        orElse: () => _countries.firstWhere(
+          (c) => c.code.toLowerCase().trim() == countryName.toLowerCase().trim(),
+        ),
+      );
+      setState(() {
+        _selectedCountry = country;
+      });
+      // Load states for this country
+      context.read<MasterBloc>().add(FetchStatesEvent(countryId: country.id));
+    } catch (e) {
+      // Country not found, do nothing
+    }
+  }
+
   void _findAndSetStateByName(String stateName) {
     try {
       final address = GetFolo.user().address;

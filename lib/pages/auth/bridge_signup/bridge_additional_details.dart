@@ -137,8 +137,9 @@ class _BridgeAdditionalDetailsViewState extends State<_BridgeAdditionalDetailsVi
                             _selectedOccupation = _occupations.firstWhere(
                               (occ) => occ.id == user.occupationId,
                             );
-                            // Update the controller with the selected occupation name
+                            // Update the controller and the form field value
                             _occupationController.text = _selectedOccupation!.name;
+                            _formKey.currentState?.fields['occupation']?.didChange(_selectedOccupation!.name);
                             print('Occupation prefilled: ${_selectedOccupation!.name} (ID: ${user.occupationId})');
                           } catch (e) {
                             // Occupation not found, keep null
