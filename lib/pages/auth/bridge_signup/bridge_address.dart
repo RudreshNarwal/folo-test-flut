@@ -412,7 +412,7 @@ class _BridgeAddressState extends State<BridgeAddress> {
                     child: TextButton(
                       onPressed: () {
                         // Open WhatsApp support chat
-                        Helper.openUrl(url: 'https://wa.me/254111222333'); // Replace with your support number
+                        Helper.launchWhatsapp(); // Replace with your support number
                       },
                       child: const Text('Contact Support'),
                     ),

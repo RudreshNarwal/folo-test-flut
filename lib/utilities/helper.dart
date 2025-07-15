@@ -174,8 +174,8 @@ class Helper {
     return value.replaceAll('_', ' ');
   }
 
-  static Future<void> launchWhatsapp({required String msg, required String mobile}) async {
-    var whatsappAndroid = 'https://wa.me/932527263098';
+  static Future<void> launchWhatsapp() async {
+    var whatsappAndroid = 'https://wa.me/254725763465';
     if (await canLaunchUrl(Uri.parse(whatsappAndroid))) {
       await launchUrl(Uri.parse(whatsappAndroid));
     }
