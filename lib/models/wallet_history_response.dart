@@ -58,6 +58,7 @@ class WalletHistoryResponse {
     this.bankBeneficiaryInfo,
     this.transactionDirection,
     this.otherPartyInfo,
+    this.reference,
     required this.transactionCategory,
   });
 
@@ -79,6 +80,8 @@ class WalletHistoryResponse {
   final String currency;
 
   final String status;
+
+  final String? reference;
 
   final String description;
 

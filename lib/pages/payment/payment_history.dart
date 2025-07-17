@@ -131,7 +131,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
         transactionType: transfer.transactionType,
         status: transfer.status,
         description: transfer.description,
-        transactionId: transfer.transactionId,
+        transactionId: transfer.gatewayTransactionId ?? transfer.reference ?? transfer.transactionId,
       );
     }).toList();
   }
@@ -646,7 +646,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                   children: [
                     _buildDetailRowMD3('Date', transaction.date),
                     const SizedBox(height: 12),
-                    _buildDetailRowMD3('Transaction ID',
+                    _buildDetailRowMD3('Txn ID',
                         transaction.transactionId.length > 12 ? '${transaction.transactionId.substring(0, 12)}...' : transaction.transactionId),
                     const SizedBox(height: 12),
                     _buildDetailRowMD3('Type', _getTransactionTypeDisplayText(transaction.transactionType)),

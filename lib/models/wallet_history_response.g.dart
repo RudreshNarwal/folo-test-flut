@@ -50,6 +50,7 @@ WalletHistoryResponse _$WalletHistoryResponseFromJson(
               json['bank_beneficiary_info'] as Map<String, dynamic>),
       transactionDirection: json['transaction_direction'] as String?,
       otherPartyInfo: json['other_party_info'],
+      reference: json['reference'] as String?,
       transactionCategory: json['transaction_category'] as String,
     );
 
@@ -62,6 +63,7 @@ Map<String, dynamic> _$WalletHistoryResponseToJson(
       'fee': instance.fee,
       'currency': instance.currency,
       'status': instance.status,
+      'reference': instance.reference,
       'description': instance.description,
       'created_at': instance.createdAt,
       'from_wallet_id': instance.fromWalletId,
