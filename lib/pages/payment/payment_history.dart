@@ -26,9 +26,7 @@ class Transaction {
     required this.status,
     this.description,
     required this.transactionId,
-  }) : initials = name.isNotEmpty
-      ? name.trim().split(' ').map((l) => l.isNotEmpty ? l[0] : '').take(2).join().toUpperCase()
-      : '';
+  }) : initials = name.isNotEmpty ? name.trim().split(' ').map((l) => l.isNotEmpty ? l[0] : '').take(2).join().toUpperCase() : '';
 }
 
 class PaymentHistoryPage extends StatefulWidget {
@@ -53,13 +51,13 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
   @override
   void initState() {
     super.initState();
-    
+
     // Setup search listener
     _searchController.addListener(_filterTransactions);
-    
+
     // Setup scroll listener for pagination
     _scrollController.addListener(_onScroll);
-    
+
     // Load transaction history using BLoC
     _loadTransactions();
   }
@@ -76,12 +74,12 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
     if (!loadMore) {
       _currentPage = 1;
     }
-    
+
     // Dispatch event to load wallet history
     context.read<WalletBloc>().add(GetWalletHistoryEvent(
-      page: _currentPage,
-      loadMore: loadMore,
-    ));
+          page: _currentPage,
+          loadMore: loadMore,
+        ));
   }
 
   // Handle scroll events for pagination
@@ -103,12 +101,12 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
       // Determine whether transaction is incoming based on transaction type and wallet IDs
       bool isIncoming = false;
       String name = 'Unknown';
-      
+
       // Check if this is a top-up (incoming)
-      if (transfer.transactionType == 'TOPUP') {
+      if (transfer.transactionType == 'ADJUSTMENT' && transfer.description == 'Wallet Top-Up') {
         isIncoming = true;
         name = 'Wallet Top-Up';
-      } 
+      }
       // Check if this is a bank transfer
       else if (transfer.bankBeneficiaryInfo != null) {
         isIncoming = false; // Bank transfers are always outgoing
@@ -120,11 +118,11 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
         // For wallet transfers, check if to_wallet_id is present (outgoing)
         isIncoming = transfer.toWalletId == null && transfer.fromWalletId != null;
       }
-      
+
       // Format the date based on transaction timestamp
       final transactionDate = DateTime.parse(transfer.createdAt);
       final date = _formatDate(transactionDate);
-      
+
       return Transaction(
         name: name,
         date: date,
@@ -137,13 +135,10 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
       );
     }).toList();
   }
-  
+
   String _formatDate(DateTime date) {
     // Format as "day Month" (e.g., "14 December")
-    const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     return '${date.day} ${months[date.month - 1]}';
   }
 
@@ -400,12 +395,12 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                       ),
                     );
                   }
-                  
+
                   // Show empty state if no transactions
                   if (_filteredTransactions.isEmpty) {
                     return _buildEmptyState(theme);
                   }
-                  
+
                   // Show transaction list
                   return ListView.builder(
                     controller: _scrollController,
@@ -468,9 +463,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              isSearching 
-                  ? 'Try adjusting your search' 
-                  : 'Your payment history will appear here',
+              isSearching ? 'Try adjusting your search' : 'Your payment history will appear here',
               style: textTheme.bodyLarge?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -494,13 +487,14 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
       leading: CircleAvatar(
         radius: 24,
         backgroundColor: _getAvatarBackgroundColor(transaction),
-        child: _getTransactionIcon(transaction) ?? Text(
-          transaction.initials,
-          style: textTheme.labelLarge?.copyWith(
-            color: _getAvatarForegroundColor(transaction),
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        child: _getTransactionIcon(transaction) ??
+            Text(
+              transaction.initials,
+              style: textTheme.labelLarge?.copyWith(
+                color: _getAvatarForegroundColor(transaction),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
       ),
       title: Text(
         transaction.name,
@@ -595,31 +589,30 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
             CircleAvatar(
               radius: 40,
               backgroundColor: _getAvatarBackgroundColor(transaction),
-              child: _getTransactionIcon(transaction) ?? Text(
-                transaction.initials,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: _getAvatarForegroundColor(transaction),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              child: _getTransactionIcon(transaction) ??
+                  Text(
+                    transaction.initials,
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          color: _getAvatarForegroundColor(transaction),
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
             ),
             const SizedBox(height: 24),
             Text(
               transaction.name,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
+                    fontWeight: FontWeight.w500,
+                  ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
-              transaction.isIncoming 
-                  ? '+KES ${transaction.amount.toStringAsFixed(0)}' 
-                  : 'KES ${transaction.amount.toStringAsFixed(0)}',
+              transaction.isIncoming ? '+KES ${transaction.amount.toStringAsFixed(0)}' : 'KES ${transaction.amount.toStringAsFixed(0)}',
               style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                color: _getAmountColorMD3(transaction, Theme.of(context).colorScheme),
-                fontWeight: FontWeight.w600,
-              ),
+                    color: _getAmountColorMD3(transaction, Theme.of(context).colorScheme),
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
             const SizedBox(height: 4),
             Container(
@@ -631,9 +624,9 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
               child: Text(
                 _getStatusDisplayTextMD3(transaction.status),
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: _getStatusChipTextColor(transaction.status),
-                  fontWeight: FontWeight.w500,
-                ),
+                      color: _getStatusChipTextColor(transaction.status),
+                      fontWeight: FontWeight.w500,
+                    ),
               ),
             ),
 
@@ -653,9 +646,8 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                   children: [
                     _buildDetailRowMD3('Date', transaction.date),
                     const SizedBox(height: 12),
-                    _buildDetailRowMD3('Transaction ID', transaction.transactionId.length > 12 
-                        ? '${transaction.transactionId.substring(0, 12)}...' 
-                        : transaction.transactionId),
+                    _buildDetailRowMD3('Transaction ID',
+                        transaction.transactionId.length > 12 ? '${transaction.transactionId.substring(0, 12)}...' : transaction.transactionId),
                     const SizedBox(height: 12),
                     _buildDetailRowMD3('Type', _getTransactionTypeDisplayText(transaction.transactionType)),
                     if (transaction.description != null && transaction.description!.isNotEmpty) ...[
@@ -730,6 +722,8 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
     switch (transactionType) {
       case 'TOPUP':
         return 'Wallet Top-Up';
+      case 'ADJUSTMENT':
+        return 'Wallet Top-Up';
       case 'WALLET_TO_PESALINK':
         return 'Bank Transfer ';
       case 'WALLET_TO_MPESA':
@@ -746,12 +740,12 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
   Color _getAvatarBackgroundColor(Transaction transaction) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     if (transaction.status == 'FAILED' || transaction.status == 'ERROR_PERM') {
       return colorScheme.errorContainer;
     }
-    
-    if (transaction.transactionType == 'TOPUP') {
+
+    if (transaction.transactionType == 'TOPUP' || (transaction.transactionType =="ADJUSTMENT" &&  transaction.description == 'Wallet Top-Up')) {
       return colorScheme.primaryContainer;
     } else if (transaction.transactionType.contains('PESALINK')) {
       return colorScheme.secondaryContainer;
@@ -764,8 +758,8 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
 
   Widget? _getTransactionIcon(Transaction transaction) {
     IconData? iconData;
-    
-    if (transaction.transactionType == 'TOPUP') {
+
+    if (transaction.transactionType == 'TOPUP' || (transaction.transactionType =="ADJUSTMENT" &&  transaction.description == 'Wallet Top-Up')) {
       iconData = Icons.add_circle_outline;
     } else if (transaction.transactionType.contains('PESALINK')) {
       iconData = Icons.account_balance;
@@ -774,7 +768,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
     } else if (transaction.transactionType.contains('WALLET')) {
       iconData = Icons.account_balance_wallet;
     }
-    
+
     if (iconData != null) {
       return Icon(
         iconData,
@@ -782,19 +776,19 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
         color: _getAvatarForegroundColor(transaction),
       );
     }
-    
+
     return null;
   }
 
   Color _getAvatarForegroundColor(Transaction transaction) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    
+
     if (transaction.status == 'FAILED' || transaction.status == 'ERROR_PERM') {
       return colorScheme.onErrorContainer;
     }
-    
-    if (transaction.transactionType == 'TOPUP') {
+
+    if (transaction.transactionType == 'TOPUP' || (transaction.transactionType =="ADJUSTMENT" &&  transaction.description == 'Wallet Top-Up')) {
       return colorScheme.onPrimaryContainer;
     } else if (transaction.transactionType.contains('PESALINK')) {
       return colorScheme.onSecondaryContainer;
@@ -830,7 +824,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
 
   Color _getStatusChipColor(String status) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     switch (status.toUpperCase()) {
       case 'SUCCESSFUL':
         return colorScheme.primaryContainer;
@@ -846,7 +840,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
 
   Color _getStatusChipTextColor(String status) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     switch (status.toUpperCase()) {
       case 'SUCCESSFUL':
         return colorScheme.onPrimaryContainer;
@@ -860,5 +854,3 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
     }
   }
 }
-
-

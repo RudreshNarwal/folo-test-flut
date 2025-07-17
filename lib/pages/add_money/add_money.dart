@@ -129,7 +129,7 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
                                       Text('Loading balance...', style: Theme.of(context).textTheme.bodyMedium),
                                     ],
                                   )
-                                else if (state is WalletRetrievedState || _availableBalance!=null)
+                                else if (state is WalletRetrievedState || _availableBalance != null)
                                   Text(
                                     'Ksh ${_availableBalance}',
                                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -212,85 +212,80 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
                 ]))),
 
         // Persistent footer with FilledButton
-        ValueListenableBuilder<String?>(
-            valueListenable: _amountNotifier,
-            builder: (context, amountValue, child) {
-              bool isButtonEnabled =
-                  amountValue != null && int.tryParse(amountValue.replaceAll(',', '')) != null && int.parse(amountValue.replaceAll(',', '')) >= 10;
+          ValueListenableBuilder<String?>(
+              valueListenable: _amountNotifier,
+              builder: (context, amountValue, child) {
+                bool isButtonEnabled =
+                    amountValue != null && int.tryParse(amountValue.replaceAll(',', '')) != null && int.parse(amountValue.replaceAll(',', '')) >= 10;
 
-              final formattedAmount = amountValue != null && amountValue.isNotEmpty
-                  ? int.tryParse(amountValue.replaceAll(',', '')) != null
-                      ? 'Ksh ${int.parse(amountValue.replaceAll(',', '')).toStringAsFixed(0)}'
-                      : 'Ksh 0'
-                  : 'Ksh 0';
+                final formattedAmount = amountValue != null && amountValue.isNotEmpty
+                    ? int.tryParse(amountValue.replaceAll(',', '')) != null
+                        ? 'Ksh ${int.parse(amountValue.replaceAll(',', '')).toStringAsFixed(0)}'
+                        : 'Ksh 0'
+                    : 'Ksh 0';
 
-              return Container(
-                  padding: EdgeInsets.all(Device.margin(context)),
-                  width: double.infinity,
-                  child: BlocConsumer<WalletBloc, WalletState>(listener: (context, state) {
-                    if (state is WalletRetrievedState) {
-                      walletId = state.wallet.walletId;
-                    }
-                    if (state is MoneyAddedState) {
-                      if(mounted){
-                      GetFolo.successSnackBar(context, content: state.topUpResponse.message);
-                      Get.toNamed(AppRouter.addMoneyStatusPageRoute,
-                          parameters: {Keys.walletId: walletId.toString(), Keys.paymentId: state.topUpResponse.transaction.paymentId.toString()});
+                return Container(
+                    padding: EdgeInsets.all(Device.margin(context)),
+                    width: double.infinity,
+                    child: BlocConsumer<WalletBloc, WalletState>(listener: (context, state) {
+                      if (state is WalletRetrievedState) {
+                        walletId = state.wallet.walletId;
                       }
-                    } else if (state is AddingMoneyErrorState) {
-                     if(mounted){
-                       GetFolo.errorSnackBar(context, content: state.message);
-                     }
-                    }
-                  }, builder: (context, state) {
-                    final bool isProcessing = state is AddingMoneyState;
+                      if (state is MoneyAddedState) {
+                          Get.toNamed(AppRouter.addMoneyStatusPageRoute,
+                              parameters: {Keys.walletId: walletId.toString(), Keys.paymentId: state.topUpResponse.transaction.paymentId.toString()});
+                      } else if (state is AddingMoneyErrorState) {
+                          GetFolo.errorSnackBar(context, content: state.message);
+                      }
+                    }, builder: (context, state) {
+                      final bool isProcessing = state is AddingMoneyState;
 
-                    return FilledButton(
-                        onPressed: (isButtonEnabled && !isProcessing)
-                            ? () {
-                                // Parse the amount properly handling comma separators
-                                final parsedAmount = double.tryParse(amountValue.replaceAll(',', ''));
-                                if (parsedAmount != null) {
-                                  // Create the payload and dispatch the event
-                                  final Map<String, dynamic> payload = {"amount": parsedAmount, "currency": "KES", "description": "Wallet Top-Up"};
+                      return FilledButton(
+                          onPressed: (isButtonEnabled && !isProcessing)
+                              ? () {
+                                  // Parse the amount properly handling comma separators
+                                  final parsedAmount = double.tryParse(amountValue.replaceAll(',', ''));
+                                  if (parsedAmount != null) {
+                                    // Create the payload and dispatch the event
+                                    final Map<String, dynamic> payload = {"amount": parsedAmount, "currency": "KES", "description": "Wallet Top-Up"};
 
-                                  // Dispatch the AddMoneyEvent with the payload
-                                  context.read<WalletBloc>().add(AddMoneyEvent(data: payload));
-                                }
-                              }
-                            : () {
-                                // Only show validation errors if not in loading state
-                                if (!isProcessing) {
-                                  // Show error in snackbar when validation fails
-                                  if (amountValue == null || amountValue.isEmpty) {
-                                    GetFolo.errorSnackBar(context, content: 'Please enter an amount');
-                                  } else if (int.tryParse(amountValue.replaceAll(',', '')) == null) {
-                                    GetFolo.errorSnackBar(context, content: 'Please enter a valid amount');
-                                  } else if (int.parse(amountValue.replaceAll(',', '')) < 10) {
-                                    GetFolo.errorSnackBar(context, content: 'Minimum amount is Ksh 10');
-                                  } else if (int.parse(amountValue.replaceAll(',', '')) > 100000) {
-                                    GetFolo.errorSnackBar(context, content: 'Maximum amount is Ksh 100,000');
-                                  } else if (walletId == null) {
-                                    GetFolo.errorSnackBar(context, content: 'Retrieving your current balance. Please wait briefly');
+                                    // Dispatch the AddMoneyEvent with the payload
+                                    context.read<WalletBloc>().add(AddMoneyEvent(data: payload));
                                   }
                                 }
-                              },
-                        style: Theme.of(context).filledButtonTheme.style,
-                        child: isProcessing
-                            ? FoloLoader(color: Colors.white, size: 24.0)
-                            : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                Icon(Icons.add_circle_outline),
-                                SizedBox(width: 8),
-                                Text(
-                                    isButtonEnabled
-                                        ? 'Add $formattedAmount'
-                                        : amountValue == null || amountValue.isEmpty
-                                            ? 'Enter an Amount'
-                                            : 'Add $formattedAmount',
-                                    style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold, color: Colors.white))
-                              ]));
-                  }));
-            })
+                              : () {
+                                  // Only show validation errors if not in loading state
+                                  if (!isProcessing) {
+                                    // Show error in snackbar when validation fails
+                                    if (amountValue == null || amountValue.isEmpty) {
+                                      GetFolo.errorSnackBar(context, content: 'Please enter an amount');
+                                    } else if (int.tryParse(amountValue.replaceAll(',', '')) == null) {
+                                      GetFolo.errorSnackBar(context, content: 'Please enter a valid amount');
+                                    } else if (int.parse(amountValue.replaceAll(',', '')) < 10) {
+                                      GetFolo.errorSnackBar(context, content: 'Minimum amount is Ksh 10');
+                                    } else if (int.parse(amountValue.replaceAll(',', '')) > 100000) {
+                                      GetFolo.errorSnackBar(context, content: 'Maximum amount is Ksh 100,000');
+                                    } else if (walletId == null) {
+                                      GetFolo.errorSnackBar(context, content: 'Retrieving your current balance. Please wait briefly');
+                                    }
+                                  }
+                                },
+                          style: Theme.of(context).filledButtonTheme.style,
+                          child: isProcessing
+                              ? FoloLoader(color: Colors.white, size: 24.0)
+                              : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                  Icon(Icons.add_circle_outline),
+                                  SizedBox(width: 8),
+                                  Text(
+                                      isButtonEnabled
+                                          ? 'Add $formattedAmount'
+                                          : amountValue == null || amountValue.isEmpty
+                                              ? 'Enter an Amount'
+                                              : 'Add $formattedAmount',
+                                      style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold, color: Colors.white))
+                                ]));
+                    }));
+              })
       ]);
 
   // Custom chip widget using theme styling
