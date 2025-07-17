@@ -353,7 +353,7 @@ class _MpinPageState extends State<MpinPage> {
               builder: (context, state) {
                 final isLoading = state is UpdatingMpinState || state is TransferInProgressState;
                 return FilledButton(
-                    onPressed: () {
+                    onPressed: isLoading ? () {}: () {
                       if (_currentPin.length == 4) {
                         if (hasMpin) {
                           _submitPin(_currentPin);
