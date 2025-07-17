@@ -122,6 +122,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
       // Format the date based on transaction timestamp
       final transactionDate = DateTime.parse(transfer.createdAt);
       final date = _formatDate(transactionDate);
+      final transactionId =  transfer.gatewayTransactionId ?? transfer.reference ?? transfer.transactionId;
 
       return Transaction(
         name: name,
@@ -131,7 +132,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
         transactionType: transfer.transactionType,
         status: transfer.status,
         description: transfer.description,
-        transactionId: transfer.gatewayTransactionId ?? transfer.reference ?? transfer.transactionId,
+        transactionId: transactionId
       );
     }).toList();
   }
@@ -647,7 +648,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                     _buildDetailRowMD3('Date', transaction.date),
                     const SizedBox(height: 12),
                     _buildDetailRowMD3('Txn ID',
-                        transaction.transactionId.length > 12 ? '${transaction.transactionId.substring(0, 12)}...' : transaction.transactionId),
+                        transaction.transactionId.length > 20 ? '${transaction.transactionId.substring(0, 20)}...' : transaction.transactionId),
                     const SizedBox(height: 12),
                     _buildDetailRowMD3('Type', _getTransactionTypeDisplayText(transaction.transactionType)),
                     if (transaction.description != null && transaction.description!.isNotEmpty) ...[
