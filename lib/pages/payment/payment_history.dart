@@ -116,7 +116,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
       else if (transfer.contactName != null && transfer.contactName!.isNotEmpty) {
         name = transfer.contactName!;
         // For wallet transfers, check if to_wallet_id is present (outgoing)
-        isIncoming = transfer.toWalletId == null && transfer.fromWalletId != null;
+        // isIncoming = transfer.toWalletId == null && transfer.fromWalletId != null;
       }
 
       // Format the date based on transaction timestamp

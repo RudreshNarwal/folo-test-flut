@@ -78,7 +78,7 @@ class GetWalletHistoryEvent extends WalletEvent {
 
   GetWalletHistoryEvent({
     this.page = 1,
-    this.pageSize = 40,
+    this.pageSize = 20,
     this.loadMore = false,
   });
 
