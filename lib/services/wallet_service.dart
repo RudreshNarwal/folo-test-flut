@@ -78,13 +78,23 @@ class WalletService {
 
   Future<double> getWithdrawalFee({required double amount, required String withdrawalType}) async {
     try {
+      String url;
+      String typeQueryParam;
+
+      if (withdrawalType == 'PESALINK') {
+        url = Endpoint.bankFee;
+        typeQueryParam = 'transfer_type=$withdrawalType';
+      } else {
+        url = Endpoint.withdrawalFee;
+        typeQueryParam = 'withdrawal_type=$withdrawalType';
+      }
+
       final response = await _client.get(
-        '${Endpoint.withdrawalFee}?amount=${amount.toInt()}&withdrawal_type=$withdrawalType',
+        '$url?amount=${amount.toInt()}&$typeQueryParam',
       );
       return double.parse(response.data['fee_amount']);
-    } on DioException catch (e) {
+    } on DioException {
       return 0.0;
-      // throw ApiException(e.message);
     }
   }
 

@@ -35,6 +35,7 @@ class Endpoint {
   static const topUpHistory = '/api/v1/wallet/top-up/transactions/?page=1&page_size=100';
   static const walletDetails = '/api/v1/wallet/details/';
   static const withdrawalFee = '/api/v1/wallet/transfers/withdrawal-fee/';
+  static const bankFee = '/api/v1/wallet/transfers/bank-fee/';
   static const updateMpin = '/api/v1/wallet/mpin/update/';
   static const transferHistory = '/api/v1/wallet/transfers/history/';
   static const walletToBankTransfer = '/api/v1/wallet/transfers/wallet-to-bank/';

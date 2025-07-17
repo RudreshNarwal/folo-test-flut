@@ -347,7 +347,7 @@ class _MpinPageState extends State<MpinPage> {
                 }
                 if (state is TransferFailedState) {
                   GetFolo.dismissSnackBar(context);
-                  GetFolo.errorSnackBar(context, content: state.message);
+                  GetFolo.errorSnackBar(context, content: "Your request could not be completed. This may be due to an incorrect MPIN or a temporary technical issue.");
                 }
               },
               builder: (context, state) {

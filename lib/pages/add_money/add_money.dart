@@ -232,11 +232,15 @@ class _AddMoneyPageState extends State<AddMoneyPage> {
                       walletId = state.wallet.walletId;
                     }
                     if (state is MoneyAddedState) {
+                      if(mounted){
                       GetFolo.successSnackBar(context, content: state.topUpResponse.message);
                       Get.toNamed(AppRouter.addMoneyStatusPageRoute,
                           parameters: {Keys.walletId: walletId.toString(), Keys.paymentId: state.topUpResponse.transaction.paymentId.toString()});
+                      }
                     } else if (state is AddingMoneyErrorState) {
-                      GetFolo.errorSnackBar(context, content: state.message);
+                     if(mounted){
+                       GetFolo.errorSnackBar(context, content: state.message);
+                     }
                     }
                   }, builder: (context, state) {
                     final bool isProcessing = state is AddingMoneyState;
