@@ -24,8 +24,8 @@ class ReceiveMoneyPage extends StatefulWidget {
 
 class _ReceiveMoneyPageState extends State<ReceiveMoneyPage> {
   final String userName = GetFolo.user().firstName + " " + GetFolo.user().lastName;
-  final String bankCode = '031';
-  final String branchCode = '019';
+  final String bankCode = '0052';
+  final String branchCode = '118';
   final Map<String, dynamic> walletDetails = {};
   String? _qrData;
   final screenshotController = ScreenshotController();

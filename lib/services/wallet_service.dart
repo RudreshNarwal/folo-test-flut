@@ -106,21 +106,15 @@ class WalletService {
     }
   }
 
-  Future<List<WalletHistoryResponse>> getTransferHistory({
-    int page = 1, 
-    int pageSize = 40
-  }) async {
+  Future<List<WalletHistoryResponse>> getTransferHistory({int page = 1, int pageSize = 40}) async {
     try {
       final queryParams = {
         'page': page.toString(),
         'page_size': pageSize.toString(),
       };
-      
-      final response = await _client.get(
-        Endpoint.transferHistory,
-        queryParameters: queryParams,
-      );
-      
+
+      final response = await _client.get(Endpoint.transferHistory, queryParameters: queryParams);
+
       final data = response.data['results'] as List;
       return data.map((e) => WalletHistoryResponse.fromJson(e)).toList();
     } on DioException catch (e) {
@@ -220,12 +214,12 @@ class WalletService {
         'page': page.toString(),
         'page_size': pageSize.toString(),
       };
-      
+
       final response = await _client.get(
         Endpoint.walletHistory,
         queryParameters: queryParams,
       );
-      
+
       return PaginatedWalletHistoryResponse.fromJson(response.data);
     } on DioException catch (e) {
       throw ApiException(e.message);
