@@ -8,7 +8,6 @@ import 'package:folomoney/app_router.dart';
 import 'package:folomoney/config/images.dart';
 import 'package:folomoney/layout/device.dart';
 import 'package:folomoney/models/cr_response.dart';
-import 'package:folomoney/reactive/blocs/tu/tu_bloc.dart';
 import 'package:folomoney/reactive/blocs/wallet/wallet_bloc.dart';
 import 'package:folomoney/utilities/get_folo.dart';
 import 'package:folomoney/widgets/folo_button.dart';

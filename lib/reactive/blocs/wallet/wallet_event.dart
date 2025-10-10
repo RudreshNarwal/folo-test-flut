@@ -87,7 +87,6 @@ class GetWalletHistoryEvent extends WalletEvent {
 
 class MakeTransferEvent extends WalletEvent {
   final String transferType; // 'wallet', 'mpesa', 'bank'
-  final String mpin;
   final double amount;
   final String description;
 
@@ -104,7 +103,6 @@ class MakeTransferEvent extends WalletEvent {
 
   MakeTransferEvent({
     required this.transferType,
-    required this.mpin,
     required this.amount,
     required this.description,
     this.toWalletId,
@@ -112,6 +110,16 @@ class MakeTransferEvent extends WalletEvent {
     this.contactName,
     this.beneficiaryId,
     this.reference,
+  });
+}
+
+class VerifyScaAndRetryTransferEvent extends WalletEvent {
+  final String intentId;
+  final String otp;
+
+  VerifyScaAndRetryTransferEvent({
+    required this.intentId,
+    required this.otp,
   });
 }
 

@@ -3,11 +3,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:folomoney/layout/device.dart';
-import 'package:folomoney/pages/auth/signup/additional_details.dart';
 import 'package:folomoney/pages/auth/signup/create_account.dart';
 import 'package:folomoney/pages/auth/signup/photo_upload.dart';
 import 'package:folomoney/pages/auth/signup/upload_national_id.dart';
-import 'package:folomoney/pages/auth/signup/user_address.dart';
 import 'package:folomoney/reactive/blocs/user/user_bloc.dart';
 import 'package:get/get.dart';
 

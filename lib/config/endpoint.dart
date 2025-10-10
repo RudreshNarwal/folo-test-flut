@@ -43,6 +43,7 @@ class Endpoint {
   static const walletToMpesaTransfer = '/api/v1/wallet/transfers/wallet-to-mpesa/';
   static const transactionStatus = '/api/v1/wallet/transactions/:transaction_id/status/';
   static const walletHistory = '/api/v1/wallet/history/';
+  static const scaUpgradeJwt = '/api/v1/wallet/sca/upgrade-jwt/';
   
   //Beneficiary
   static const beneficiaries = '/api/v1/wallet/beneficiaries/';

@@ -1,6 +1,5 @@
 import 'package:folomoney/config/keys.dart';
 import 'package:json_annotation/json_annotation.dart';
-import 'package:folomoney/models/beneficiary_response.dart';
 
 part 'transfer_response.g.dart';
 

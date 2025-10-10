@@ -224,3 +224,29 @@ class GettingTransactionStatusErrorState extends WalletState {
   GettingTransactionStatusErrorState({required this.message});
 }
 
+ // SCA states
+class ScaChallengeRequiredState extends WalletState {
+  final ScaChallengeData scaChallenge;
+  final String transactionId;
+  final String transferType;
+  final Map<String, dynamic> originalParams;
+
+  ScaChallengeRequiredState({
+    required this.scaChallenge,
+    required this.transactionId,
+    required this.transferType,
+    required this.originalParams,
+  });
+
+  List<Object> get props => [scaChallenge, transactionId, transferType, originalParams];
+}
+
+class UpgradingJwtState extends WalletState {}
+
+class UpgradingJwtErrorState extends WalletState {
+  final String message;
+
+  UpgradingJwtErrorState({required this.message});
+
+  List<Object> get props => [message];
+}

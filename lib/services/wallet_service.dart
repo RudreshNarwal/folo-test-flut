@@ -5,6 +5,7 @@ import 'package:folomoney/models/transaction_response.dart';
 import 'package:folomoney/models/paginated_wallet_history_response.dart';
 import 'package:folomoney/models/transaction_status_response.dart';
 import 'package:folomoney/models/transfer_response.dart';
+import 'package:folomoney/models/sca_challenge_response.dart';
 
 import '../config/endpoint.dart';
 import '../config/keys.dart';
@@ -128,7 +129,6 @@ class WalletService {
     required String transferType,
     required String description,
     required String reference,
-    required String mpin,
   }) async {
     try {
       final response = await _client.post(
@@ -139,11 +139,21 @@ class WalletService {
           'transfer_type': transferType,
           'description': description,
           'reference': reference,
-          'mpin': mpin,
         },
       );
       return TransferResponse.fromJson(response.data);
     } on DioException catch (e) {
+      // Check for SCA challenge in 403 response
+      if (e.response?.statusCode == 403 && 
+          e.response?.data != null &&
+          e.response?.data['error'] == 'SCA challenge required') {
+        final scaError = ScaErrorResponse.fromJson(e.response!.data);
+        throw ScaChallengeException(
+          scaChallenge: scaError.scaChallenge,
+          transactionId: scaError.transactionId,
+          message: scaError.message,
+        );
+      }
       throw ApiException(e.message);
     }
   }
@@ -152,7 +162,6 @@ class WalletService {
     required int toWalletId,
     required double amount,
     required String description,
-    required String mpin,
   }) async {
     try {
       final response = await _client.post(
@@ -161,11 +170,21 @@ class WalletService {
           'to_wallet_id': toWalletId,
           'amount': amount,
           'description': description,
-          'mpin': mpin,
         },
       );
       return TransferResponse.fromJson(response.data);
     } on DioException catch (e) {
+      // Check for SCA challenge in 403 response
+      if (e.response?.statusCode == 403 && 
+          e.response?.data != null &&
+          e.response?.data['error'] == 'SCA challenge required') {
+        final scaError = ScaErrorResponse.fromJson(e.response!.data);
+        throw ScaChallengeException(
+          scaChallenge: scaError.scaChallenge,
+          transactionId: scaError.transactionId,
+          message: scaError.message,
+        );
+      }
       throw ApiException(e.message);
     }
   }
@@ -173,7 +192,6 @@ class WalletService {
   Future<TransferResponse> walletToMpesaTransfer({
     required double amount,
     required String phoneNumber,
-    required String mpin,
     required String contactName,
     required String description,
   }) async {
@@ -183,13 +201,23 @@ class WalletService {
         data: {
           'amount': amount.toString(),
           'phone_number': phoneNumber,
-          'mpin': mpin,
           'contact_name': contactName,
           'description': description,
         },
       );
       return TransferResponse.fromJson(response.data);
     } on DioException catch (e) {
+      // Check for SCA challenge in 403 response
+      if (e.response?.statusCode == 403 && 
+          e.response?.data != null &&
+          e.response?.data['error'] == 'SCA challenge required') {
+        final scaError = ScaErrorResponse.fromJson(e.response!.data);
+        throw ScaChallengeException(
+          scaChallenge: scaError.scaChallenge,
+          transactionId: scaError.transactionId,
+          message: scaError.message,
+        );
+      }
       throw ApiException(e.message);
     }
   }
@@ -222,6 +250,42 @@ class WalletService {
 
       return PaginatedWalletHistoryResponse.fromJson(response.data);
     } on DioException catch (e) {
+      throw ApiException(e.message);
+    }
+  }
+
+  Future<TransferResponse> upgradeJwt({
+    required String intentId,
+    required String otp,
+  }) async {
+    try {
+      final response = await _client.post(
+        Endpoint.scaUpgradeJwt,
+        data: {
+          'intent_id': intentId,
+          'otp': otp,
+        },
+      );
+      // Backend now handles JWT upgrade and transfer retry internally
+      // Returns the complete transfer result
+      return TransferResponse.fromJson(response.data);
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      if (status == 401) {
+        throw ApiException('Authentication credentials were not provided. Please sign in again.');
+      }
+      if (status == 400) {
+        // Try to surface server message for invalid OTP or validation errors
+        final data = e.response?.data;
+        final msg = (data is Map<String, dynamic>)
+            ? (data['message'] ??
+                data['detail'] ??
+                data['error'] ??
+                e.message ??
+                'Invalid request')
+            : (e.message ?? 'Invalid request');
+        throw ApiException(msg.toString());
+      }
       throw ApiException(e.message);
     }
   }

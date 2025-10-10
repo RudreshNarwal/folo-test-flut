@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:folomoney/models/transaction_response.dart';
-import 'package:folomoney/models/paginated_wallet_history_response.dart';
 import 'package:folomoney/models/transaction_status_response.dart';
 import 'package:folomoney/models/transfer_response.dart';
+import 'package:folomoney/models/sca_challenge_response.dart';
+import 'package:folomoney/models/api_exception.dart';
 import '../../../models/top_up_response.dart';
 import '../../../models/topup_status_response.dart';
 import '../../../models/wallet_details_response.dart';
@@ -29,6 +30,7 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
     on<GetWalletHistoryEvent>(_onGetWalletHistoryEvent);
     on<MakeTransferEvent>(_onMakeTransferEvent);
     on<GetTransactionStatusEvent>(_onGetTransactionStatusEvent);
+    on<VerifyScaAndRetryTransferEvent>(_onVerifyScaAndRetryTransferEvent);
   }
 
   final _walletService = WalletService();
@@ -140,34 +142,63 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
 
   Future<void> _onMakeTransferEvent(MakeTransferEvent event, Emitter<WalletState> emit) async {
     emit(TransferInProgressState());
+    // Declare outside try so it's available in catch for SCA flow
+    Map<String, dynamic> transferParams = {};
     try {
       late TransferResponse response;
-      if (event.transferType == 'bank') {
+      final String type = event.transferType;
+
+      if (type == 'bank') {
+        transferParams = {
+          'beneficiary_id': event.beneficiaryId,
+          'amount': event.amount,
+          'transfer_type': 'PESALINK',
+          'description': event.description,
+          'reference': event.reference,
+        };
         response = await _walletService.walletToBankTransfer(
           beneficiaryId: event.beneficiaryId!,
           amount: event.amount,
           transferType: 'PESALINK',
           description: event.description,
           reference: event.reference!,
-          mpin: event.mpin,
         );
-      } else if (event.transferType == 'wallet') {
+      } else if (type == 'wallet') {
+        transferParams = {
+          'to_wallet_id': event.toWalletId,
+          'amount': event.amount,
+          'description': event.description,
+        };
         response = await _walletService.walletToWalletTransfer(
           toWalletId: event.toWalletId!,
           amount: event.amount,
           description: event.description,
-          mpin: event.mpin,
         );
-      } else if (event.transferType == 'mpesa') {
+      } else if (type == 'mpesa') {
+        transferParams = {
+          'amount': event.amount.toString(),
+          'phone_number': event.phoneNumber,
+          'contact_name': event.contactName,
+          'description': event.description,
+        };
         response = await _walletService.walletToMpesaTransfer(
           amount: event.amount,
           phoneNumber: event.phoneNumber!,
-          mpin: event.mpin,
           contactName: event.contactName!,
           description: event.description,
         );
+      } else {
+        throw Exception('Unsupported transfer type');
       }
+
       emit(TransferSuccessfulState(transferResponse: response));
+    } on ScaChallengeException catch (e) {
+      emit(ScaChallengeRequiredState(
+        scaChallenge: e.scaChallenge,
+        transactionId: e.transactionId,
+        transferType: event.transferType,
+        originalParams: transferParams,
+      ));
     } on Exception catch (e) {
       emit(TransferFailedState(message: e.toString()));
     }
@@ -181,6 +212,23 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
       emit(TransactionStatusReceivedState(statusResponse: response));
     } on Exception catch (e) {
       emit(GettingTransactionStatusErrorState(message: e.toString()));
+    }
+  }
+
+  Future<void> _onVerifyScaAndRetryTransferEvent(
+      VerifyScaAndRetryTransferEvent event, Emitter<WalletState> emit) async {
+    emit(UpgradingJwtState());
+    try {
+      // Backend handles JWT upgrade and transfer retry internally
+      // Returns the complete transfer result directly
+      final transferResponse = await _walletService.upgradeJwt(
+        intentId: event.intentId,
+        otp: event.otp,
+      );
+
+      emit(TransferSuccessfulState(transferResponse: transferResponse));
+    } on Exception catch (e) {
+      emit(UpgradingJwtErrorState(message: e.toString()));
     }
   }
 

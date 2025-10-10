@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:folomoney/config/colors.dart';
 
 const lightColorScheme = ColorScheme(
   brightness: Brightness.light,

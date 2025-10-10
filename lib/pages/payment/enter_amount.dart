@@ -8,6 +8,9 @@ import 'package:folomoney/widgets/loader.dart';
 import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
 
+import 'dart:convert';
+import 'package:folomoney/utilities/get_folo.dart';
+
 import '../../config/keys.dart';
 import '../../reactive/blocs/wallet/wallet_bloc.dart';
 
@@ -123,6 +126,34 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
               _isLoading = false;
             });
             // Handle error
+          } else if (state is TransferSuccessfulState) {
+            Get.offAllNamed(
+              AppRouter.paymentStatusPageRoute,
+              parameters: {
+                Keys.transaction_id: state.transferResponse.transactionId,
+                Keys.amount: state.transferResponse.amount?.toString() ?? _amountString ?? '0',
+                Keys.currency: GetFolo.wallet().currency,
+              },
+            );
+          } else if (state is TransferFailedState) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Transfer failed. Please try again.')),
+            );
+          } else if (state is ScaChallengeRequiredState) {
+            // Wait for bottom sheet to close before navigating to OTP page
+            Future.delayed(const Duration(milliseconds: 300), () {
+              Get.toNamed(
+                AppRouter.otpVerificationPageRoute,
+                parameters: {
+                  Keys.intentId: state.scaChallenge.intentId,
+                  Keys.transaction_id: state.transactionId,
+                  Keys.transferType: state.transferType,
+                  Keys.originalParams: jsonEncode(state.originalParams),
+                  Keys.recipientName: _name,
+                  Keys.amount: _amountString ?? '0',
+                },
+              );
+            });
           }
         },
         child: Scaffold(
@@ -309,6 +340,8 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
       backgroundColor: Colors.white,
       // showDragHandle: true, // Optional: Use built-in drag handle if desired
       builder: (context) {
+        bool isProcessingPayment = false;
+        
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter sheetSetState) {
             return BlocConsumer<WalletBloc, WalletState>(
@@ -321,10 +354,20 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
                   sheetSetState(() {
                     _paymentFee = 0.0;
                   });
+                } else if (state is TransferInProgressState) {
+                  sheetSetState(() {
+                    isProcessingPayment = true;
+                  });
+                } else if (state is TransferSuccessfulState || state is ScaChallengeRequiredState) {
+                  // Close the sheet - main listener will handle navigation
+                  Navigator.pop(context);
+                } else if (state is TransferFailedState) {
+                  // Close the sheet - main listener will show error
+                  Navigator.pop(context);
                 }
               },
               builder: (context, state) {
-                return _buildPaymentOptionsSheetContent(context, sheetSetState, _amountController.text);
+                return _buildPaymentOptionsSheetContent(context, sheetSetState, _amountController.text, isProcessingPayment);
               },
             );
           },
@@ -335,7 +378,7 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
 
   // --- End of bottom sheet method ---
 
-  Widget _buildPaymentOptionsSheetContent(BuildContext context, StateSetter sheetSetState, String currentAmount) {
+  Widget _buildPaymentOptionsSheetContent(BuildContext context, StateSetter sheetSetState, String currentAmount, bool isProcessingPayment) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
@@ -519,13 +562,13 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
           SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                  icon: const Icon(Icons.verified_user),
-                  label: Text('Pay Securely KES ${(double.tryParse(_amountString ?? "0") ?? 0 + _paymentFee).toStringAsFixed(2)}'),
-                  onPressed: _selectedPaymentOption == null
+                  icon: isProcessingPayment ? const SizedBox.shrink() : const Icon(Icons.verified_user),
+                  label: isProcessingPayment 
+                      ? FoloLoader() 
+                      : Text('Pay Securely KES ${(double.tryParse(_amountString ?? "0") ?? 0 + _paymentFee).toStringAsFixed(2)}'),
+                  onPressed: (_selectedPaymentOption == null || isProcessingPayment)
                       ? null
                       : () {
-                          final selectedOptionName = _selectedPaymentOption.toString().split('.').last;
-                          
                           // Determine payment type based on selected payment option
                           String paymentType = widget.paymentType ?? '';
                           if (paymentType.isEmpty) {
@@ -546,20 +589,43 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
                                 paymentType = '';
                             }
                           }
-                          
-                          Get.toNamed(AppRouter.mpinPageRoute,
-                            parameters: {
-                              Keys.name: _name, 
-                              Keys.accountNumber: _account,
-                              Keys.recipientPhone: _phoneNumber,
-                              Keys.amount: _amountString ?? '', 
-                              Keys.paymentOption: selectedOptionName, 
-                              Keys.description: _messageController.text,
-                              Keys.toWalletId: widget.walletId?.toString() ?? '',
-                              'beneficiaryId': widget.beneficiaryId?.toString() ?? '',
-                              'bankName': widget.bankName ?? '',
-                              'paymentType': paymentType,
-                            });
+
+                          final amountVal = double.tryParse(_amountString ?? '0') ?? 0;
+
+                          if (paymentType == 'bank' && widget.beneficiaryId != null) {
+                            context.read<WalletBloc>().add(
+                              MakeTransferEvent(
+                                transferType: 'bank',
+                                beneficiaryId: widget.beneficiaryId,
+                                amount: amountVal,
+                                description: _messageController.text.isEmpty ? 'Bank transfer' : _messageController.text,
+                                reference: 'REF${DateTime.now().millisecondsSinceEpoch}',
+                              ),
+                            );
+                          } else if (paymentType == 'wallet' && widget.walletId != null) {
+                            context.read<WalletBloc>().add(
+                              MakeTransferEvent(
+                                transferType: 'wallet',
+                                toWalletId: widget.walletId,
+                                amount: amountVal,
+                                description: _messageController.text.isEmpty ? 'Wallet transfer' : _messageController.text,
+                              ),
+                            );
+                          } else if (paymentType == 'mpesa' && _phoneNumber.isNotEmpty) {
+                            context.read<WalletBloc>().add(
+                              MakeTransferEvent(
+                                transferType: 'mpesa',
+                                amount: amountVal,
+                                phoneNumber: _phoneNumber,
+                                contactName: _name,
+                                description: _messageController.text.isEmpty ? 'M-Pesa transfer' : _messageController.text,
+                              ),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Invalid payment selection.')),
+                            );
+                          }
                         })),
           const SizedBox(height: 8)
         ]));

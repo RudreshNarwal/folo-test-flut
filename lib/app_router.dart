@@ -22,6 +22,7 @@ import 'package:folomoney/pages/payment/mpin.dart';
 import 'package:folomoney/pages/payment/pay_via_phone/pay_via_phone.dart';
 import 'package:folomoney/pages/payment/payment_history.dart';
 import 'package:folomoney/pages/payment/payment_status.dart';
+import 'package:folomoney/pages/payment/otp_verification.dart';
 import 'package:folomoney/pages/payment/person/person_history.dart';
 import 'package:folomoney/pages/payment/qr/scan_qr_page.dart';
 import 'package:folomoney/pages/receiveMoney/receive_money.dart';
@@ -67,6 +68,7 @@ class AppRouter {
   static const scanQrPageRoute = '/scan-qr';
   static const enterAmountPageRoute = '/enter-amount';
   static const mpinPageRoute = '/enter-mpin';
+  static const otpVerificationPageRoute = '/otp-verification';
   static const payViaPhoneRoute = '/pay-via-phone';
   static const payToBankRoute = '/pay-to-bank';
   static const paymentHistoryRoute = '/payment-history';
@@ -216,6 +218,24 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       final name = queryParams['personName'];
       final number = queryParams['phoneNumber'];
       return _getPageRoute(PersonHistoryPage(personName: name!, phoneNumber: number!), settings);
+    case AppRouter.otpVerificationPageRoute:
+      final intentId = queryParams[Keys.intentId]!;
+      final transactionId = queryParams[Keys.transaction_id]!;
+      final transferType = queryParams[Keys.transferType]!;
+      final recipientName = queryParams[Keys.recipientName] ?? '';
+      final amount = queryParams[Keys.amount] ?? '';
+      final originalParams = queryParams[Keys.originalParams] ?? '{}';
+      return _getPageRoute(
+        OtpVerificationPage(
+          intentId: intentId,
+          transactionId: transactionId,
+          transferType: transferType,
+          recipientName: recipientName,
+          amount: amount,
+          originalParams: originalParams,
+        ),
+        settings,
+      );
     default:
       return generateRoute(const RouteSettings(name: AppRouter.introPageRoute));
   }

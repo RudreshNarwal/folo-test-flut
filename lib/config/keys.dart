@@ -115,4 +115,13 @@ class Keys {
   static const bankNameParam = 'bankName';
   static const paymentType = 'paymentType';
   static const phoneNumber = 'phoneNumber';
+  static const requiresSca = 'requires_sca';
+  static const intentId = 'intent_id';
+  static const scaType = 'sca_type';
+  static const scaChallenge = 'sca_challenge';
+  static const upgradedJwt = 'upgraded_jwt';
+  static const sessionId = 'session_id';
+  static const expiresAt = 'expires_at';
+  static const originalParams = 'original_params';
+  static const recipientName = 'recipient_name';
 }

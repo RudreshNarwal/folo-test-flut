@@ -30,10 +30,19 @@ class AppInterceptor extends QueuedInterceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     if (err.response != null && err.response!.statusCode == 403) {
-      try {
-        Preferences.remove(Keys.token);
-      } on Exception {
-        // do nothing
+      // Check if it's an SCA challenge - if so, DON'T remove token
+      final data = err.response?.data;
+      final isScaChallenge = data != null && 
+                            data is Map<String, dynamic> && 
+                            data['error'] == 'SCA challenge required';
+      
+      if (!isScaChallenge) {
+        // Only remove token for actual auth failures
+        try {
+          Preferences.remove(Keys.token);
+        } on Exception {
+          // do nothing
+        }
       }
     }
     handler.next(err);

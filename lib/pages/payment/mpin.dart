@@ -84,7 +84,6 @@ class _MpinPageState extends State<MpinPage> {
           amount: double.parse(widget.amount),
           description: widget.description.isEmpty ? 'Transfer to bank' : widget.description,
           reference: 'REF${DateTime.now().millisecondsSinceEpoch}',
-          mpin: pin,
         ),
       );
     } else if (widget.paymentType == 'wallet' && widget.toWalletId.isNotEmpty) {
@@ -94,7 +93,6 @@ class _MpinPageState extends State<MpinPage> {
           toWalletId: int.parse(widget.toWalletId),
           amount: double.parse(widget.amount),
           description: widget.description.isEmpty ? 'Transfer to wallet' : widget.description,
-          mpin: pin,
         ),
       );
     } else if (widget.paymentType == 'mpesa' && widget.recipientPhone.isNotEmpty) {
@@ -105,7 +103,6 @@ class _MpinPageState extends State<MpinPage> {
           phoneNumber: widget.recipientPhone,
           contactName: widget.recipientName,
           description: widget.description.isEmpty ? 'Transfer to M-Pesa' : widget.description,
-          mpin: pin,
         ),
       );
       } else {

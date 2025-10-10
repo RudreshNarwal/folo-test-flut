@@ -28,7 +28,6 @@ void main() async {
   );
   await Preferences.instance;
   // initNoInternetListener(); // Initializing connectivity singleton
-
   runApp(const FoloApp());
 }
 
