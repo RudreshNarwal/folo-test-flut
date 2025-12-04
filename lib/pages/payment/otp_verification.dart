@@ -187,7 +187,7 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
                     });
                   },
                   onCompleted: (value) {
-                    _submitOtp(value);
+                    // _submitOtp(value);
                   },
                   beforeTextPaste: (text) => false,
                 ),

@@ -4,6 +4,7 @@ class Endpoint {
   static const website = 'https://folomoney.com';
 
   static const baseUrl = 'https://dev-api.folo.money';
+  // static const baseUrl = 'http://127.0.0.1:8000/';
 
   //Auth
   static const sendOtp = '/api/v1/auth/send_otp/';
@@ -16,7 +17,6 @@ class Endpoint {
   static const userDocumentUpload = '/api/v1/user/upload-document/';
   static const finaliseRegistrationWithDtb = '/api/v1/wallet/finalize-registration/';
   static const analyzeNationalId = '/api/v1/user/analyze-id/';
-
   //TU
   static const getCreditScore = '/api/v1/tu/check_credit_risk/';
   static const registerForTu = '/api/v1/tu/register/';

@@ -616,7 +616,7 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
                               MakeTransferEvent(
                                 transferType: 'mpesa',
                                 amount: amountVal,
-                                phoneNumber: _phoneNumber,
+                                phoneNumber: _phoneNumber.startsWith('254') ? _phoneNumber : '254$_phoneNumber',
                                 contactName: _name,
                                 description: _messageController.text.isEmpty ? 'M-Pesa transfer' : _messageController.text,
                               ),
