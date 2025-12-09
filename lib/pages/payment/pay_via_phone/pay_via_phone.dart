@@ -13,8 +13,9 @@ class RecentContact {
   final String name;
   final String? avatarUrl;
   final String initials;
+  final String phoneNumber;
 
-  RecentContact({required this.name, this.avatarUrl})
+  RecentContact({required this.name, this.avatarUrl, required this.phoneNumber})
       : initials = name.isNotEmpty ? name.trim().split(' ').map((l) => l.isNotEmpty ? l[0] : '').take(2).join().toUpperCase() : '';
 }
 
@@ -551,6 +552,7 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
                                         // Convert Person model to RecentContact model
                                         final recentContact = RecentContact(
                                           name: persons[index].name,
+                                            phoneNumber: persons[index].phoneNumber
                                           // We could also use avatarUrl from API if available
                                         );
                                         return _buildAnimatedContactItem(recentContact, theme);
@@ -614,11 +616,7 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
     return GestureDetector(
       onTap: () {
         // Navigate to enter amount page with contact details
-        Get.toNamed(AppRouter.enterAmountPageRoute, parameters: {
-          'name': recent.name,
-          'phoneNumber': '+254123456789', // Example - in real app, get from recent contacts data
-          'paymentType': 'mpesa',
-        });
+        Get.toNamed(AppRouter.personHistoryRoute, parameters: {'personName': recent.name, 'phoneNumber': recent.phoneNumber});
       },
       onTapDown: (_) => _animationController.forward(),
       onTapUp: (_) => _animationController.reverse(),
