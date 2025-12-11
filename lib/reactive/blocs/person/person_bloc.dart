@@ -17,9 +17,7 @@ class PersonBloc extends Bloc<PersonEvent, PersonState> {
   final _personService = PersonService();
 
   Future<void> _onFetchRecentPersonsEvent(
-    FetchRecentPersonsEvent event, 
-    Emitter<PersonState> emit
-  ) async {
+      FetchRecentPersonsEvent event, Emitter<PersonState> emit) async {
     emit(FetchingRecentPersonsState());
     try {
       final persons = await _personService.getRecentPersons();
@@ -49,17 +47,57 @@ class PersonBloc extends Bloc<PersonEvent, PersonState> {
     FetchPersonHistoryEvent event,
     Emitter<PersonState> emit,
   ) async {
-    emit(FetchingPersonHistoryState());
+    // If loading more, emit loading more state with existing transactions
+    if (event.loadMore && state is PersonHistoryFetchedState) {
+      final currentState = state as PersonHistoryFetchedState;
+      emit(LoadingMorePersonHistoryState(
+        existingHistory: currentState.historyResponse,
+      ));
+    } else {
+      emit(FetchingPersonHistoryState());
+    }
+
     try {
-      final cleanedPhoneNumber = event.phoneNumber
-          .replaceAll('+', '')
-          .replaceAll(' ', '')
-          .replaceAll(RegExp(r'[^0-9]'), '');
-          
-      final historyResponse = await _personService.fetchPersonHistory(phoneNumber: cleanedPhoneNumber);
-      emit(PersonHistoryFetchedState(historyResponse: historyResponse));
+      final historyResponse = await _personService.fetchPersonHistory(
+        contactId: event.contactId,
+        page: event.page,
+        pageSize: event.pageSize,
+      );
+
+      // Determine if there are more pages
+      // Logic: if count > results.length or if next URL is present
+      // But simpler logic for infinite scroll often relies on returned list size == pageSize
+      // API documentation says 'next' is null if no more pages.
+      final hasMore = historyResponse.next != null;
+
+      // If loading more, append to existing transactions
+      PersonHistoryResponse finalResponse;
+      if (event.loadMore && state is LoadingMorePersonHistoryState) {
+        final loadingState = state as LoadingMorePersonHistoryState;
+
+        // Create a new response with merged results
+        final mergedResults = [
+          ...loadingState.existingHistory.results,
+          ...historyResponse.results
+        ];
+
+        finalResponse = PersonHistoryResponse(
+          count: historyResponse.count, // Use latest count
+          next: historyResponse.next,
+          previous: historyResponse.previous,
+          results: mergedResults,
+        );
+      } else {
+        finalResponse = historyResponse;
+      }
+
+      emit(PersonHistoryFetchedState(
+        historyResponse: finalResponse,
+        hasMore: hasMore,
+        currentPage: event.page,
+      ));
     } catch (e) {
       emit(FetchingPersonHistoryErrorState(error: e.toString()));
     }
   }
-} 
+}

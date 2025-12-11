@@ -40,12 +40,24 @@ class FetchingPersonHistoryState extends PersonState {}
 
 class PersonHistoryFetchedState extends PersonState {
   final PersonHistoryResponse historyResponse;
+  final bool hasMore;
+  final int currentPage;
 
-  PersonHistoryFetchedState({required this.historyResponse});
+  PersonHistoryFetchedState({
+    required this.historyResponse,
+    this.hasMore = false,
+    this.currentPage = 1,
+  });
+}
+
+class LoadingMorePersonHistoryState extends PersonState {
+  final PersonHistoryResponse existingHistory;
+
+  LoadingMorePersonHistoryState({required this.existingHistory});
 }
 
 class FetchingPersonHistoryErrorState extends PersonState {
   final String error;
 
   FetchingPersonHistoryErrorState({required this.error});
-} 
+}

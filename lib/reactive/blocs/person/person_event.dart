@@ -15,7 +15,17 @@ class CheckContactWalletEvent extends PersonEvent {
 }
 
 class FetchPersonHistoryEvent extends PersonEvent {
-  final String phoneNumber;
+  final int contactId;
+  final int page;
+  final int pageSize;
+  final bool loadMore;
 
-  FetchPersonHistoryEvent({required this.phoneNumber});
-} 
+  FetchPersonHistoryEvent({
+    required this.contactId,
+    this.page = 1,
+    this.pageSize = 10,
+    this.loadMore = false,
+  });
+
+  // Adding props for equality check if using Equatable (PersonEvent is likely extending Equatable implicitly or explicitly in other blocs, good practice)
+}

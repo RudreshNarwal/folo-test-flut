@@ -12,7 +12,7 @@ class PersonService {
   Future<List<RecentPersonResponse>> getRecentPersons() async {
     try {
       final response = await _client.get(Endpoint.recentContacts);
-      
+
       final data = response.data as List;
       return data.map((e) => RecentPersonResponse.fromJson(e)).toList();
     } on DioException catch (e) {
@@ -38,12 +38,16 @@ class PersonService {
     }
   }
 
-  Future<PersonHistoryResponse> fetchPersonHistory({required String phoneNumber}) async {
+  Future<PersonHistoryResponse> fetchPersonHistory({
+    required int contactId,
+    int page = 1,
+    int pageSize = 10,
+  }) async {
     try {
       final response = await _client.get(
-        '${Endpoint.contactsBase}/$phoneNumber/history/',
+        '${Endpoint.contactsBase}/$contactId/history/?page=$page&page_size=$pageSize',
       );
-      
+
       // Handle case where API returns an empty array []
       if (response.data is List && (response.data as List).isEmpty) {
         // Return empty response object
@@ -54,10 +58,10 @@ class PersonService {
           results: [],
         );
       }
-      
+
       return PersonHistoryResponse.fromJson(response.data);
     } catch (e) {
       throw Exception('Failed to fetch contact history: $e');
     }
   }
-} 
+}
