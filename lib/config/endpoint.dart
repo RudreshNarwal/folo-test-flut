@@ -3,8 +3,8 @@ class Endpoint {
 
   static const website = 'https://folomoney.com';
 
-  // static const baseUrl = 'https://dev-api.folo.money';
-  static const baseUrl = 'http://127.0.0.1:8000/';
+  static const baseUrl = 'https://dev-api.folo.money';
+  // static const baseUrl = 'http://127.0.0.1:8000/';
 
   //Auth
   static const sendOtp = '/api/v1/auth/send_otp/';
