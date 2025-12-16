@@ -490,7 +490,7 @@ class _EnterAmountPageState extends State<EnterAmountPage> {
                     if (widget.paymentType == 'bank') 
                       buildPaymentOptionTile(
                         value: PaymentOption.pesaLink,
-                        title: "PesaLink Transfer",
+                        title: "Bank Transfer",
                         leadingIcon: CircleAvatar(
                           backgroundColor: Colors.orange.shade100,
                           child: Text("P", style: TextStyle(color: Colors.orange.shade900, fontWeight: FontWeight.bold)),

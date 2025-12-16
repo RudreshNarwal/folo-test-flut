@@ -727,6 +727,8 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
         return 'Wallet Top-Up';
       case 'WALLET_TO_PESALINK':
         return 'Bank Transfer ';
+      case 'WALLET_TO_IFT':
+        return 'Bank Transfer ';
       case 'WALLET_TO_MPESA':
         return 'M-Pesa Transfer';
       case 'WALLET_TO_AIRTEL':
@@ -748,8 +750,8 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
 
     if (transaction.transactionType == 'TOPUP' || (transaction.transactionType =="ADJUSTMENT" &&  transaction.description == 'Wallet Top-Up')) {
       return colorScheme.primaryContainer;
-    } else if (transaction.transactionType.contains('PESALINK')) {
-      return colorScheme.secondaryContainer;
+    } else if (transaction.transactionType.contains('PESALINK') || transaction.transactionType.contains('IFT')) {
+      return const Color(0xFFC5D5EC);
     } else if (transaction.transactionType.contains('MPESA')) {
       return const Color(0xFFE8F5E9); // Light green for M-Pesa
     } else {
@@ -762,7 +764,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
 
     if (transaction.transactionType == 'TOPUP' || (transaction.transactionType =="ADJUSTMENT" &&  transaction.description == 'Wallet Top-Up')) {
       iconData = Icons.add_circle_outline;
-    } else if (transaction.transactionType.contains('PESALINK')) {
+    } else if (transaction.transactionType.contains('PESALINK') || transaction.transactionType.contains('IFT')) {
       iconData = Icons.account_balance;
     } else if (transaction.transactionType.contains('MPESA')) {
       iconData = Icons.phone_android;
@@ -791,8 +793,8 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
 
     if (transaction.transactionType == 'TOPUP' || (transaction.transactionType =="ADJUSTMENT" &&  transaction.description == 'Wallet Top-Up')) {
       return colorScheme.onPrimaryContainer;
-    } else if (transaction.transactionType.contains('PESALINK')) {
-      return colorScheme.onSecondaryContainer;
+    } else if (transaction.transactionType.contains('PESALINK') || transaction.transactionType.contains('IFT')) {
+      return const Color(0xFF1B445E);
     } else if (transaction.transactionType.contains('MPESA')) {
       return const Color(0xFF1B5E20); // Dark green for M-Pesa
     } else {
