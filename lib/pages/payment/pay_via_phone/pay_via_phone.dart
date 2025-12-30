@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter_contacts_service/flutter_contacts_service.dart';
@@ -98,7 +99,12 @@ class _PayByPhonePageState extends State<PayByPhonePage> with SingleTickerProvid
 
     if (status.isGranted) {
       _fetchContacts();
-    } else if (status.isDenied) {
+    } else if (status.isPermanentlyDenied) {
+      // Permanently denied - show settings dialog directly
+      _showSettingsDialog();
+    } else {
+      // Handle denied, restricted, limited, or not determined states
+      // On iOS, initial state is 'notDetermined', on Android it's 'denied'
       _showPermissionDialog();
     }
   }
