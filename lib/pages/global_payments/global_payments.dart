@@ -13,17 +13,22 @@ class GlobalPaymentsPage extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      backgroundColor: colorScheme.surface,
+      backgroundColor: const Color(0xffF2F8FF),
       appBar: AppBar(
         title: Text('Global',
-            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
+            style:
+                textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
         centerTitle: false,
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.help_outline_rounded, size: 22),
-            onPressed: () => _showHelpSheet(context),
+            icon: const Icon(Icons.notifications_outlined, size: 24),
+            onPressed: () {},
+          ),
+          IconButton(
+            icon: const Icon(Icons.search, size: 24),
+            onPressed: () {},
           ),
         ],
       ),
@@ -33,86 +38,26 @@ class GlobalPaymentsPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Hero banner
-              _buildHeroBanner(context, colorScheme, textTheme),
+              // Main Balance Card
+              _buildBalanceCard(context, colorScheme, textTheme),
 
               const SizedBox(height: 24),
 
-              // Section title
+              // Action Buttons Row
+              _buildActionButtonsRow(context, colorScheme, textTheme),
+
+              const SizedBox(height: 32),
+
+              // Recent Activity Section
               Text(
-                'Services',
+                'Recent Activity',
                 style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                   color: colorScheme.onSurface,
                 ),
               ),
-
               const SizedBox(height: 16),
-
-              // Feature grid
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.1,
-                children: [
-                  _buildFeatureCard(
-                    context: context,
-                    icon: Icons.flight_takeoff_rounded,
-                    label: 'Send',
-                    subtitle: 'To 150+ countries',
-                    colorScheme: colorScheme,
-                    textTheme: textTheme,
-                  ),
-                  _buildFeatureCard(
-                    context: context,
-                    icon: Icons.flight_land_rounded,
-                    label: 'Receive',
-                    subtitle: 'From anywhere',
-                    colorScheme: colorScheme,
-                    textTheme: textTheme,
-                  ),
-                  _buildFeatureCard(
-                    context: context,
-                    icon: Icons.currency_exchange_rounded,
-                    label: 'Exchange',
-                    subtitle: 'Best rates',
-                    colorScheme: colorScheme,
-                    textTheme: textTheme,
-                  ),
-                  _buildFeatureCard(
-                    context: context,
-                    icon: Icons.account_balance_rounded,
-                    label: 'Accounts',
-                    subtitle: 'USD, EUR, GBP',
-                    colorScheme: colorScheme,
-                    textTheme: textTheme,
-                  ),
-                  _buildFeatureCard(
-                    context: context,
-                    icon: Icons.wallet_rounded,
-                    label: 'Multi-Currency',
-                    subtitle: 'Hold & manage',
-                    colorScheme: colorScheme,
-                    textTheme: textTheme,
-                  ),
-                  _buildFeatureCard(
-                    context: context,
-                    icon: Icons.notifications_active_rounded,
-                    label: 'Alerts',
-                    subtitle: 'Rate notifications',
-                    colorScheme: colorScheme,
-                    textTheme: textTheme,
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 24),
-
-              // Info card
-              _buildInfoCard(context, colorScheme, textTheme),
+              _buildRecentActivityPlaceholder(context, colorScheme, textTheme),
 
               const SizedBox(height: 80),
             ],
@@ -122,234 +67,221 @@ class GlobalPaymentsPage extends StatelessWidget {
     );
   }
 
-  Widget _buildHeroBanner(
+  Widget _buildBalanceCard(
       BuildContext context, ColorScheme colorScheme, TextTheme textTheme) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
+        color: Colors.white,
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            kPrimaryLight,
-            kPrimaryLight.withOpacity(0.8),
+            Colors.white,
+            const Color(0xFFF0F4F8), // Subtle bluish-grey tint
           ],
         ),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04), // Softer shadow
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+        border: Border.all(color: Colors.white, width: 2), // Clean white border
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: kPrimaryLight.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(Icons.public, color: kPrimaryLight, size: 16),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Global Account',
+                    style: textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                ],
+              ),
+              Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Text(
+            '\$0.00',
+            style: textTheme.displaySmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              fontSize: 40,
+              color: colorScheme.onSurface,
+              letterSpacing: -1.0,
+            ),
+          ),
+          Text(
+            'USD Balance',
+            style: textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(12),
+                  color: const Color(0xFFE8F5E9),
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Icon(
-                  Icons.public_rounded,
-                  color: Colors.white,
-                  size: 28,
+                child: Text(
+                  '4.0% APY',
+                  style: textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: Colors.green.shade700,
+                  ),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'International Payments',
-                      style: textTheme.titleMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          const WorkInProgressPage(featureName: 'Add Currency'),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Send & receive globally',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: Colors.white.withOpacity(0.9),
-                      ),
-                    ),
-                  ],
+                  );
+                },
+                child: Text(
+                  'Add funds',
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: kPrimaryLight,
+                  ),
                 ),
               ),
             ],
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionButtonsRow(
+      BuildContext context, ColorScheme colorScheme, TextTheme textTheme) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildCircularAction(context, Icons.arrow_downward_rounded, 'Receive',
+            const Color(0xFF4CAF50)), // Green
+        _buildCircularAction(context, Icons.account_balance_wallet_rounded,
+            'Wallet', const Color(0xFF2196F3)), // Blue
+        _buildCircularAction(context, Icons.arrow_upward_rounded, 'Send',
+            const Color(0xFF9C27B0)), // Purple
+        _buildCircularAction(context, Icons.credit_card_rounded, 'Card',
+            const Color(0xFFE91E63)), // Pink
+        _buildCircularAction(context, Icons.more_horiz_rounded, 'More',
+            const Color(0xFF607D8B)), // Blue Grey
+      ],
+    );
+  }
+
+  Widget _buildCircularAction(
+      BuildContext context, IconData icon, String label, Color color) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => WorkInProgressPage(featureName: label),
+          ),
+        );
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: color.withOpacity(0.1), // Tonal background
+            ),
+            child: Icon(
+              icon,
+              color: color,
+              size: 26,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildFeatureCard({
-    required BuildContext context,
-    required IconData icon,
-    required String label,
-    required String subtitle,
-    required ColorScheme colorScheme,
-    required TextTheme textTheme,
-  }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => WorkInProgressPage(featureName: label),
-            ),
-          );
-        },
-        borderRadius: BorderRadius.circular(16),
-        child: Ink(
-          decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: colorScheme.outlineVariant.withOpacity(0.5),
-              width: 1,
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    icon,
-                    color: colorScheme.onPrimaryContainer,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  label,
-                  style: textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoCard(
+  Widget _buildRecentActivityPlaceholder(
       BuildContext context, ColorScheme colorScheme, TextTheme textTheme) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 24),
       decoration: BoxDecoration(
-        color: kPrimaryLight.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: kPrimaryLight.withOpacity(0.2),
-          width: 1,
-        ),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white),
       ),
-      child: Row(
+      child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: kPrimaryLight.withOpacity(0.15),
+              color: const Color(0xFFF5F5F5),
               shape: BoxShape.circle,
             ),
             child: Icon(
-              Icons.info_outline_rounded,
-              size: 20,
-              color: kPrimaryLight,
+              Icons.history_edu_rounded,
+              size: 32,
+              color: Colors.grey.shade400,
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              'All international transfers are secured with bank-grade encryption',
-              style: textTheme.bodySmall?.copyWith(
-                color: kPrimaryLight.withOpacity(0.9),
-                fontWeight: FontWeight.w500,
-              ),
+          const SizedBox(height: 16),
+          Text(
+            'No transactions yet',
+            style: textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: colorScheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Start spending to see activity',
+            style: textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  void _showHelpSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(24),
-            topRight: Radius.circular(24),
-          ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurfaceVariant
-                      .withOpacity(0.4),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Need Help?',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Global payments features are coming soon. Contact support for more information.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Got it'),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

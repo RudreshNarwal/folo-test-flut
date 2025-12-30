@@ -34,49 +34,62 @@ class _HomePageState extends State<HomePage> {
             });
           },
         ),
-        bottomNavigationBar: NavigationBarTheme(
-          data: NavigationBarThemeData(
-            backgroundColor: colorScheme.surface,
-            indicatorColor: kPrimaryLight.withOpacity(0.15),
-            labelTextStyle: WidgetStateProperty.resolveWith((states) {
-              if (states.contains(WidgetState.selected)) {
-                return TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: kPrimaryLight,
-                );
-              }
-              return TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: colorScheme.onSurfaceVariant,
-              );
-            }),
-          ),
-          child: NavigationBar(
-            elevation: 0,
-            height: 70,
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: (index) {
-              setState(() {
-                _selectedIndex = index;
-                _pageController.jumpToPage(index);
-              });
-            },
-            destinations: [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined,
-                    color: colorScheme.onSurfaceVariant),
-                selectedIcon: Icon(Icons.home_rounded, color: kPrimaryLight),
-                label: 'Home',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.public_outlined,
-                    color: colorScheme.onSurfaceVariant),
-                selectedIcon: Icon(Icons.public_rounded, color: kPrimaryLight),
-                label: 'Global',
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, -4),
               ),
             ],
+          ),
+          child: NavigationBarTheme(
+            data: NavigationBarThemeData(
+              backgroundColor: Colors.white,
+              indicatorColor: kPrimaryLight.withOpacity(0.1),
+              labelTextStyle: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
+                  return TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: kPrimaryLight,
+                  );
+                }
+                return TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: colorScheme.onSurfaceVariant,
+                );
+              }),
+            ),
+            child: NavigationBar(
+              elevation: 0,
+              height: 70,
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: (index) {
+                setState(() {
+                  _selectedIndex = index;
+                  _pageController.jumpToPage(index);
+                });
+              },
+              destinations: [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined,
+                      color: colorScheme.onSurfaceVariant),
+                  selectedIcon: Icon(Icons.home_rounded, color: kPrimaryLight),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.public_outlined,
+                      color: colorScheme.onSurfaceVariant),
+                  selectedIcon:
+                      Icon(Icons.public_rounded, color: kPrimaryLight),
+                  label: 'Global',
+                ),
+              ],
+            ),
           ),
         ),
       ),
