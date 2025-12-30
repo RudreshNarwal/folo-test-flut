@@ -73,7 +73,7 @@ class AppRouter {
   static const payToBankRoute = '/pay-to-bank';
   static const paymentHistoryRoute = '/payment-history';
   static const personHistoryRoute = '/person-history';
-
+  static const globalPaymentsPageRoute = '/global-payments';
 
   static String getSignupRoute() {
     final countryCode = Preferences.getString(Keys.countryCode);
@@ -96,13 +96,15 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case AppRouter.landingPageRoute:
       if (Helper.isAuthenticated()) {
         if (Preferences.getBool(Keys.isRegistered) ?? false) {
-        return generateRoute(const RouteSettings(name: AppRouter.homePageRoute));
+          return generateRoute(
+              const RouteSettings(name: AppRouter.homePageRoute));
         }
         // Country-based routing for signup
         return generateRoute(RouteSettings(name: AppRouter.getSignupRoute()));
       }
       if (Preferences.getBool(Keys.introCompleted) ?? false) {
-        return generateRoute(const RouteSettings(name: AppRouter.signInPageRoute));
+        return generateRoute(
+            const RouteSettings(name: AppRouter.signInPageRoute));
       }
       return _getPageRoute(const IntroPage(), settings);
     case AppRouter.introPageRoute:
@@ -146,7 +148,11 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case AppRouter.addMoneyStatusPageRoute:
       final paymentId = queryParams[Keys.paymentId];
       final walletId = queryParams[Keys.walletId];
-      return _getPageRoute(AddMoneyStatusPage(paymentId: Helper.toInt(paymentId), walletId: Helper.toInt(walletId)), settings);
+      return _getPageRoute(
+          AddMoneyStatusPage(
+              paymentId: Helper.toInt(paymentId),
+              walletId: Helper.toInt(walletId)),
+          settings);
     case AppRouter.paymentStatusPageRoute:
       final transactionId = queryParams[Keys.transaction_id];
       final amount = queryParams[Keys.amount];
@@ -175,7 +181,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
           walletId: walletId != null ? Helper.toInt(walletId) : null,
           personName: name,
           phoneNumber: phoneNumber,
-          beneficiaryId: beneficiaryId != null ? Helper.toInt(beneficiaryId) : null,
+          beneficiaryId:
+              beneficiaryId != null ? Helper.toInt(beneficiaryId) : null,
           bankName: bankName,
           paymentType: paymentType,
         ),
@@ -217,7 +224,8 @@ Route<dynamic> generateRoute(RouteSettings settings) {
     case AppRouter.personHistoryRoute:
       final name = queryParams['personName'];
       final number = queryParams['phoneNumber'];
-      return _getPageRoute(PersonHistoryPage(personName: name!, phoneNumber: number!), settings);
+      return _getPageRoute(
+          PersonHistoryPage(personName: name!, phoneNumber: number!), settings);
     case AppRouter.otpVerificationPageRoute:
       final intentId = queryParams[Keys.intentId]!;
       final transactionId = queryParams[Keys.transaction_id]!;
@@ -242,5 +250,6 @@ Route<dynamic> generateRoute(RouteSettings settings) {
 }
 
 PageRoute _getPageRoute(Widget child, RouteSettings settings) {
-  return MaterialPageRoute(builder: (_) => child, settings: RouteSettings(name: settings.name));
+  return MaterialPageRoute(
+      builder: (_) => child, settings: RouteSettings(name: settings.name));
 }
