@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -13,7 +12,6 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../config/colors.dart';
 import '../../config/images.dart';
 import '../../reactive/blocs/wallet/wallet_bloc.dart';
 
@@ -23,7 +21,8 @@ class ReceiveMoneyPage extends StatefulWidget {
 }
 
 class _ReceiveMoneyPageState extends State<ReceiveMoneyPage> {
-  final String userName = GetFolo.user().firstName + " " + GetFolo.user().lastName;
+  final String userName =
+      GetFolo.user().firstName + " " + GetFolo.user().lastName;
   final String bankCode = '0052';
   final String branchCode = '118';
   final Map<String, dynamic> walletDetails = {};
@@ -43,7 +42,6 @@ class _ReceiveMoneyPageState extends State<ReceiveMoneyPage> {
     _updateQrData();
   }
 
-
   void _updateQrData() {
     if (walletDetails.isNotEmpty && _qrData == null) {
       _qrData = base64Encode(utf8.encode(jsonEncode(walletDetails)));
@@ -61,19 +59,25 @@ class _ReceiveMoneyPageState extends State<ReceiveMoneyPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+        backgroundColor: Colors.white,
         appBar: AppBar(
           leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios),
+            icon: Icon(Icons.arrow_back_ios_rounded, size: 20),
             onPressed: Get.back,
           ),
-          actions: [IconButton(icon: Icon(Icons.more_vert), onPressed: () {})],
           backgroundColor: Colors.white,
           foregroundColor: Colors.black,
           elevation: 0,
+          title: Text("Receive Money",
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+          centerTitle: true,
         ),
         body: BlocBuilder<WalletBloc, WalletState>(builder: (context, state) {
           if (state is WalletRetrievedState) {
-            walletDetails.addAll({Keys.walletId: state.wallet.walletId, Keys.accountNumber: state.wallet.accountNumber});
+            walletDetails.addAll({
+              Keys.walletId: state.wallet.walletId,
+              Keys.accountNumber: state.wallet.accountNumber
+            });
             _updateQrData();
             return _body();
           }
@@ -83,23 +87,33 @@ class _ReceiveMoneyPageState extends State<ReceiveMoneyPage> {
 
   Widget _body() {
     return Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SizedBox(height: 20),
+        padding: const EdgeInsets.all(24.0),
+        child:
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           _buildQrCodeSection(context),
-          Spacer(), // Push bottom buttons to the bottom
-          _buildBottomButtons(context)
+          Spacer(),
+          _buildBottomButtons(context),
+          SizedBox(height: 20),
         ]));
   }
 
   Widget _buildProfileSection() {
     return Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-      CircleAvatar(
-        radius: 22,
-        backgroundImage: AssetImage(Images.profilePicture),
+      Container(
+        padding: EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+        ),
+        child: CircleAvatar(
+          radius: 24,
+          backgroundImage: AssetImage(Images.profilePicture),
+        ),
       ),
       SizedBox(width: 12),
-      Text(userName, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: lightBgColor))
+      Text(userName,
+          style: TextStyle(
+              fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white))
     ]);
   }
 
@@ -108,104 +122,164 @@ class _ReceiveMoneyPageState extends State<ReceiveMoneyPage> {
         controller: screenshotController,
         child: Container(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: kFoloBlueGradient,
-              ),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            padding: EdgeInsets.all(20),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF00B8D4), // Cyan
+                    Color(0xFF00E5FF), // Brighter Cyan
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0xFF00B8D4).withOpacity(0.3),
+                    blurRadius: 20,
+                    offset: Offset(0, 10),
+                  )
+                ]),
+            padding: EdgeInsets.all(24),
             child: Column(children: [
               _buildProfileSection(),
-              SizedBox(height: 16),
+              SizedBox(height: 24),
               Container(
-                color: Colors.white,
-                padding: EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                padding: EdgeInsets.all(16),
                 child: FutureBuilder<String>(
                   future: _generateQrDataAsync(),
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return SizedBox(
-                        width: 260,
-                        height: 260,
+                        width: 200,
+                        height: 200,
                         child: Center(child: CircularProgressIndicator()),
                       );
-                    } else if (snapshot.connectionState == ConnectionState.active && snapshot.hasData) {
+                    } else if (snapshot.connectionState ==
+                            ConnectionState.active &&
+                        snapshot.hasData) {
                       return QrImageView(
                           data: snapshot.data!,
                           version: QrVersions.auto,
-                          size: 260,
+                          size: 200,
                           gapless: true,
                           eyeStyle: QrEyeStyle(
-                              eyeShape: QrEyeShape.square,
-                              color: Colors.black
-                          ),
+                              eyeShape: QrEyeShape.square, color: Colors.black),
                           dataModuleStyle: QrDataModuleStyle(
                               dataModuleShape: QrDataModuleShape.square,
-                              color: Colors.black
-                          ),
+                              color: Colors.black),
                           embeddedImage: AssetImage(Images.qrFolo),
-                          embeddedImageStyle: QrEmbeddedImageStyle(size: Size(70, 70))
-                      );
+                          embeddedImageStyle:
+                              QrEmbeddedImageStyle(size: Size(50, 50)));
                     } else {
                       return QrImageView(
-                          data: base64Encode(utf8.encode(jsonEncode(walletDetails))),
+                          data: base64Encode(
+                              utf8.encode(jsonEncode(walletDetails))),
                           version: QrVersions.auto,
-                          size: 260,
+                          size: 200,
                           gapless: true,
                           eyeStyle: QrEyeStyle(
-                              eyeShape: QrEyeShape.square,
-                              color: Colors.black
-                          ),
+                              eyeShape: QrEyeShape.square, color: Colors.black),
                           dataModuleStyle: QrDataModuleStyle(
                               dataModuleShape: QrDataModuleShape.square,
-                              color: Colors.black
-                          ),
+                              color: Colors.black),
                           embeddedImage: AssetImage(Images.qrFolo),
-                          embeddedImageStyle: QrEmbeddedImageStyle(size: Size(70, 70))
-                      );
+                          embeddedImageStyle:
+                              QrEmbeddedImageStyle(size: Size(50, 50)));
                     }
                   },
                 ),
               ),
-              SizedBox(height: 15),
-              Text('Folo Account', style: TextStyle(color: Colors.white, fontSize: 16)),
-              SizedBox(height: 8),
-              _buildRichText('Account Number: ', walletDetails[Keys.accountNumber]),
-              SizedBox(height: 8),
-              _buildRichText('Bank Code: ', bankCode, branchCode: branchCode)
+              SizedBox(height: 24),
+              Text('Folo Account',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 1.0)),
+              SizedBox(height: 12),
+
+              // Account Details Container
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.white.withOpacity(0.2)),
+                ),
+                child: Column(
+                  children: [
+                    _buildDetailRow('Account Number',
+                        walletDetails[Keys.accountNumber] ?? '--'),
+                    Divider(color: Colors.white.withOpacity(0.2), height: 16),
+                    _buildDetailRow('Bank Code', '$bankCode | $branchCode'),
+                  ],
+                ),
+              )
             ])));
   }
 
-  Widget _buildRichText(String label, String value, {String? branchCode}) {
-    return RichText(
-        textAlign: TextAlign.center,
-        text: TextSpan(style: TextStyle(color: lightBgColor, fontSize: 16), children: <TextSpan>[
-          TextSpan(text: label),
-          TextSpan(text: value, style: TextStyle(fontWeight: FontWeight.bold)),
-          if (branchCode != null) ...[TextSpan(text: ' |  Branch Code: '), TextSpan(text: branchCode, style: TextStyle(fontWeight: FontWeight.bold))]
-        ]));
+  Widget _buildDetailRow(String label, String value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label,
+            style:
+                TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 13)),
+        Text(value,
+            style: TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.bold)),
+      ],
+    );
   }
 
   Widget _buildBottomButtons(BuildContext context) {
     return Row(children: [
-      OutlinedButton.icon(
-          onPressed: () {
-            _captureAndShareQrCode();
-          },
-          icon: Icon(Icons.share, size: 18),
-          label: Text('QR Code')),
-      SizedBox(width: 10),
-      Expanded(child: FilledButton.icon(onPressed: () {
-        _shareBankDetails();
-      }, icon: Icon(Icons.share, size: 18), label: Text('Share Bank Details')))
+      Expanded(
+        child: FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: Color(0xFFE0F7FA), // Light Cyan Tonal
+              foregroundColor: Color(0xFF006064), // Dark Cyan text
+              elevation: 0,
+              padding: EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12)),
+            ),
+            onPressed: () {
+              _captureAndShareQrCode();
+            },
+            icon: Icon(Icons.share_rounded, size: 20),
+            label: Text('Share QR',
+                style: TextStyle(fontWeight: FontWeight.bold))),
+      ),
+      SizedBox(width: 16),
+      Expanded(
+          child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: Color(0xFF2962FF), // Primary Blue
+                elevation: 0,
+                padding: EdgeInsets.symmetric(vertical: 16),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () {
+                _shareBankDetails();
+              },
+              icon: Icon(Icons.copy_rounded, size: 20),
+              label: Text('Share Details',
+                  style: TextStyle(fontWeight: FontWeight.bold))))
     ]);
   }
 
   void _shareBankDetails() {
     // Format the bank details in a readable way
-    final String accountNumber = walletDetails[Keys.accountNumber] ?? 'Not available';
+    final String accountNumber =
+        walletDetails[Keys.accountNumber] ?? 'Not available';
     final String formattedDetails = '''
       FOLO MONEY BANK DETAILS
       
@@ -221,7 +295,6 @@ class _ReceiveMoneyPageState extends State<ReceiveMoneyPage> {
     Share.share(formattedDetails, subject: 'Folo Money Bank Details');
   }
 
-  // Add this method to your class:
   Future<void> _captureAndShareQrCode() async {
     try {
       // Capture the QR code section

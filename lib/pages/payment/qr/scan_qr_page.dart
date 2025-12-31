@@ -3,10 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:folomoney/app_router.dart';
 import 'package:folomoney/config/keys.dart';
-import 'package:folomoney/utilities/get_folo.dart';
 import 'package:get/get.dart';
 import 'package:qr_code_scanner_plus/qr_code_scanner_plus.dart';
-import 'package:image_picker/image_picker.dart';
 
 class ScanQrPage extends StatefulWidget {
   const ScanQrPage({Key? key}) : super(key: key);
@@ -20,7 +18,6 @@ class _ScanQrPageState extends State<ScanQrPage> {
   QRViewController? controller;
   String? result;
   bool isFlashOn = false;
-  final ImagePicker _picker = ImagePicker();
 
   @override
   void reassemble() {
@@ -50,8 +47,9 @@ class _ScanQrPageState extends State<ScanQrPage> {
             final jsonString = utf8.decode(base64Decode(result!));
             final resultJson = jsonDecode(jsonString);
             controller.stopCamera();
-            Get.offNamed(AppRouter.enterAmountPageRoute, parameters: {Keys.walletId: resultJson[Keys.walletId].toString()});
-            // _showResultDialog(result!);
+            Get.offNamed(AppRouter.enterAmountPageRoute, parameters: {
+              Keys.walletId: resultJson[Keys.walletId].toString()
+            });
           }
         }
       }
@@ -70,105 +68,70 @@ class _ScanQrPageState extends State<ScanQrPage> {
     }
   }
 
-  // Future<void> _scanFromGallery() async {
-  //   final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
-  //   if (image != null && mounted) {
-  //     try {
-  //       // Pause the camera while processing gallery image
-  //       controller?.pauseCamera();
-  //       // Create a file from the selected image
-  //       final File imageFile = File(image.path);
-  //       // Use the QR scanner to process the image
-  //       final scanData = await controller?.scanImage(imageFile);
-  //       if (scanData != null && scanData.code != null && scanData.code!.isNotEmpty) {
-  //         // Successfully scanned QR code from gallery image
-  //         setState(() {
-  //           result = scanData.code;
-  //         });
-  //         // Show the result dialog using the existing method
-  //         _showResultDialog(result!);
-  //       } else {
-  //         // No QR code found in the image
-  //         GetFolo.errorSnackBar(context, content: 'No QR code detected in the selected image');
-  //         // Resume camera scanning
-  //         controller?.resumeCamera();
-  //       }
-  //     } catch (e) {
-  //       // Handle any errors that occur during scanning
-  //       GetFolo.errorSnackBar(context, content: 'Error scanning image: ${e.toString()}');
-  //       // Resume camera scanning
-  //       controller?.resumeCamera();
-  //     }
-  //   } else {
-  //     // User canceled image selection - resume camera
-  //     controller?.resumeCamera();
-  //   }
-  // }
-
   void _showMyQR() {
     Get.toNamed(AppRouter.receiveMoneyPageRoute);
   }
 
-  void _showResultDialog(String scanResult) {
-    controller?.pauseCamera();
-    showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (BuildContext context) {
-          return AlertDialog(title: const Text('QR Code Result'), content: SelectableText('Scanned result: $scanResult'), actions: <Widget>[
-            TextButton(
-                child: const Text('Scan Again'),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  result = null; // Clear result before resuming
-                  controller?.resumeCamera();
-                })
-          ]);
-        }).then((_) {
-      // Ensure camera resumes if dialog is dismissed otherwise (e.g. back button)
-      // Check if it wasn't already resumed by the button.
-      if (controller?.getCameraInfo() == CameraFacing.unknown) {
-        // Heuristic check if paused
-        result = null;
-        controller?.resumeCamera();
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    var scanArea = MediaQuery.of(context).size.width * 0.8;
+    var scanArea = MediaQuery.of(context).size.width *
+        0.7; // Slightly smaller scan area for balance
 
     return Scaffold(
-      // No AppBar to maximize scanning area
       body: Stack(
         children: [
           // Camera view
-          Positioned(
+          Positioned.fill(
               child: QRView(
                   key: qrKey,
                   onQRViewCreated: _onQRViewCreated,
                   overlay: QrScannerOverlayShape(
-                    borderColor: Colors.blue,
-                    borderRadius: 10,
-                    borderLength: 30,
+                    borderColor: const Color(0xFF6200EA), // Deep Purple
+                    borderRadius: 20,
+                    borderLength: 40,
                     borderWidth: 10,
                     cutOutSize: scanArea,
-                    // cutOutBackgroundColor: Colors.black.withOpacity(0.1) // Slight dim outside cutout
+                    overlayColor: Colors.black
+                        .withOpacity(0.6), // Darker overlay for focus
                   ))),
 
-          // Close button positioned like screenshot (optional, uncomment if needed)
-
+          // Close button
           Positioned(
-              top: MediaQuery.of(context).padding.top + 10, // Adjust for status bar
-              right: 10,
-              child: IconButton(
-                  icon: Icon(Icons.close, size: 30, color: Colors.white),
-                  onPressed: () {
-                    Get.back();
-                  })),
+              top: MediaQuery.of(context).padding.top + 16,
+              right: 20,
+              child: GestureDetector(
+                onTap: () {
+                  Get.back();
+                },
+                child: Container(
+                  padding: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    shape: BoxShape.circle,
+                  ),
+                  child:
+                      Icon(Icons.close_rounded, size: 24, color: Colors.white),
+                ),
+              )),
 
-          // Bottom Panel styled like the screenshot
+          // Header Text
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 80,
+            left: 0,
+            right: 0,
+            child: Text(
+              'Scan to Pay',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ),
+
+          // Bottom Panel
           Align(
             alignment: Alignment.bottomCenter,
             child: _buildBottomPanel(),
@@ -178,78 +141,60 @@ class _ScanQrPageState extends State<ScanQrPage> {
     );
   }
 
-  // Builds the bottom control panel with styling from the screenshot
+  // Builds the bottom control panel with updated styling
   Widget _buildBottomPanel() {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 8),
+      width: double.infinity,
       padding: EdgeInsets.only(
-          top: 15,
-          bottom: MediaQuery.of(context).padding.bottom + 15, // Adjust bottom padding for safe area
-          left: 20,
-          right: 20),
+          top: 24,
+          bottom: MediaQuery.of(context).padding.bottom +
+              24, // Adjust bottom padding for safe area
+          left: 24,
+          right: 24),
       decoration: BoxDecoration(
-          color: Colors.grey.shade800, // Dark grey from screenshot
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24) // Rounded top corners
-              )),
+          color: Colors.white, // Clean white background
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 20,
+              offset: Offset(0, -5),
+            )
+          ]),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Handle indicator
-          Container(
-            width: 40,
-            height: 5,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade600, // Handle color from screenshot
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-          const SizedBox(height: 16),
-
           // Action Buttons Row
-          Card(
-            color: Colors.grey.shade700,
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                // _buildActionButton(
-                //   icon: Icons.image_outlined, // Icon from screenshot
-                //   label: 'Scan from\nGallery',
-                //   onPressed: _scanFromGallery,
-                // ),
+          Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 _buildActionButton(
-                  icon: Icons.qr_code_scanner, // Icon from screenshot
+                  icon: Icons.qr_code_scanner_rounded,
                   label: 'My QR',
                   onPressed: _showMyQR,
+                  color: const Color(0xFF2962FF), // Blue
                 ),
                 _buildActionButton(
-                    // Choose icon based on flash state
-                    icon: isFlashOn
-                        ? Icons.flashlight_on_outlined // Icon from screenshot (flash on)
-                        : Icons.flashlight_off_outlined, // Icon from screenshot (flash off)
-                    label: 'Flash',
-                    onPressed: _toggleFlash)
+                  // Choose icon based on flash state
+                  icon: isFlashOn
+                      ? Icons.flashlight_on_rounded
+                      : Icons.flashlight_off_rounded,
+                  label: 'Flash',
+                  onPressed: _toggleFlash,
+                  color: const Color(0xFFFFD600), // Amber/Yellow
+                )
               ]),
-            ),
-          ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 32),
 
-          // Footer Text from screenshot
+          // Footer Text
           const Text(
-            'Free QR Payments',
+            'Powered by DTB',
             style: TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Scan any Folo QR. Powered by DTB.',
-            style: TextStyle(
-              color: Colors.white70,
-              fontSize: 13,
+              color: Color(0xFF94A3B8),
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
             ),
             textAlign: TextAlign.center,
           ),
@@ -258,37 +203,39 @@ class _ScanQrPageState extends State<ScanQrPage> {
     );
   }
 
-  // Builds a single action button styled like the screenshot
+  // Builds a single action button styled with Tonal Circular design
   Widget _buildActionButton({
     required IconData icon,
     required String label,
     required VoidCallback onPressed,
+    required Color color,
   }) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        FilledButton(
-          style: FilledButton.styleFrom(
-            shape: const CircleBorder(),
-            backgroundColor: Colors.blue, // Blue color from screenshot
-            foregroundColor: Colors.white, // White icon color
-            padding: const EdgeInsets.all(16),
+    return GestureDetector(
+      onTap: onPressed,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.1), // Tonal background
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: color, size: 28),
           ),
-          onPressed: onPressed,
-          child: Icon(icon, size: 24),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            // Using white text for better readability on the dark panel
-            color: Colors.white,
-            fontSize: 12,
-            height: 1.2,
+          const SizedBox(height: 12),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Color(0xFF0F172A), // Dark text
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
