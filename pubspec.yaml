@@ -2,7 +2,7 @@ name: folomoney
 description: Folomoney- Your Money, Your Way
 
 
-version: 15.0.28+28
+version: 15.0.29+29
 
 environment:
   sdk: '>=3.1.3 <4.0.0'
