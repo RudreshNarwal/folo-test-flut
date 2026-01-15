@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:folomoney/config/keys.dart';
+import 'package:folomoney/config/colors.dart';
 import 'package:folomoney/utilities/get_folo.dart';
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
@@ -125,15 +126,12 @@ class _ReceiveMoneyPageState extends State<ReceiveMoneyPage> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFF00B8D4), // Cyan
-                    Color(0xFF00E5FF), // Brighter Cyan
-                  ],
+                  colors: kFoloBlueGradient,
                 ),
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                    color: Color(0xFF00B8D4).withOpacity(0.3),
+                    color: kFoloBlueGradient[0].withOpacity(0.3),
                     blurRadius: 20,
                     offset: Offset(0, 10),
                   )
@@ -242,8 +240,9 @@ class _ReceiveMoneyPageState extends State<ReceiveMoneyPage> {
       Expanded(
         child: FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: Color(0xFFE0F7FA), // Light Cyan Tonal
-              foregroundColor: Color(0xFF006064), // Dark Cyan text
+              backgroundColor:
+                  kPrimaryLight.withOpacity(0.1), // Light Blue Tonal
+              foregroundColor: kPrimaryLight, // Primary Blue text
               elevation: 0,
               padding: EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
@@ -260,7 +259,7 @@ class _ReceiveMoneyPageState extends State<ReceiveMoneyPage> {
       Expanded(
           child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: Color(0xFF2962FF), // Primary Blue
+                backgroundColor: kPrimaryLight, // Primary Blue
                 elevation: 0,
                 padding: EdgeInsets.symmetric(vertical: 16),
                 foregroundColor: Colors.white,

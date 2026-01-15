@@ -165,97 +165,124 @@ class _DashboardNewPageState extends State<DashboardNewPage>
   }
 
   Widget _buildPrimaryBalanceCard() {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final colorScheme = theme.colorScheme;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF007BFF), // Bottom color
-            Color(0xFF2E3192) // Top color
-          ],
-        ),
-        borderRadius: BorderRadius.circular(24),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(28),
         boxShadow: [
+          // Layered shadows for depth (MD3 elevation level 2)
           BoxShadow(
-            color: Color(0xFF2E3192).withOpacity(0.25),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
+            color: colorScheme.shadow.withOpacity(0.08),
+            blurRadius: 3,
+            offset: const Offset(0, 1),
+          ),
+          BoxShadow(
+            color: colorScheme.shadow.withOpacity(0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
-                      shape: BoxShape.circle,
+                      color: colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(Icons.account_balance_wallet,
-                        color: Colors.white, size: 16),
+                    child: Icon(
+                      Icons.account_balance_wallet_outlined,
+                      color: colorScheme.onPrimaryContainer,
+                      size: 18,
+                    ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 12),
                   Text(
                     'Primary Account',
-                    style: TextStyle(
+                    style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                      fontSize: 14,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                 ],
               ),
-              Icon(Icons.more_horiz, color: Colors.white70),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.more_horiz,
+                  color: colorScheme.onSurfaceVariant,
+                  size: 20,
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 24),
-          // Available Balance
-          Text('Available Balance',
-              style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500)),
-          const SizedBox(height: 4),
+          const SizedBox(height: 28),
+          // Balance label
+          Text(
+            'Available Balance',
+            style: textTheme.labelLarge?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 0.2,
+            ),
+          ),
+          const SizedBox(height: 6),
+          // Balance amount
           BlocBuilder<WalletBloc, WalletState>(
               bloc: _walletBloc,
               builder: (context, state) {
                 if (state is WalletRetrievedState) {
                   _balance = state.wallet.availableBalance;
-                  return Text('KES ${Helper.displayAmount(_balance)}',
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: -0.5));
+                  return Text(
+                    'KES ${Helper.displayAmount(_balance)}',
+                    style: textTheme.headlineLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.onSurface,
+                      letterSpacing: -0.5,
+                    ),
+                  );
                 }
                 if (_balance != null) {
-                  return Text('KES ${Helper.displayAmount(_balance)}',
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: -0.5));
+                  return Text(
+                    'KES ${Helper.displayAmount(_balance)}',
+                    style: textTheme.headlineLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.onSurface,
+                      letterSpacing: -0.5,
+                    ),
+                  );
                 }
                 if (state is RetrievingWalletErrorState) {
-                  return Text('KES 0.00',
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: -0.5));
+                  return Text(
+                    'KES 0.00',
+                    style: textTheme.headlineLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.onSurface,
+                      letterSpacing: -0.5,
+                    ),
+                  );
                 }
                 return SizedBox(
-                    height: 40, child: FoloLoader(color: Colors.white));
+                    height: 36,
+                    child: FoloLoader(color: colorScheme.primary));
               }),
         ],
       ),
